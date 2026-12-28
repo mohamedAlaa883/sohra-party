@@ -135,6 +135,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .qopts{display:grid;gap:8px}
 .qopt{text-align:right;padding:14px 16px;background:var(--card2);border:1px solid var(--line);border-radius:12px}
 .qopt:disabled{opacity:.55}
+/* Dedos */
+.tapzone{background:linear-gradient(180deg,#22304d,#16202f);border:1px solid #35486e;border-radius:18px;height:190px;display:grid;place-items:center;font-size:46px;font-weight:900;color:var(--gold);margin:12px 0;user-select:none;touch-action:manipulation}
+.tapzone.on{border-color:var(--green);color:var(--green)}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
@@ -2028,6 +2031,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     { q: "\u0645\u064A\u0646 \u0642\u0627\u0644 \xAB\u0623\u0646\u0627 \u0623\u0641\u0643\u0631 \u0625\u0630\u0646 \u0623\u0646\u0627 \u0645\u0648\u062C\u0648\u062F\xBB\u061F", a: ["\u062F\u064A\u0643\u0627\u0631\u062A", "\u0623\u0641\u0644\u0627\u0637\u0648\u0646", "\u0623\u0631\u0633\u0637\u0648", "\u0643\u0627\u0646\u0637"], ok: 0 },
     { q: "\u0625\u064A\u0647 \u0627\u0644\u0639\u0646\u0635\u0631 \u0627\u0644\u0623\u0643\u062B\u0631 \u0648\u0641\u0631\u0629 \u0641\u064A \u0627\u0644\u063A\u0644\u0627\u0641 \u0627\u0644\u062C\u0648\u064A\u061F", a: ["\u0627\u0644\u0646\u064A\u062A\u0631\u0648\u062C\u064A\u0646", "\u0627\u0644\u0623\u0643\u0633\u062C\u064A\u0646", "\u0627\u0644\u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646", "\u0627\u0644\u0643\u0631\u0628\u0648\u0646"], ok: 0 }
   ];
+  var SPORCLE = [
+    { q: "\u0623\u064A \u062F\u0648\u0644\u0629 \u0645\u0634 \u0641\u064A \u0623\u0641\u0631\u064A\u0642\u064A\u0627\u061F", a: ["\u0627\u0644\u0628\u0631\u0627\u0632\u064A\u0644", "\u0645\u0635\u0631", "\u0643\u064A\u0646\u064A\u0627", "\u0627\u0644\u0645\u063A\u0631\u0628"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0645\u0646 \u0623\u0643\u0644\u0627\u062A \u0645\u0635\u0631\u064A\u0629\u061F", a: ["\u0628\u0627\u064A\u064A\u0627", "\u0643\u0634\u0631\u064A", "\u0645\u0644\u0648\u062E\u064A\u0629", "\u0641\u062A\u0629"], ok: 0 },
+    { q: "\u0623\u064A \u0643\u0648\u0643\u0628 \u0645\u0634 \u063A\u0627\u0632\u064A\u061F", a: ["\u0627\u0644\u0623\u0631\u0636", "\u0627\u0644\u0645\u0634\u062A\u0631\u064A", "\u0632\u062D\u0644", "\u0646\u0628\u062A\u0648\u0646"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0644\u0627\u0639\u0628 \u0643\u0648\u0631\u0629\u061F", a: ["\u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D", "\u0631\u0648\u0646\u0627\u0644\u062F\u0648", "\u0645\u064A\u0633\u064A", "\u0645\u0627\u064A\u0643\u0644 \u0641\u064A\u0644\u0628\u0633"], ok: 3 },
+    { q: "\u0623\u064A \u0645\u062F\u064A\u0646\u0629 \u0645\u0634 \u0641\u064A \u0645\u0635\u0631\u061F", a: ["\u0628\u064A\u0631\u0648\u062A", "\u0623\u0633\u0648\u0627\u0646", "\u0637\u0646\u0637\u0627", "\u0628\u0648\u0631\u0633\u0639\u064A\u062F"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0645\u0646 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0637\u064A\u0641\u061F", a: ["\u0628\u0646\u064A", "\u0623\u062D\u0645\u0631", "\u0623\u062E\u0636\u0631", "\u0623\u0632\u0631\u0642"], ok: 0 },
+    { q: "\u0623\u064A \u062D\u064A\u0648\u0627\u0646 \u0645\u0634 \u0645\u0646 \u0627\u0644\u062B\u062F\u064A\u064A\u0627\u062A\u061F", a: ["\u0627\u0644\u062A\u0645\u0633\u0627\u062D", "\u0627\u0644\u0642\u0637", "\u0627\u0644\u062D\u0648\u062A", "\u0627\u0644\u0641\u064A\u0644"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0645\u0646 \u0641\u0635\u0648\u0644 \u0627\u0644\u0633\u0646\u0629\u061F", a: ["\u0645\u0637\u0631", "\u0635\u064A\u0641", "\u0634\u062A\u0627", "\u062E\u0631\u064A\u0641"], ok: 0 },
+    { q: "\u0623\u064A \u062F\u0648\u0644\u0629 \u0645\u0634 \u0641\u064A \u0623\u0648\u0631\u0648\u0628\u0627\u061F", a: ["\u062A\u0631\u0643\u064A\u0627", "\u0641\u0631\u0646\u0633\u0627", "\u0625\u0633\u0628\u0627\u0646\u064A\u0627", "\u0625\u064A\u0637\u0627\u0644\u064A\u0627"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0641\u064A\u0644\u0645 \u062F\u064A\u0632\u0646\u064A\u061F", a: ["\u062A\u0627\u064A\u062A\u0627\u0646\u064A\u0643", "\u0627\u0644\u0623\u0633\u062F \u0627\u0644\u0645\u0644\u0643", "\u0641\u0631\u0648\u0632\u0646", "\u0639\u0644\u0627\u0621 \u0627\u0644\u062F\u064A\u0646"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0639\u0627\u0635\u0645\u0629\u061F", a: ["\u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629", "\u0627\u0644\u0642\u0627\u0647\u0631\u0629", "\u062A\u0648\u0646\u0633", "\u0627\u0644\u062C\u0632\u0627\u0626\u0631"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0645\u0646 \u0623\u0639\u0636\u0627\u0621 \u062C\u0633\u0645 \u0627\u0644\u0625\u0646\u0633\u0627\u0646\u061F", a: ["\u0627\u0644\u0642\u0631\u0646", "\u0627\u0644\u0643\u0628\u062F", "\u0627\u0644\u0631\u0626\u0629", "\u0627\u0644\u0642\u0644\u0628"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0645\u0646 \u0648\u0633\u0627\u064A\u0644 \u0627\u0644\u0645\u0648\u0627\u0635\u0644\u0627\u062A\u061F", a: ["\u0645\u0641\u062A\u0627\u062D", "\u0623\u062A\u0648\u0628\u064A\u0633", "\u0642\u0637\u0631", "\u0637\u064A\u0627\u0631\u0629"], ok: 0 },
+    { q: "\u0623\u064A \u0648\u0627\u062D\u062F \u0645\u0634 \u0645\u0646 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0634\u0627\u064A\u061F", a: ["\u0634\u0627\u064A \u0628\u0627\u0644\u0644\u0628\u0646", "\u0634\u0627\u064A \u0623\u062E\u0636\u0631", "\u0634\u0627\u064A \u0623\u0633\u0648\u062F", "\u0634\u0627\u064A \u0628\u0627\u0644\u0644\u064A\u0645\u0648\u0646"], ok: 3 }
+  ];
 
   // js/games/bakasa.js
   var meta7 = {
@@ -2288,13 +2307,258 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (again) again.onclick = () => ctx.onNewGame();
   }
 
+  // js/games/sporcle.js
+  var sporcle_exports = {};
+  __export(sporcle_exports, {
+    deal: () => deal9,
+    derive: () => derive9,
+    meta: () => meta9,
+    render: () => render9
+  });
+  var meta9 = {
+    id: "sporcle",
+    name: "Sporcle Party",
+    emoji: "\u{1F389}",
+    tagline: "\u0627\u0644\u0643\u0644 \u0628\u064A\u062C\u0627\u0648\u0628 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A \u2014 \u0623\u0633\u0631\u0639 \u0635\u062D \u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629",
+    min: 2,
+    max: 8,
+    howto: [
+      "\u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u064A\u0638\u0647\u0631 \u0644\u0644\u0643\u0644 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0644\u062D\u0638\u0629.",
+      "\u0643\u0644 \u0648\u0627\u062D\u062F \u0639\u0646\u062F\u0647 \u0625\u062C\u0627\u0628\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u0633 \u2014 \u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062C\u0627\u0648\u0628 \u0635\u062D \u0628\u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629.",
+      "\u0644\u0645\u0627 \u0627\u0644\u0643\u0644 \u064A\u062C\u0627\u0648\u0628\u060C \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0628\u064A\u0638\u0647\u0631 \u0644\u0648\u062D\u062F\u0647.",
+      "\u0665 \u0623\u0633\u0626\u0644\u0629\u060C \u0648\u0627\u0644\u0644\u064A \u0645\u0639\u0627\u0647 \u0646\u0642\u0627\u0637 \u0623\u0643\u062A\u0631 \u064A\u0643\u0633\u0628."
+    ]
+  };
+  var ROUNDS = 5;
+  function deal9(players, hostUid, rng = Math.random) {
+    const order = players.map((p) => p.uid);
+    const deck = SPORCLE.map((_, i) => i);
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const t = deck[i];
+      deck[i] = deck[j];
+      deck[j] = t;
+    }
+    return { act: { type: "deal", order, deck }, secrets: {} };
+  }
+  function derive9(room, secret, me2) {
+    const acts = listActs(room);
+    const names = namesOf(room);
+    const host = room.meta && room.meta.host || null;
+    const st = {
+      gameId: "sporcle",
+      started: false,
+      phase: "wait",
+      order: [],
+      deck: [],
+      round: 0,
+      answers: {},
+      scores: {},
+      winner: null,
+      tie: null,
+      log: [],
+      host,
+      question: null,
+      qno: 1,
+      rounds: ROUNDS,
+      last: null
+    };
+    const startRound = (r) => {
+      st.round = r;
+      st.answers = {};
+      st.question = SPORCLE[st.deck[r % st.deck.length]];
+      st.qno = r + 1;
+      st.last = null;
+    };
+    for (const a of acts) {
+      if (a.type === "newGame" && a.by === host) {
+        Object.assign(st, { started: false, phase: "wait", order: [], deck: [], round: 0, answers: {}, scores: {}, winner: null, tie: null, log: [], question: null });
+        continue;
+      }
+      if (a.type === "deal") {
+        if (a.by !== host || st.started) continue;
+        st.started = true;
+        st.phase = "play";
+        st.order = (a.order || []).slice();
+        st.deck = Array.isArray(a.deck) && a.deck.length ? a.deck.slice() : SPORCLE.map((_, i) => i);
+        st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
+        st.winner = null;
+        st.tie = null;
+        st.log = [];
+        startRound(0);
+        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0623\u0648\u0644 \u0633\u0624\u0627\u0644");
+        continue;
+      }
+      if (!st.started || st.phase === "ended") continue;
+      if (a.type === "answer") {
+        const q = st.question;
+        if (!q) continue;
+        if (st.answers[a.by]) continue;
+        const pick = Number(a.pick);
+        if (!(pick >= 0 && pick < q.a.length)) continue;
+        const first = Object.keys(st.answers).length === 0;
+        st.answers[a.by] = pick;
+        if (pick === q.ok) {
+          if (first) {
+            st.scores[a.by] = (st.scores[a.by] || 0) + 1;
+            pushLog(st, `${names[a.by]} \u062C\u0627\u0648\u0628 \u0627\u0644\u0623\u0648\u0644 \u0635\u062D (+\u0661)`);
+          }
+          st.last = { answer: q.a[q.ok] };
+        } else {
+          pushLog(st, `${names[a.by]} \u062C\u0627\u0648\u0628 \u063A\u0644\u0637`);
+        }
+        if (Object.keys(st.answers).length >= st.order.length) {
+          if (st.round + 1 >= ROUNDS) {
+            st.phase = "ended";
+            const best = st.order.reduce((x, u) => (st.scores[u] || 0) > (st.scores[x] || 0) ? u : x, st.order[0]);
+            const tied = st.order.filter((u) => st.scores[u] === st.scores[best]);
+            st.winner = tied.length === 1 ? best : null;
+            st.tie = tied.length > 1 ? tied : null;
+            pushLog(st, st.winner ? `${names[st.winner]} \u0643\u0633\u0628` : "\u062A\u0639\u0627\u062F\u0644");
+          } else {
+            startRound(st.round + 1);
+          }
+        }
+      }
+    }
+    if (st.started && st.phase !== "ended" && st.deck.length) st.question = SPORCLE[st.deck[st.round % st.deck.length]];
+    return st;
+  }
+  var esc9 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render9(el, ctx) {
+    const { game, me: me2, players, act } = ctx;
+    const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
+    const q = game.question;
+    const answered = !!(game.answers && game.answers[me2]);
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${(game.answers || {})[uid] != null ? "turn" : ""}">${esc9(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
+    let status;
+    if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
+    else if (game.phase === "ended") status = game.winner ? `<div class="big">${esc9(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>` : '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>';
+    else status = `<div class="big">\u0633\u0624\u0627\u0644 ${game.qno} \u0645\u0646 ${game.rounds}</div><div class="muted">${answered ? "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A\u2026" : "\u0627\u062E\u062A\u0627\u0631 \u0628\u0633\u0631\u0639\u0629"}</div>`;
+    const opts = q ? q.a.map((t, i) => `<button class="qopt" data-opt="${i}" ${answered || game.phase !== "play" ? "disabled" : ""}>${esc9(t)}</button>`).join("") : "";
+    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0635\u062D: ${esc9(game.last.answer)}</b></div>` : "";
+    el.innerHTML = `
+    <div class="chips">${chips}</div>
+    <div class="turnbar">${status}</div>
+    ${q && game.phase !== "ended" ? `<div class="qcard"><div class="muted">${game.qno} / ${game.rounds}</div><div class="qtext">${esc9(q.q)}</div></div><div class="qopts">${opts}</div>` : ""}
+    ${last}
+    ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="sp-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc9(l.x)}</div>`).join("")}</div>
+  `;
+    el.querySelectorAll("[data-opt]").forEach((n) => {
+      n.onclick = () => act("answer", { pick: Number(n.getAttribute("data-opt")) });
+    });
+    const again = el.querySelector("#sp-again");
+    if (again) again.onclick = () => ctx.onNewGame();
+  }
+
+  // js/games/dedos.js
+  var dedos_exports = {};
+  __export(dedos_exports, {
+    deal: () => deal10,
+    derive: () => derive10,
+    meta: () => meta10,
+    render: () => render10
+  });
+  var meta10 = {
+    id: "dedos",
+    name: "Dedos",
+    emoji: "\u{1F446}",
+    tagline: "\u0661\u0660 \u062B\u0648\u0627\u0646\u064A \u2014 \u062F\u0648\u0633 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631",
+    min: 2,
+    max: 8,
+    howto: [
+      "\u0643\u0644 \u0648\u0627\u062D\u062F \u0628\u064A\u0644\u0639\u0628 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A.",
+      "\u062F\u0648\u0633 \xAB\u0627\u0628\u062F\u0623\xBB \u0648\u0647\u062A\u0628\u062F\u0623 \u0661\u0660 \u062B\u0648\u0627\u0646\u064A \u062A\u0639\u062F\u0651 \u0641\u064A\u0647\u0627 \u062F\u0648\u0633\u0627\u062A.",
+      "\u0623\u0643\u062A\u0631 \u0639\u062F\u062F \u062F\u0648\u0633\u0627\u062A \u0641\u064A \u0627\u0644\u063A\u0631\u0641\u0629 \u064A\u0643\u0633\u0628."
+    ]
+  };
+  var SECS = 10;
+  function deal10(players, hostUid) {
+    return { act: { type: "deal", order: players.map((p) => p.uid) }, secrets: {} };
+  }
+  function derive10(room, secret, me2) {
+    const acts = listActs(room);
+    const names = namesOf(room);
+    const host = room.meta && room.meta.host || null;
+    const st = { gameId: "dedos", started: false, phase: "wait", order: [], scores: {}, winner: null, tie: null, log: [], host, ranked: [], secs: SECS };
+    for (const a of acts) {
+      if (a.type === "newGame" && a.by === host) {
+        Object.assign(st, { started: false, phase: "wait", order: [], scores: {}, winner: null, tie: null, log: [] });
+        continue;
+      }
+      if (a.type === "deal") {
+        if (a.by !== host || st.started) continue;
+        st.started = true;
+        st.phase = "play";
+        st.order = (a.order || []).slice();
+        st.scores = {};
+        st.winner = null;
+        st.log = [];
+        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0627\u0636\u0631\u0628 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631");
+        continue;
+      }
+      if (!st.started) continue;
+      if (a.type === "taps") {
+        const n = Math.max(0, Math.min(999, Number(a.n) || 0));
+        if (!(st.scores[a.by] >= n)) st.scores[a.by] = n;
+      }
+    }
+    st.ranked = Object.entries(st.scores).sort((x, y) => y[1] - x[1]);
+    if (st.started && st.order.length && st.order.every((u) => st.scores[u] != null)) {
+      const best = st.ranked[0];
+      const tied = st.ranked.filter(([, v]) => v === best[1]);
+      st.winner = tied.length === 1 ? best[0] : null;
+      st.tie = tied.length > 1 ? tied.map(([u]) => u) : null;
+    }
+    return st;
+  }
+  var esc10 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var TAP = { running: false, n: 0, left: SECS, timer: null };
+  function render10(el, ctx) {
+    const { game, me: me2, players, act } = ctx;
+    const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
+    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i + 1}</span><span>${esc10(nameOf(uid))}</span><b>${s}</b></div>`).join("");
+    const played = game.scores[me2] != null;
+    el.innerHTML = `
+    <div class="turnbar"><div class="big">${TAP.running ? `${TAP.left} \u062B\u0627\u0646\u064A\u0629` : played ? `\u0633\u0643\u0648\u0631\u0643 ${game.scores[me2]}` : "\u0627\u0636\u0631\u0628 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631"}</div>
+      <div class="muted">${TAP.running ? "\u062F\u0648\u0633 \u0628\u0633\u0631\u0639\u0629!" : played ? "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A" : `${SECS} \u062B\u0648\u0627\u0646\u064A \u0628\u0633`}</div></div>
+    <div id="tapzone" class="tapzone ${TAP.running ? "on" : ""}">${TAP.running ? TAP.n : played ? "\u2713" : "\u0627\u0628\u062F\u0623"}</div>
+    <div class="panel"><div class="muted" style="margin-bottom:6px">\u0627\u0644\u062A\u0631\u062A\u064A\u0628</div>${rows || '<div class="muted">\u0644\u0633\u0647 \u0645\u062D\u062F\u0634 \u0644\u0639\u0628</div>'}</div>
+    ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="dd-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
+  `;
+    const zone = el.querySelector("#tapzone");
+    if (zone) {
+      zone.onclick = () => {
+        if (played) return;
+        if (!TAP.running) {
+          TAP = { running: true, n: 0, left: SECS, timer: null };
+          ctx.rerender();
+          TAP.timer = setInterval(() => {
+            TAP.left -= 1;
+            if (TAP.left <= 0) {
+              clearInterval(TAP.timer);
+              TAP.running = false;
+              act("taps", { n: TAP.n });
+              ctx.toast(`\u0639\u062F\u0651\u064A\u062A ${TAP.n} \u062F\u0648\u0633\u0629`);
+            }
+            ctx.rerender();
+          }, 1e3);
+          return;
+        }
+        TAP.n += 1;
+        zone.textContent = TAP.n;
+      };
+    }
+    const again = el.querySelector("#dd-again");
+    if (again) again.onclick = () => ctx.onNewGame();
+  }
+
   // js/games/index.js
-  var GAMES = [ashk_exports, spy_exports, connect4_exports, quoridor_exports, chess_exports, gravity_exports, bakasa_exports, buzzy_exports];
+  var GAMES = [ashk_exports, spy_exports, connect4_exports, quoridor_exports, chess_exports, gravity_exports, bakasa_exports, buzzy_exports, sporcle_exports, dedos_exports];
   var SOON = [
     { id: "rocket", name: "RocketGoal", emoji: "\u{1F680}", tagline: "\u0643\u0648\u0631\u0629 \u0628\u0639\u0631\u0628\u064A\u0627\u062A \u0635\u0627\u0631\u0648\u062E\u064A\u0629" },
-    { id: "sporcle", name: "Sporcle Party", emoji: "\u{1F389}", tagline: "\u062A\u062D\u062F\u064A\u0627\u062A \u0645\u0639\u0631\u0641\u0629 \u062C\u0645\u0627\u0639\u064A\u0629" },
     { id: "buzzed", name: "Who Buzzed", emoji: "\u{1F37A}", tagline: "\u0645\u064A\u0646 \u0627\u0644\u0644\u064A \u0634\u0631\u0628\u061F" },
-    { id: "dedos", name: "Dedos", emoji: "\u{1F446}", tagline: "\u0644\u0639\u0628\u0629 \u0635\u0648\u0627\u0628\u0639 \u0633\u0631\u064A\u0639\u0629" },
     { id: "duo", name: "2 Player Games", emoji: "\u{1F3AE}", tagline: "\u0645\u062C\u0645\u0648\u0639\u0629 \u0623\u0644\u0639\u0627\u0628 \u0644\u0644\u0627\u062A\u0646\u064A\u0646" }
   ];
   function gameById(id) {
@@ -2522,7 +2786,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var me = { uid: null, name: LS.get("sohra.name") || "" };
   var P = "party";
   var R = { code: null, data: null, secret: null, unsubs: [], ui: {}, voice: null, sent: /* @__PURE__ */ new Map(), conn: "online" };
-  var esc9 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc11 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function toast(msg) {
     const t = document.getElementById("toast");
     if (!t) return;
@@ -2554,15 +2818,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function renderHome() {
     const games = GAMES.map((g) => `<div class="gcard">
       <div class="ico">${g.meta.emoji}</div>
-      <div><b>${esc9(g.meta.name)}</b><span>${esc9(g.meta.tagline)}</span>
+      <div><b>${esc11(g.meta.name)}</b><span>${esc11(g.meta.tagline)}</span>
       <div class="muted" style="font-size:12px">${g.meta.min}\u2013${g.meta.max} \u0644\u0627\u0639\u0628\u064A\u0646</div></div>
     </div>`).join("");
     const soon = SOON.map((g) => `<div class="gcard soon"><div class="ico">${g.emoji}</div>
-      <div><b>${esc9(g.name)}</b><span>${esc9(g.tagline)}</span><div class="muted" style="font-size:12px">\u0642\u0631\u064A\u0628\u064B\u0627</div></div></div>`).join("");
+      <div><b>${esc11(g.name)}</b><span>${esc11(g.tagline)}</span><div class="muted" style="font-size:12px">\u0642\u0631\u064A\u0628\u064B\u0627</div></div></div>`).join("");
     app.innerHTML = `
     <div class="brand"><div class="logo">\u{1F3B2}</div><div><h1>\u0633\u0647\u0631\u0629</h1><small>\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0635\u062D\u0627\u0628 \u2014 \u0643\u0648\u062F \u0648\u0627\u062D\u062F \u0648\u0643\u0644\u0646\u0627 \u0645\u0639 \u0628\u0639\u0636</small></div></div>
     <div class="panel col">
-      <input id="name" maxlength="16" placeholder="\u0627\u0633\u0645\u0643" value="${esc9(me.name)}">
+      <input id="name" maxlength="16" placeholder="\u0627\u0633\u0645\u0643" value="${esc11(me.name)}">
       <button class="primary wide" id="create">\u0627\u0639\u0645\u0644 \u063A\u0631\u0641\u0629 \u062C\u062F\u064A\u062F\u0629</button>
       <hr>
       <div class="row">
@@ -2613,10 +2877,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   async function joinRoom(code) {
     try {
-      const meta9 = await net.get(`${P}/rooms/${code}/meta`);
-      if (!meta9) return toast("\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F");
+      const meta11 = await net.get(`${P}/rooms/${code}/meta`);
+      if (!meta11) return toast("\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F");
       const mine = await net.get(`${P}/rooms/${code}/players/${me.uid}`);
-      if (meta9.status !== "lobby" && !mine) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u062F\u0623\u062A \u062E\u0644\u0627\u0635");
+      if (meta11.status !== "lobby" && !mine) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u062F\u0623\u062A \u062E\u0644\u0627\u0635");
       const players = await net.get(`${P}/rooms/${code}/players`) || {};
       if (!mine && Object.keys(players).length >= 8) return toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0643\u0627\u0645\u0644\u0629");
       await net.put(`${P}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
@@ -2694,13 +2958,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const voiceBtn = R.voice && R.voice.active ? `<button id="mic" class="${R.voice.muted ? "" : "primary"}">${R.voice.muted ? "\u{1F507} \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644" : "\u{1F3A4} \u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644"}</button>` : `<button id="mic" class="ghost">\u{1F3A4} \u0646\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0646\u062A\u0643\u0644\u0645</button>`;
     const chips = players.map((p) => {
       const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
-      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc9(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
+      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc11(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
     }).join("");
     app.innerHTML = `
     <div class="net" id="conn" style="display:none">\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0636\u0639\u064A\u0641\u2026 \u0628\u062D\u0627\u0648\u0644 \u0623\u0631\u062C\u0639</div>
     <div class="spread top">
       <button class="ghost" id="leave">\u062E\u0631\u0648\u062C</button>
-      <div class="code">${esc9(code)}</div>
+      <div class="code">${esc11(code)}</div>
       <button class="ghost" id="share">\u0645\u0634\u0627\u0631\u0643\u0629</button>
     </div>
     <div class="panel">
@@ -2750,12 +3014,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const ok = players.length >= g.meta.min && players.length <= g.meta.max;
       return `<div class="gcard ${sel === g.meta.id ? "sel" : ""}" data-pick="${g.meta.id}" ${isHost ? "" : 'style="cursor:default"'}>
       <div class="ico">${g.meta.emoji}</div>
-      <div><b>${esc9(g.meta.name)}</b><span>${esc9(g.meta.tagline)}</span>
+      <div><b>${esc11(g.meta.name)}</b><span>${esc11(g.meta.tagline)}</span>
       <div class="muted" style="font-size:12px">${g.meta.min}\u2013${g.meta.max} \u0644\u0627\u0639\u0628\u064A\u0646 ${ok ? "" : "\xB7 \u0627\u0644\u0639\u062F\u062F \u0645\u0634 \u0645\u0646\u0627\u0633\u0628"}</div></div>
     </div>`;
     }).join("");
     const mod = gameById(sel);
-    const howto = mod ? `<div class="panel" style="margin-top:10px"><b>${esc9(mod.meta.name)} \u2014 \u0625\u0632\u0627\u064A \u0628\u0646\u0644\u0639\u0628</b><ol class="muted" style="padding-inline-start:18px;margin:8px 0 0">${mod.meta.howto.map((h) => `<li>${esc9(h)}</li>`).join("")}</ol></div>` : "";
+    const howto = mod ? `<div class="panel" style="margin-top:10px"><b>${esc11(mod.meta.name)} \u2014 \u0625\u0632\u0627\u064A \u0628\u0646\u0644\u0639\u0628</b><ol class="muted" style="padding-inline-start:18px;margin:8px 0 0">${mod.meta.howto.map((h) => `<li>${esc11(h)}</li>`).join("")}</ol></div>` : "";
     el.innerHTML = `
     <div class="muted" style="margin:16px 4px 6px">${isHost ? "\u0627\u062E\u062A\u0627\u0631 \u0644\u0639\u0628\u0629 \u0648\u0627\u0628\u062F\u0623" : "\u0627\u0644\u0647\u0648\u0633\u062A \u0628\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u0639\u0628\u0629"}</div>
     <div class="games">${cards}</div>
@@ -2825,7 +3089,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     try {
       me.uid = await net.uid();
     } catch (e) {
-      app.innerHTML = `<div class="panel" style="margin-top:40px;text-align:center"><b>\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062A\u0635\u0644</b><div class="muted" style="margin-top:8px">${esc9(e.message || "")}</div></div>`;
+      app.innerHTML = `<div class="panel" style="margin-top:40px;text-align:center"><b>\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062A\u0635\u0644</b><div class="muted" style="margin-top:8px">${esc11(e.message || "")}</div></div>`;
       return;
     }
     const code = (new URLSearchParams(location.search).get("r") || "").toUpperCase();

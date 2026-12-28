@@ -1405,322 +1405,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return { type: "drop", payload: { col: best } };
   }
 
-  // js/games/quoridor.js
-  var quoridor_exports = {};
-  __export(quoridor_exports, {
-    bot: () => bot4,
-    deal: () => deal4,
-    derive: () => derive4,
-    meta: () => meta4,
-    render: () => render4
-  });
-  var meta4 = {
-    id: "quoridor",
-    name: "\u062D\u064A\u0637\u0627\u0646 (Quoridor)",
-    emoji: "\u{1F9F1}",
-    tagline: "\u0627\u0648\u0635\u0644 \u0627\u0644\u0622\u062E\u0631 \u0642\u0628\u0644 \u0635\u0627\u062D\u0628\u0643 \u2014 \u0648\u0628\u062D\u0627\u0626\u0637 \u062A\u0633\u062F\u0651\u0647",
-    min: 2,
-    max: 2,
-    howto: [
-      "\u0643\u0644 \u0648\u0627\u062D\u062F \u0639\u0646\u062F\u0647 \u0628\u064A\u062F\u0642 \u0648\u0661\u0660 \u062D\u064A\u0637\u0629.",
-      "\u0627\u0644\u062F\u0648\u0631: \u062D\u0631\u0651\u0643 \u0628\u064A\u062F\u0642\u0643 \u062E\u0637\u0648\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0623\u0648 \u062D\u0631\u0651\u0645 \u062D\u064A\u0637\u0629.",
-      "\u0644\u0648 \u0627\u0644\u062E\u0635\u0645 \u062C\u0646\u0628\u0643 \u062A\u0642\u062F\u0631 \u062A\u0646\u0637\u0651 \u0641\u0648\u0642\u0647\u060C \u0648\u0644\u0648 \u0648\u0631\u0627\u0647 \u062D\u064A\u0637\u0629 \u062A\u0646\u0632\u0644 \u062C\u0646\u0628\u0647.",
-      "\u0627\u0644\u062D\u064A\u0637\u0629 \u0644\u0627\u0632\u0645 \u062A\u0633\u064A\u0628 \u0644\u0644\u062E\u0635\u0645 \u0637\u0631\u064A\u0642 \u064A\u0648\u0635\u0644 \u0628\u064A\u0647 \u2014 \u0645\u0645\u0646\u0648\u0639 \u062A\u0642\u0641\u0644\u0647 \u062E\u0627\u0644\u0635.",
-      "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0644 \u0627\u0644\u0635\u0641 \u0627\u0644\u0645\u0642\u0627\u0628\u0644 \u064A\u0643\u0633\u0628."
-    ]
-  };
-  var N = 9;
-  var WALLS = 10;
-  function deal4(players, hostUid) {
-    const order = players.slice(0, 2).map((p) => p.uid);
-    return {
-      act: { type: "deal", order, turn: order[0], pawns: { [order[0]]: [8, 4], [order[1]]: [0, 4] } },
-      secrets: {}
-    };
-  }
-  var clone = (o) => JSON.parse(JSON.stringify(o));
-  var key = (o, r, c) => `${o}${r},${c}`;
-  function blockedBy(st, r1, c1, r2, c2) {
-    const set = st.wallSet;
-    if (r2 === r1 + 1 && c2 === c1) return set.has(key("h", r1, c1)) || c1 > 0 && set.has(key("h", r1, c1 - 1));
-    if (r2 === r1 - 1 && c2 === c1) return set.has(key("h", r2, c2)) || c2 > 0 && set.has(key("h", r2, c2 - 1));
-    if (c2 === c1 + 1 && r2 === r1) return set.has(key("v", r1, c1)) || r1 > 0 && set.has(key("v", r1 - 1, c1));
-    if (c2 === c1 - 1 && r2 === r1) return set.has(key("v", r1, c2)) || r2 > 0 && set.has(key("v", r2 - 1, c2));
-    return true;
-  }
-  function hasPath(st, from, goalRow) {
-    const seen = /* @__PURE__ */ new Set([from.join(",")]);
-    const q = [from];
-    while (q.length) {
-      const [r, c] = q.shift();
-      if (r === goalRow) return true;
-      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const rr = r + dr, cc = c + dc;
-        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
-        const k = `${rr},${cc}`;
-        if (seen.has(k)) continue;
-        if (blockedBy(st, r, c, rr, cc)) continue;
-        seen.add(k);
-        q.push([rr, cc]);
-      }
-    }
-    return false;
-  }
-  function goals(st) {
-    return { [st.order[0]]: 0, [st.order[1]]: 8 };
-  }
-  function legalMoves(st, uid) {
-    const [r, c] = st.pawns[uid];
-    const other = st.order.find((u) => u !== uid);
-    const [or, oc] = st.pawns[other] || [-9, -9];
-    const out = [];
-    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      let rr = r + dr, cc = c + dc;
-      if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
-      if (blockedBy(st, r, c, rr, cc)) continue;
-      if (rr === or && cc === oc) {
-        const jr = rr + dr, jc = cc + dc;
-        if (jr >= 0 && jr < N && jc >= 0 && jc < N && !blockedBy(st, rr, cc, jr, jc)) {
-          out.push([jr, jc]);
-          continue;
-        }
-        const sides = dr ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
-        for (const [sr, sc] of sides) {
-          const nr = rr + sr, nc = cc + sc;
-          if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
-          if (blockedBy(st, rr, cc, nr, nc)) continue;
-          out.push([nr, nc]);
-        }
-        continue;
-      }
-      out.push([rr, cc]);
-    }
-    return out;
-  }
-  function wallFits(st, o, r, c) {
-    if (r < 0 || r > N - 2 || c < 0 || c > N - 2) return false;
-    if (st.wallSet.has(key(o, r, c))) return false;
-    if (o === "h" && (st.wallSet.has(key("h", r, c - 1)) || st.wallSet.has(key("h", r, c + 1)))) return false;
-    if (o === "v" && (st.wallSet.has(key("v", r - 1, c)) || st.wallSet.has(key("v", r + 1, c)))) return false;
-    if (st.wallSet.has(key(o === "h" ? "v" : "h", r, c))) return false;
-    return true;
-  }
-  function derive4(room, secret, me2) {
-    const acts = listActs(room);
-    const names = namesOf(room);
-    const host = room.meta && room.meta.host || null;
-    const st = {
-      gameId: "quoridor",
-      started: false,
-      phase: "wait",
-      order: [],
-      turn: null,
-      pawns: {},
-      walls: [],
-      wallSet: /* @__PURE__ */ new Set(),
-      left: {},
-      winner: null,
-      log: [],
-      host,
-      moves: [],
-      goals: {}
-    };
-    for (const a of acts) {
-      if (a.type === "newGame" && a.by === host) {
-        Object.assign(st, { started: false, phase: "wait", order: [], turn: null, pawns: {}, walls: [], wallSet: /* @__PURE__ */ new Set(), left: {}, winner: null, log: [] });
-        continue;
-      }
-      if (a.type === "deal") {
-        if (a.by !== host || st.started || !Array.isArray(a.order) || a.order.length < 2) continue;
-        st.started = true;
-        st.phase = "play";
-        st.order = a.order.slice();
-        st.pawns = clone(a.pawns || { [a.order[0]]: [8, 4], [a.order[1]]: [0, 4] });
-        st.walls = [];
-        st.wallSet = /* @__PURE__ */ new Set();
-        st.left = { [st.order[0]]: WALLS, [st.order[1]]: WALLS };
-        st.turn = a.turn || a.order[0];
-        st.winner = null;
-        st.log = [];
-        st.goals = goals(st);
-        pushLog(st, "\u0627\u0628\u062F\u0623\u0648\u0627 \u2014 \u0643\u0644 \u0648\u0627\u062D\u062F \u0628\u064A\u062D\u0627\u0648\u0644 \u064A\u0648\u0635\u0644 \u0627\u0644\u0622\u062E\u0631");
-        continue;
-      }
-      if (!st.started || st.phase === "ended") continue;
-      if (st.turn !== a.by) continue;
-      if (a.type === "move") {
-        const ok = legalMoves(st, a.by).some(([r, c]) => r === Number(a.r) && c === Number(a.c));
-        if (!ok) continue;
-        st.pawns[a.by] = [Number(a.r), Number(a.c)];
-        pushLog(st, `${names[a.by]} \u0627\u062A\u062D\u0631\u0643`);
-      } else if (a.type === "wall") {
-        if (!(st.left[a.by] > 0)) continue;
-        const o = a.o === "v" ? "v" : "h";
-        const r = Number(a.r), c = Number(a.c);
-        if (!wallFits(st, o, r, c)) continue;
-        const before = new Set(st.wallSet);
-        st.wallSet.add(key(o, r, c));
-        const g2 = goals(st);
-        const okBoth = st.order.every((u) => hasPath(st, st.pawns[u], g2[u]));
-        if (!okBoth) {
-          st.wallSet = before;
-          continue;
-        }
-        st.walls.push({ o, r, c, by: a.by });
-        st.left[a.by] -= 1;
-        pushLog(st, `${names[a.by]} \u062D\u0637\u0651 \u062D\u064A\u0637\u0629`);
-      } else continue;
-      const g = goals(st);
-      const winner = st.order.find((u) => st.pawns[u][0] === g[u]);
-      if (winner) {
-        st.phase = "ended";
-        st.winner = winner;
-        pushLog(st, `${names[winner]} \u0648\u0635\u0644 \u0648\u0643\u0633\u0628`);
-      } else {
-        st.turn = st.order[0] === a.by ? st.order[1] : st.order[0];
-      }
-    }
-    if (st.started) {
-      st.goals = goals(st);
-      st.moves = st.phase === "play" && st.turn ? legalMoves(st, st.turn) : [];
-    }
-    return st;
-  }
-  var esc4 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render4(el, ctx) {
-    const { game, me: me2, players, act } = ctx;
-    const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-    const myTurn = game.phase === "play" && game.turn === me2;
-    const colorOf2 = (uid) => uid === game.order[0] ? "var(--red)" : "var(--gold)";
-    const canMove = (r, c) => myTurn && (game.moves || []).some(([rr, cc]) => rr === r && cc === c);
-    const cellAt = (r, c) => {
-      const who = game.order.find((u) => game.pawns[u] && game.pawns[u][0] === r && game.pawns[u][1] === c);
-      const isGoal = (uid) => game.goals && game.goals[uid] === r;
-      const bg = who ? colorOf2(who) : game.order.some((u) => isGoal(u)) ? "#1d2b3a" : "#0f1626";
-      const dot = who ? "" : canMove(r, c) ? '<span class="qdot"></span>' : "";
-      return `<div class="qcell" data-move="${r},${c}" style="background:${bg}">${dot}</div>`;
-    };
-    const wallH = new Set(game.walls.filter((w) => w.o === "h").map((w) => `${w.r},${w.c}`));
-    const wallV = new Set(game.walls.filter((w) => w.o === "v").map((w) => `${w.r},${w.c}`));
-    const coveredH = (r, c) => wallH.has(`${r},${c}`) || wallH.has(`${r},${c - 1}`);
-    const coveredV = (r, c) => wallV.has(`${r},${c}`) || wallV.has(`${r - 1},${c}`);
-    let grid = "";
-    for (let gr = 0; gr < 2 * N - 1; gr++) {
-      for (let gc = 0; gc < 2 * N - 1; gc++) {
-        const evenR = gr % 2 === 0, evenC = gc % 2 === 0;
-        if (evenR && evenC) {
-          grid += cellAt(gr / 2, gc / 2);
-          continue;
-        }
-        if (!evenR && evenC) {
-          const r = (gr - 1) / 2, c = gc / 2;
-          grid += `<div class="qwall h ${coveredH(r, c) ? "on" : ""}" data-wall="h,${r},${c}"></div>`;
-          continue;
-        }
-        if (evenR && !evenC) {
-          const r = gr / 2, c = (gc - 1) / 2;
-          grid += `<div class="qwall v ${coveredV(r, c) ? "on" : ""}" data-wall="v,${r},${c}"></div>`;
-          continue;
-        }
-        grid += '<div class="qpost"></div>';
-      }
-    }
-    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">
-    <span style="width:10px;height:10px;border-radius:50%;background:${colorOf2(uid)};display:inline-block"></span>${esc4(nameOf(uid))}
-    <span class="n">\u{1F9F1} ${game.left[uid] != null ? game.left[uid] : WALLS}</span></div>`).join("");
-    let status;
-    if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = `<div class="big">${esc4(nameOf(game.winner))} \u0648\u0635\u0644 \u0648\u0643\u0633\u0628</div>`;
-    else status = myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u062A\u062D\u0631\u0643 \u0623\u0648 \u062D\u0631\u0651\u0645 \u062D\u064A\u0637\u0629</div>' : `<div class="big">\u062F\u0648\u0631 ${esc4(nameOf(game.turn))}</div>`;
-    el.innerHTML = `
-    <div class="chips">${chips}</div>
-    <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
-    <div class="qgrid ${myTurn ? "canplay" : ""}">${grid}</div>
-    <div class="muted center" style="margin-top:6px">\u062F\u0648\u0633 \u0639\u0644\u0649 \u0645\u0631\u0628\u0639 \u0641\u0627\u0636\u064A \u062A\u062A\u062D\u0631\u0643\u060C \u0623\u0648 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637 \u0628\u064A\u0646 \u0645\u0631\u0628\u0639\u064A\u0646 \u062A\u062D\u0637 \u062D\u064A\u0637\u0629</div>
-    ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="q-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc4(l.x)}</div>`).join("")}</div>
-  `;
-    bindTapAll2(el.querySelectorAll("[data-move]"), (n) => {
-      if (!myTurn) return;
-      const [r, c] = n.getAttribute("data-move").split(",").map(Number);
-      if (canMove(r, c)) act("move", { r, c });
-    });
-    bindTapAll2(el.querySelectorAll("[data-wall]"), (n) => {
-      if (!myTurn) return;
-      const [o, r, c] = n.getAttribute("data-wall").split(",");
-      act("wall", { o, r: Number(r), c: Number(c) });
-    });
-    const again = el.querySelector("#q-again");
-    if (again) again.onclick = () => ctx.onNewGame();
-  }
-  function qDist(st, from, goalRow) {
-    const seen = /* @__PURE__ */ new Set([from.join(",")]);
-    const q = [[from[0], from[1], 0]];
-    while (q.length) {
-      const [r, c, d] = q.shift();
-      if (r === goalRow) return d;
-      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const rr = r + dr, cc = c + dc;
-        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
-        const k = `${rr},${cc}`;
-        if (seen.has(k) || blockedBy(st, r, c, rr, cc)) continue;
-        seen.add(k);
-        q.push([rr, cc, d + 1]);
-      }
-    }
-    return 99;
-  }
-  function bot4(st, ctx) {
-    if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
-    const uid = ctx.uid;
-    const other = st.order.find((u) => u !== uid);
-    const g = goals(st);
-    const rng = ctx.rng || Math.random;
-    const myD = qDist(st, st.pawns[uid], g[uid]);
-    const opD = qDist(st, st.pawns[other], g[other]);
-    if ((st.left[uid] || 0) > 0 && opD <= 3 && myD >= opD - 1 && rng() < 0.65) {
-      const [or, oc] = st.pawns[other];
-      const cands = [];
-      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const rr = or + dr, cc = oc + dc;
-        if (rr < 0 || rr >= N - 1 || cc < 0 || cc >= N - 1) continue;
-        cands.push(["h", rr, cc], ["v", rr, cc]);
-      }
-      for (const [o, r, c] of cands) {
-        if (!wallFits(st, o, r, c)) continue;
-        const before = new Set(st.wallSet);
-        st.wallSet.add(key(o, r, c));
-        const okBoth = st.order.every((u) => hasPath(st, st.pawns[u], goals(st)[u]));
-        const gain = qDist(st, st.pawns[other], g[other]) - opD;
-        st.wallSet = before;
-        if (okBoth && gain >= 2) return { type: "wall", payload: { o, r, c } };
-      }
-    }
-    const moves = legalMoves(st, uid);
-    if (!moves.length) return null;
-    let best = moves[0], bestD = 99;
-    for (const [r, c] of moves) {
-      const d = qDist(st, [r, c], g[uid]);
-      if (d < bestD) {
-        bestD = d;
-        best = [r, c];
-      }
-    }
-    return { type: "move", payload: { r: best[0], c: best[1] } };
-  }
-
   // js/games/chess.js
   var chess_exports = {};
   __export(chess_exports, {
     allLegal: () => allLegal,
-    bot: () => bot5,
-    deal: () => deal5,
-    derive: () => derive5,
+    bot: () => bot4,
+    deal: () => deal4,
+    derive: () => derive4,
     legalMovesFor: () => legalMovesFor,
-    meta: () => meta5,
-    render: () => render5
+    meta: () => meta4,
+    render: () => render4
   });
-  var meta5 = {
+  var meta4 = {
     id: "chess",
     name: "\u0634\u0637\u0631\u0646\u062C",
     emoji: "\u265F\uFE0F",
@@ -1807,7 +1503,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var idx = (r, c) => r * 8 + c;
   var inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
   var colorOf = (p) => p ? p[0] : null;
-  function deal5(players, hostUid) {
+  function deal4(players, hostUid) {
     const order = players.slice(0, 2).map((p) => p.uid);
     return { act: { type: "deal", order, turn: order[0], board: START.slice() }, secrets: {} };
   }
@@ -1899,7 +1595,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return out;
   }
-  function derive5(room, secret, me2) {
+  function derive4(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -1971,20 +1667,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return st;
   }
-  var esc5 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render5(el, ctx) {
+  var esc4 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render4(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const myTurn = game.phase === "play" && game.turn === me2;
     const sel = ctx.ui && ctx.ui.chessFrom != null ? ctx.ui.chessFrom : null;
     const targets = sel != null ? (game.legal || []).filter(([f]) => f === sel).map(([, t]) => t) : [];
     const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">
-    ${game.order.indexOf(uid) === 0 ? "\u26AA" : "\u26AB"} ${esc5(nameOf(uid))}</div>`).join("");
+    ${game.order.indexOf(uid) === 0 ? "\u26AA" : "\u26AB"} ${esc4(nameOf(uid))}</div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = game.draw ? '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>' : `<div class="big">${esc5(nameOf(game.winner))} \u0643\u0633\u0628 \u2014 \u0645\u0627\u062A</div>`;
+    else if (game.phase === "ended") status = game.draw ? '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>' : `<div class="big">${esc4(nameOf(game.winner))} \u0643\u0633\u0628 \u2014 \u0645\u0627\u062A</div>`;
     else if (myTurn) status = `<div class="big">\u062F\u0648\u0631\u0643${game.check ? " \u2014 \u0645\u0644\u0643\u0643 \u0641\u064A \u0643\u0634!" : ""}</div>`;
-    else status = `<div class="big">\u062F\u0648\u0631 ${esc5(nameOf(game.turn))}</div>`;
+    else status = `<div class="big">\u062F\u0648\u0631 ${esc4(nameOf(game.turn))}</div>`;
     let grid = "";
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
@@ -2005,7 +1701,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
     <div class="chgrid ${myTurn ? "canplay" : ""}">${grid}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="ch-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc5(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc4(l.x)}</div>`).join("")}</div>
   `;
     bindTapAll(el.querySelectorAll("[data-sq]"), (n) => {
       if (!myTurn) return;
@@ -2039,7 +1735,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return sc;
   }
-  function bot5(st, ctx) {
+  function bot4(st, ctx) {
     if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
     const color = st.order.indexOf(ctx.uid) === 0 ? "w" : "b";
     const opp = color === "w" ? "b" : "w";
@@ -2070,13 +1766,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/gravity.js
   var gravity_exports = {};
   __export(gravity_exports, {
-    bot: () => bot6,
-    deal: () => deal6,
-    derive: () => derive6,
-    meta: () => meta6,
-    render: () => render6
+    bot: () => bot5,
+    deal: () => deal5,
+    derive: () => derive5,
+    meta: () => meta5,
+    render: () => render5
   });
-  var meta6 = {
+  var meta5 = {
     id: "gravity",
     name: "Gravity Runner",
     emoji: "\u{1F3C3}",
@@ -2090,10 +1786,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       "\u0623\u0639\u0644\u0649 \u0633\u0643\u0648\u0631 \u0641\u064A \u0627\u0644\u063A\u0631\u0641\u0629 \u0647\u0648 \u0627\u0644\u0644\u064A \u064A\u0643\u0633\u0628."
     ]
   };
-  function deal6(players, hostUid) {
+  function deal5(players, hostUid) {
     return { act: { type: "deal", order: players.map((p) => p.uid) }, secrets: {} };
   }
-  function derive6(room, secret, me2) {
+  function derive5(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -2126,7 +1822,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     st.best = ranked.length ? { uid: ranked[0][0], score: ranked[0][1] } : null;
     return st;
   }
-  var esc6 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc5 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var RUNNER = null;
   function makeRunner(act, toast2) {
     const cv = document.createElement("canvas");
@@ -2215,10 +1911,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     raf = requestAnimationFrame(step);
     return { cv };
   }
-  function render6(el, ctx) {
+  function render5(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i === 0 ? "\u{1F947}" : i + 1}</span><span>${esc6(nameOf(uid))}</span><b>${s}</b></div>`).join("");
+    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i === 0 ? "\u{1F947}" : i + 1}</span><span>${esc5(nameOf(uid))}</span><b>${s}</b></div>`).join("");
     el.innerHTML = `
     <div class="turnbar"><div class="big">\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u062A\u0642\u0644\u0628 \u0627\u0644\u062C\u0627\u0630\u0628\u064A\u0629</div><div class="muted">${game.started ? "\u0633\u0643\u0648\u0631\u0643 \u0628\u064A\u062A\u0631\u0641\u0639 \u0644\u0648\u062D\u062F\u0647" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026"}</div></div>
     <div id="grhost" class="grhost"></div>
@@ -2234,7 +1930,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const again = el.querySelector("#gr-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
-  function bot6(st, ctx) {
+  function bot5(st, ctx) {
     if (!st.started) return null;
     if (st.scores[ctx.uid] != null) return null;
     const rng = ctx.rng || Math.random;
@@ -2244,11 +1940,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/bakasa.js
   var bakasa_exports = {};
   __export(bakasa_exports, {
-    bot: () => bot7,
-    deal: () => deal7,
-    derive: () => derive7,
-    meta: () => meta7,
-    render: () => render7
+    bot: () => bot6,
+    deal: () => deal6,
+    derive: () => derive6,
+    meta: () => meta6,
+    render: () => render6
   });
 
   // js/games/content.js
@@ -2350,7 +2046,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   ];
 
   // js/games/bakasa.js
-  var meta7 = {
+  var meta6 = {
     id: "bakasa",
     name: "\u0628\u064F\u0643\u0627\u0633\u0629",
     emoji: "\u{1F3B4}",
@@ -2365,7 +2061,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ]
   };
   var TARGET = 5;
-  function deal7(players, hostUid, rng = Math.random) {
+  function deal6(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
     const deck = BAKASA.map((_, i) => i);
     for (let i = deck.length - 1; i > 0; i--) {
@@ -2376,7 +2072,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return { act: { type: "deal", order, turn: order[0], deck, idx: 0 }, secrets: {} };
   }
-  function derive7(room, secret, me2) {
+  function derive6(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -2442,35 +2138,35 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return st;
   }
-  var esc7 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render7(el, ctx) {
+  var esc6 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render6(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const myTurn = game.phase === "play" && game.turn === me2;
-    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc7(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc6(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = `<div class="big">${esc7(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-    else status = myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u0639\u0645\u0644 \u0627\u0644\u062A\u062D\u062F\u0651\u064A</div>' : `<div class="big">\u062F\u0648\u0631 ${esc7(nameOf(game.turn))}</div>`;
+    else if (game.phase === "ended") status = `<div class="big">${esc6(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
+    else status = myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u0639\u0645\u0644 \u0627\u0644\u062A\u062D\u062F\u0651\u064A</div>' : `<div class="big">\u062F\u0648\u0631 ${esc6(nameOf(game.turn))}</div>`;
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
     <div class="bkcard">
       <div class="muted">\u0643\u0627\u0631\u062A ${game.cardNo || 1}</div>
-      <div class="bktxt">${esc7(game.card || "\u2014")}</div>
+      <div class="bktxt">${esc6(game.card || "\u2014")}</div>
     </div>
     ${myTurn ? `<div class="actions"><div class="two">
       <button class="primary" id="bk-done">\u0639\u0645\u0644\u062A\u0647\u0627 \u2713</button>
       <button id="bk-skip">\u0639\u062F\u0651\u064A\u0647\u0627</button></div></div>` : ""}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="bk-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc7(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc6(l.x)}</div>`).join("")}</div>
   `;
     const b = (id) => el.querySelector(id);
     if (b("#bk-done")) b("#bk-done").onclick = () => act("done", {});
     if (b("#bk-skip")) b("#bk-skip").onclick = () => act("skip", {});
     if (b("#bk-again")) b("#bk-again").onclick = () => ctx.onNewGame();
   }
-  function bot7(st, ctx) {
+  function bot6(st, ctx) {
     if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
     const rng = ctx.rng || Math.random;
     return rng() < 0.6 ? { type: "done", payload: {} } : { type: "skip", payload: {} };
@@ -2479,13 +2175,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/buzzy.js
   var buzzy_exports = {};
   __export(buzzy_exports, {
-    bot: () => bot8,
-    deal: () => deal8,
-    derive: () => derive8,
-    meta: () => meta8,
-    render: () => render8
+    bot: () => bot7,
+    deal: () => deal7,
+    derive: () => derive7,
+    meta: () => meta7,
+    render: () => render7
   });
-  var meta8 = {
+  var meta7 = {
     id: "buzzy",
     name: "Buzzy Party",
     emoji: "\u{1F41D}",
@@ -2500,7 +2196,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ]
   };
   var TARGET2 = 5;
-  function deal8(players, hostUid, rng = Math.random) {
+  function deal7(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
     const deck = QUIZ.map((_, i) => i);
     for (let i = deck.length - 1; i > 0; i--) {
@@ -2511,7 +2207,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return { act: { type: "deal", order, turn: order[0], deck, idx: 0 }, secrets: {} };
   }
-  function derive8(room, secret, me2) {
+  function derive7(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -2583,27 +2279,27 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return st;
   }
-  var esc8 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render8(el, ctx) {
+  var esc7 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render7(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const myTurn = game.phase === "play" && game.turn === me2;
     const q = game.question;
-    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc8(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc7(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = `<div class="big">${esc8(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-    else status = myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u0629</div>' : `<div class="big">\u062F\u0648\u0631 ${esc8(nameOf(game.turn))}</div>`;
-    const opts = q ? q.a.map((t, i) => `<button class="qopt" data-opt="${i}" ${myTurn ? "" : "disabled"}>${esc8(t)}</button>`).join("") : "";
-    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>${game.last.right ? "\u2705 \u0635\u062D" : "\u274C \u063A\u0644\u0637"}</b><div class="muted">${esc8(game.last.q)} \u2014 ${esc8(game.last.answer)}</div></div>` : "";
+    else if (game.phase === "ended") status = `<div class="big">${esc7(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
+    else status = myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u0629</div>' : `<div class="big">\u062F\u0648\u0631 ${esc7(nameOf(game.turn))}</div>`;
+    const opts = q ? q.a.map((t, i) => `<button class="qopt" data-opt="${i}" ${myTurn ? "" : "disabled"}>${esc7(t)}</button>`).join("") : "";
+    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>${game.last.right ? "\u2705 \u0635\u062D" : "\u274C \u063A\u0644\u0637"}</b><div class="muted">${esc7(game.last.q)} \u2014 ${esc7(game.last.answer)}</div></div>` : "";
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
-    ${q ? `<div class="qcard"><div class="muted">\u0633\u0624\u0627\u0644 ${game.qno}</div><div class="qtext">${esc8(q.q)}</div></div>
+    ${q ? `<div class="qcard"><div class="muted">\u0633\u0624\u0627\u0644 ${game.qno}</div><div class="qtext">${esc7(q.q)}</div></div>
     <div class="qopts">${opts}</div>` : ""}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="bz-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc8(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc7(l.x)}</div>`).join("")}</div>
   `;
     el.querySelectorAll("[data-opt]").forEach((n) => {
       n.onclick = () => {
@@ -2613,7 +2309,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const again = el.querySelector("#bz-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
-  function bot8(st, ctx) {
+  function bot7(st, ctx) {
     if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
     const q = st.question;
     if (!q) return null;
@@ -2625,13 +2321,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/sporcle.js
   var sporcle_exports = {};
   __export(sporcle_exports, {
-    bot: () => bot9,
-    deal: () => deal9,
-    derive: () => derive9,
-    meta: () => meta9,
-    render: () => render9
+    bot: () => bot8,
+    deal: () => deal8,
+    derive: () => derive8,
+    meta: () => meta8,
+    render: () => render8
   });
-  var meta9 = {
+  var meta8 = {
     id: "sporcle",
     name: "Sporcle Party",
     emoji: "\u{1F389}",
@@ -2646,7 +2342,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ]
   };
   var ROUNDS = 5;
-  function deal9(players, hostUid, rng = Math.random) {
+  function deal8(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
     const deck = SPORCLE.map((_, i) => i);
     for (let i = deck.length - 1; i > 0; i--) {
@@ -2657,7 +2353,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return { act: { type: "deal", order, deck }, secrets: {} };
   }
-  function derive9(room, secret, me2) {
+  function derive8(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -2740,26 +2436,26 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (st.started && st.phase !== "ended" && st.deck.length) st.question = SPORCLE[st.deck[st.round % st.deck.length]];
     return st;
   }
-  var esc9 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render9(el, ctx) {
+  var esc8 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render8(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const q = game.question;
     const answered = !!(game.answers && game.answers[me2]);
-    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${(game.answers || {})[uid] != null ? "turn" : ""}">${esc9(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${(game.answers || {})[uid] != null ? "turn" : ""}">${esc8(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = game.winner ? `<div class="big">${esc9(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>` : '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>';
+    else if (game.phase === "ended") status = game.winner ? `<div class="big">${esc8(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>` : '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>';
     else status = `<div class="big">\u0633\u0624\u0627\u0644 ${game.qno} \u0645\u0646 ${game.rounds}</div><div class="muted">${answered ? "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A\u2026" : "\u0627\u062E\u062A\u0627\u0631 \u0628\u0633\u0631\u0639\u0629"}</div>`;
-    const opts = q ? q.a.map((t, i) => `<button class="qopt" data-opt="${i}" ${answered || game.phase !== "play" ? "disabled" : ""}>${esc9(t)}</button>`).join("") : "";
-    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0635\u062D: ${esc9(game.last.answer)}</b></div>` : "";
+    const opts = q ? q.a.map((t, i) => `<button class="qopt" data-opt="${i}" ${answered || game.phase !== "play" ? "disabled" : ""}>${esc8(t)}</button>`).join("") : "";
+    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0635\u062D: ${esc8(game.last.answer)}</b></div>` : "";
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar">${status}</div>
-    ${q && game.phase !== "ended" ? `<div class="qcard"><div class="muted">${game.qno} / ${game.rounds}</div><div class="qtext">${esc9(q.q)}</div></div><div class="qopts">${opts}</div>` : ""}
+    ${q && game.phase !== "ended" ? `<div class="qcard"><div class="muted">${game.qno} / ${game.rounds}</div><div class="qtext">${esc8(q.q)}</div></div><div class="qopts">${opts}</div>` : ""}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="sp-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc9(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc8(l.x)}</div>`).join("")}</div>
   `;
     el.querySelectorAll("[data-opt]").forEach((n) => {
       n.onclick = () => act("answer", { pick: Number(n.getAttribute("data-opt")) });
@@ -2767,7 +2463,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const again = el.querySelector("#sp-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
-  function bot9(st, ctx) {
+  function bot8(st, ctx) {
     if (!st.started || st.phase !== "play") return null;
     const q = st.question;
     if (!q || st.answers[ctx.uid] != null) return null;
@@ -2779,13 +2475,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/dedos.js
   var dedos_exports = {};
   __export(dedos_exports, {
-    bot: () => bot10,
-    deal: () => deal10,
-    derive: () => derive10,
-    meta: () => meta10,
-    render: () => render10
+    bot: () => bot9,
+    deal: () => deal9,
+    derive: () => derive9,
+    meta: () => meta9,
+    render: () => render9
   });
-  var meta10 = {
+  var meta9 = {
     id: "dedos",
     name: "Dedos",
     emoji: "\u{1F446}",
@@ -2799,10 +2495,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ]
   };
   var SECS = 10;
-  function deal10(players, hostUid) {
+  function deal9(players, hostUid) {
     return { act: { type: "deal", order: players.map((p) => p.uid) }, secrets: {} };
   }
-  function derive10(room, secret, me2) {
+  function derive9(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -2839,12 +2535,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return st;
   }
-  var esc10 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc9 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var TAP = { running: false, n: 0, left: SECS, timer: null };
-  function render10(el, ctx) {
+  function render9(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i + 1}</span><span>${esc10(nameOf(uid))}</span><b>${s}</b></div>`).join("");
+    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i + 1}</span><span>${esc9(nameOf(uid))}</span><b>${s}</b></div>`).join("");
     const played = game.scores[me2] != null;
     el.innerHTML = `
     <div class="turnbar"><div class="big">${TAP.running ? `${TAP.left} \u062B\u0627\u0646\u064A\u0629` : played ? `\u0633\u0643\u0648\u0631\u0643 ${game.scores[me2]}` : "\u0627\u0636\u0631\u0628 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631"}</div>
@@ -2879,7 +2575,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const again = el.querySelector("#dd-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
-  function bot10(st, ctx) {
+  function bot9(st, ctx) {
     if (!st.started) return null;
     if (st.scores[ctx.uid] != null) return null;
     const rng = ctx.rng || Math.random;
@@ -2889,14 +2585,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/rocketgoal.js
   var rocketgoal_exports = {};
   __export(rocketgoal_exports, {
-    bot: () => bot11,
-    deal: () => deal11,
-    derive: () => derive11,
+    bot: () => bot10,
+    deal: () => deal10,
+    derive: () => derive10,
     goalOf: () => goalOf,
-    meta: () => meta11,
-    render: () => render11
+    meta: () => meta10,
+    render: () => render10
   });
-  var meta11 = {
+  var meta10 = {
     id: "rocket",
     name: "RocketGoal",
     emoji: "\u{1F680}",
@@ -2915,14 +2611,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var MID = 3;
   var TARGET3 = 3;
   var clampCell = (n) => Math.max(0, Math.min(CELLS - 1, n));
-  function deal11(players, hostUid, rng = Math.random) {
+  function deal10(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid).slice(0, 2);
     return { act: { type: "deal", order, turn: order[0], ball: MID }, secrets: {} };
   }
   function goalOf(order, uid) {
     return order[0] === uid ? 0 : 6;
   }
-  function derive11(room, secret, me2) {
+  function derive10(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -3018,8 +2714,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return st;
   }
-  var esc11 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render11(el, ctx) {
+  var esc10 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render10(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const order = game.order || [];
@@ -3042,9 +2738,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = `<div class="big">${esc11(nameOf(game.winner))} \u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634 \u{1F3C6}</div>`;
-    else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u062D\u0631\u0651\u0643 \u0627\u0644\u0635\u0627\u0631\u0648\u062E</div>' : `<div class="big">\u062F\u0648\u0631 ${esc11(nameOf(game.turn))}</div>`;
-    const scoreRow = order.map((uid) => `<div>${esc11(nameOf(uid))} <b style="color:var(--gold)">${game.goals[uid] || 0}</b></div>`).join("");
+    else if (game.phase === "ended") status = `<div class="big">${esc10(nameOf(game.winner))} \u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634 \u{1F3C6}</div>`;
+    else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u062D\u0631\u0651\u0643 \u0627\u0644\u0635\u0627\u0631\u0648\u062E</div>' : `<div class="big">\u062F\u0648\u0631 ${esc10(nameOf(game.turn))}</div>`;
+    const scoreRow = order.map((uid) => `<div>${esc10(nameOf(uid))} <b style="color:var(--gold)">${game.goals[uid] || 0}</b></div>`).join("");
     el.innerHTML = `
     <div class="rgsc">${scoreRow}<div class="muted">\u0644\u0640 ${game.target} \u062C\u0648\u0627\u0644</div></div>
     <div class="rgpitch" dir="ltr">${cells.join("")}</div>
@@ -3057,7 +2753,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     </div>
     <div class="muted center" style="margin-top:8px">${game.myTurn ? can2.shoot ? "\u0627\u0644\u0643\u0648\u0631\u0629 \u062C\u0646\u0628 \u0645\u0631\u0645\u0627\u0647\u0645 \u2014 \u0633\u062F\u0651\u062F!" : can2.save ? "\u0627\u0644\u0643\u0648\u0631\u0629 \u062C\u0646\u0628 \u0645\u0631\u0645\u0627\u0643 \u2014 \u0635\u062F\u0651\u0647\u0627!" : "\u0642\u0631\u0651\u0628 \u0627\u0644\u0643\u0648\u0631\u0629 \u0645\u0646 \u0645\u0631\u0645\u0627\u0647\u0645" : ""}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="rg-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc11(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc10(l.x)}</div>`).join("")}</div>
   `;
     el.querySelectorAll("[data-mv]").forEach((n) => {
       n.onclick = () => {
@@ -3068,7 +2764,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const again = el.querySelector("#rg-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
-  function bot11(st, ctx) {
+  function bot10(st, ctx) {
     if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
     const uid = ctx.uid;
     const rng = ctx.rng || Math.random;
@@ -3089,14 +2785,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var whobuzzed_exports = {};
   __export(whobuzzed_exports, {
     auto: () => auto2,
-    bot: () => bot12,
-    deal: () => deal12,
-    derive: () => derive12,
-    meta: () => meta12,
-    render: () => render12,
+    bot: () => bot11,
+    deal: () => deal11,
+    derive: () => derive11,
+    meta: () => meta11,
+    render: () => render11,
     tally: () => tally2
   });
-  var meta12 = {
+  var meta11 = {
     id: "buzzed",
     name: "Who Buzzed",
     emoji: "\u{1F37A}",
@@ -3122,7 +2818,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return deck;
   }
-  function deal12(players, hostUid, rng = Math.random) {
+  function deal11(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
     const deck = shuffled(BUZZ.length, rng);
     const drunk = order[Math.floor(rng() * order.length)];
@@ -3145,7 +2841,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return { best: tie ? null : best, count: bn, tie };
   }
-  function derive12(room, secret, me2) {
+  function derive11(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -3252,7 +2948,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (!ctx.isHost || !ctx.hostInfo || !ctx.hostInfo.drunk) return null;
     return { type: "hostReveal", payload: { drunk: ctx.hostInfo.drunk } };
   }
-  function bot12(view, ctx) {
+  function bot11(view, ctx) {
     if (!view.started || view.phase === "wait") return null;
     const uid = ctx.uid;
     if (view.phase === "answer" && !view.counts[uid]) {
@@ -3267,8 +2963,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return null;
   }
-  var esc12 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  function render12(el, ctx) {
+  var esc11 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render11(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const answered = game.counts[me2];
@@ -3279,13 +2975,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     else if (game.phase === "vote") status = voted ? '<div class="big">\u0635\u0648\u0651\u062A\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A</div>' : '<div class="big">\u0645\u064A\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646\u061F</div>';
     else if (game.phase === "reveal") status = '<div class="big">\u0627\u0644\u062A\u0635\u0648\u064A\u062A \u062E\u0644\u0635 \u2014 \u0628\u0646\u0643\u0634\u0641 \u0627\u0644\u0633\u0643\u0631\u0627\u0646</div>';
     else if (game.winner === "players") status = '<div class="big">\u0627\u0646\u062A\u0645 \u0643\u0633\u0628\u062A\u0648\u0627 \u{1F389} \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u0627\u062A\u0643\u0634\u0641</div>';
-    else if (game.winner === "drunk") status = `<div class="big">${esc12(nameOf(game.reveal.drunk))} \u0643\u0627\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u2014 \u0643\u0633\u0628 \u{1F37A}</div>`;
+    else if (game.winner === "drunk") status = `<div class="big">${esc11(nameOf(game.reveal.drunk))} \u0643\u0627\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u2014 \u0643\u0633\u0628 \u{1F37A}</div>`;
     else status = '<div class="big">\u0627\u0644\u062A\u0635\u0648\u064A\u062A \u062E\u0644\u0635</div>';
-    const promptCard = game.phase === "answer" ? `<div class="wbcard"><div class="muted">\u0633\u0624\u0627\u0644\u0643${game.iAmDrunk ? " (\u0627\u0646\u062A \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u{1F37A} \u2014 \u062C\u0627\u0648\u0628 \u0639\u0627\u062F\u064A \u0648\u0645\u062A\u062E\u0644\u064A\u0634 \u062D\u062F \u064A\u0639\u0631\u0641)" : ""}</div><div class="qtext">${esc12(game.myPrompt)}</div></div>` : "";
+    const promptCard = game.phase === "answer" ? `<div class="wbcard"><div class="muted">\u0633\u0624\u0627\u0644\u0643${game.iAmDrunk ? " (\u0627\u0646\u062A \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u{1F37A} \u2014 \u062C\u0627\u0648\u0628 \u0639\u0627\u062F\u064A \u0648\u0645\u062A\u062E\u0644\u064A\u0634 \u062D\u062F \u064A\u0639\u0631\u0641)" : ""}</div><div class="qtext">${esc11(game.myPrompt)}</div></div>` : "";
     const input = game.phase === "answer" && !answered ? `<div class="col" style="margin-top:10px"><input id="wbans" class="wbin" maxlength="${MAXLEN}" placeholder="\u0627\u0643\u062A\u0628 \u0625\u062C\u0627\u0628\u062A\u0643\u2026" autocomplete="off"><button class="primary wide" id="wbsend">\u0627\u0628\u0639\u062A \u0627\u0644\u0625\u062C\u0627\u0628\u0629</button></div>` : "";
-    const answers = game.phase !== "answer" && Object.keys(game.answers).length ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0625\u062C\u0627\u0628\u0627\u062A</b>${game.order.map((u) => `<div class="wbrow ${u === me2 ? "me" : ""}"><b>${esc12(nameOf(u))}</b><span class="muted">${esc12(game.answers[u] || "\u2014")}</span></div>`).join("")}</div>` : "";
-    const voteBtns = game.phase === "vote" && !voted ? `<div class="qopts" style="margin-top:10px">${game.order.filter((u) => u !== me2).map((u) => `<button class="qopt" data-vote="${esc12(u)}">${esc12(nameOf(u))}</button>`).join("")}</div>` : "";
-    const revealRow = game.reveal && game.phase === "ended" ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0633\u0643\u0631\u0627\u0646: ${esc12(nameOf(game.reveal.drunk))}</b><div class="muted">${esc12(BUZZ[(game.deck[game.idx % game.deck.length] + 1) % BUZZ.length] || "")}</div></div>` : "";
+    const answers = game.phase !== "answer" && Object.keys(game.answers).length ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0625\u062C\u0627\u0628\u0627\u062A</b>${game.order.map((u) => `<div class="wbrow ${u === me2 ? "me" : ""}"><b>${esc11(nameOf(u))}</b><span class="muted">${esc11(game.answers[u] || "\u2014")}</span></div>`).join("")}</div>` : "";
+    const voteBtns = game.phase === "vote" && !voted ? `<div class="qopts" style="margin-top:10px">${game.order.filter((u) => u !== me2).map((u) => `<button class="qopt" data-vote="${esc11(u)}">${esc11(nameOf(u))}</button>`).join("")}</div>` : "";
+    const revealRow = game.reveal && game.phase === "ended" ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0633\u0643\u0631\u0627\u0646: ${esc11(nameOf(game.reveal.drunk))}</b><div class="muted">${esc11(BUZZ[(game.deck[game.idx % game.deck.length] + 1) % BUZZ.length] || "")}</div></div>` : "";
     el.innerHTML = `
     <div class="turnbar ${game.phase === "answer" && !answered ? "you" : ""}">${status}</div>
     ${promptCard}
@@ -3294,7 +2990,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ${answers}
     ${revealRow}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="wb-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc12(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc11(l.x)}</div>`).join("")}</div>
   `;
     const send = el.querySelector("#wbsend");
     const inp = el.querySelector("#wbans");
@@ -3319,13 +3015,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/duo.js
   var duo_exports = {};
   __export(duo_exports, {
-    bot: () => bot13,
-    deal: () => deal13,
-    derive: () => derive13,
-    meta: () => meta13,
-    render: () => render13
+    bot: () => bot12,
+    deal: () => deal12,
+    derive: () => derive12,
+    meta: () => meta12,
+    render: () => render12
   });
-  var meta13 = {
+  var meta12 = {
     id: "duo",
     name: "2 Player Games",
     emoji: "\u{1F3AE}",
@@ -3343,7 +3039,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var TARGET4 = 5;
   var RPS = ["\u062D\u062C\u0631\u0629 \u270A", "\u0648\u0631\u0642\u0629 \u270B", "\u0645\u0642\u0635 \u270C\uFE0F"];
   var MINI_NAME = { rps: "\u062D\u062C\u0631\u0629 \u0648\u0631\u0642\u0629 \u0645\u0642\u0635", num: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645", tap: "\u0645\u064A\u0646 \u0623\u0633\u0631\u0639" };
-  function deal13(players, hostUid, rng = Math.random) {
+  function deal12(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid).slice(0, 2);
     return { act: { type: "deal", order, round: 0, mini: MINIS[0] }, secrets: {} };
   }
@@ -3357,7 +3053,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (a === b) return 0;
     return a > b ? 1 : -1;
   }
-  function derive13(room, secret, me2) {
+  function derive12(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
@@ -3445,7 +3141,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return st;
   }
-  function bot13(st, ctx) {
+  function bot12(st, ctx) {
     if (!st.started || st.phase !== "play") return null;
     const uid = ctx.uid;
     if (st.picks[uid] != null) return null;
@@ -3456,18 +3152,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     else v = 18 + Math.floor(rng() * 40);
     return { type: "pick", payload: { r: st.round, v } };
   }
-  var esc13 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc12 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var TAP2 = { running: false, n: 0, left: 4, timer: null };
-  function render13(el, ctx) {
+  function render12(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const other = game.order.find((u) => u !== me2);
-    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""}">${esc13(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""}">${esc12(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = `<div class="big">${esc13(nameOf(game.winner))} \u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634 \u{1F3C6}</div>`;
+    else if (game.phase === "ended") status = `<div class="big">${esc12(nameOf(game.winner))} \u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634 \u{1F3C6}</div>`;
     else if (game.myPick != null) status = '<div class="big">\u0627\u062E\u062A\u064A\u0627\u0631\u0643 \u0627\u062A\u0633\u062C\u0644 \u2014 \u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u062E\u0635\u0645</div>';
-    else status = `<div class="big">${esc13(game.miniName)} \u2014 \u062F\u0648\u0631 ${game.roundNo}</div>`;
+    else status = `<div class="big">${esc12(game.miniName)} \u2014 \u062F\u0648\u0631 ${game.roundNo}</div>`;
     let controls = "";
     if (game.phase === "play" && game.myPick == null) {
       if (game.mini === "rps") {
@@ -3478,14 +3174,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         controls = `<div id="duotap" class="tapzone ${TAP2.running ? "on" : ""}">${TAP2.running ? TAP2.n : "\u0627\u0628\u062F\u0623"}</div><div class="muted center">${TAP2.running ? `${TAP2.left} \u062B\u0627\u0646\u064A\u0629 \u2014 \u062F\u0648\u0633 \u0628\u0633\u0631\u0639\u0629!` : "\u0664 \u062B\u0648\u0627\u0646\u064A \u062F\u0648\u0633"}</div>`;
       }
     }
-    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>${esc13(MINI_NAME[game.last.mini] || "")}</b><div class="muted">${game.order.map((u) => `${esc13(nameOf(u))}: ${game.last.picks[u]}`).join(" \xB7 ")}</div><div class="muted">${game.last.win ? esc13(nameOf(game.last.win)) + " \u062E\u062F \u0627\u0644\u062C\u0648\u0644\u0629" : "\u062A\u0639\u0627\u062F\u0644"}</div></div>` : "";
+    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>${esc12(MINI_NAME[game.last.mini] || "")}</b><div class="muted">${game.order.map((u) => `${esc12(nameOf(u))}: ${game.last.picks[u]}`).join(" \xB7 ")}</div><div class="muted">${game.last.win ? esc12(nameOf(game.last.win)) + " \u062E\u062F \u0627\u0644\u062C\u0648\u0644\u0629" : "\u062A\u0639\u0627\u062F\u0644"}</div></div>` : "";
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${game.phase === "play" && game.myPick == null ? "you" : ""}">${status}</div>
     ${controls}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="duo-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
-    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc13(l.x)}</div>`).join("")}</div>
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc12(l.x)}</div>`).join("")}</div>
   `;
     el.querySelectorAll("[data-pick]").forEach((n) => {
       n.onclick = () => act("pick", { r: game.round, v: Number(n.getAttribute("data-pick")) });
@@ -3516,7 +3212,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
 
   // js/games/index.js
-  var GAMES = [ashk_exports, spy_exports, connect4_exports, quoridor_exports, chess_exports, gravity_exports, bakasa_exports, buzzy_exports, sporcle_exports, dedos_exports, rocketgoal_exports, whobuzzed_exports, duo_exports];
+  var GAMES = [ashk_exports, spy_exports, connect4_exports, chess_exports, gravity_exports, bakasa_exports, buzzy_exports, sporcle_exports, dedos_exports, rocketgoal_exports, whobuzzed_exports, duo_exports];
   var SOON = [];
   function gameById(id) {
     return GAMES.find((g) => g.meta.id === id) || null;
@@ -3782,9 +3478,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     pushAct(uid, body) {
       this.seq += 1;
-      const key2 = "s" + String(this.seq).padStart(4, "0");
+      const key = "s" + String(this.seq).padStart(4, "0");
       this.room.acts[uid] = this.room.acts[uid] || {};
-      this.room.acts[uid][key2] = Object.assign({ ts: this.clock++ }, body);
+      this.room.acts[uid][key] = Object.assign({ ts: this.clock++ }, body);
     }
     view(uid) {
       return this.mod.derive(this.room, this.secrets[uid] || null, uid);
@@ -3859,18 +3555,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           return;
         }
       }
-      for (const bot14 of this.roster) {
-        if (bot14.uid === ME || !this.mod.bot) continue;
-        const bv = this.view(bot14.uid);
-        const a = this.mod.bot(bv, { uid: bot14.uid, rng: this.rng, iAmSpy: bv.myRole === "spy" });
+      for (const bot13 of this.roster) {
+        if (bot13.uid === ME || !this.mod.bot) continue;
+        const bv = this.view(bot13.uid);
+        const a = this.mod.bot(bv, { uid: bot13.uid, rng: this.rng, iAmSpy: bv.myRole === "spy" });
         if (!a) continue;
-        if (this.streak.uid === bot14.uid) this.streak.n += 1;
-        else this.streak = { uid: bot14.uid, n: 1 };
+        if (this.streak.uid === bot13.uid) this.streak.n += 1;
+        else this.streak = { uid: bot13.uid, n: 1 };
         if (this.streak.n > 12) {
           this.paint();
           return;
         }
-        this.pushAct(bot14.uid, Object.assign({ type: a.type }, a.payload || {}));
+        this.pushAct(bot13.uid, Object.assign({ type: a.type }, a.payload || {}));
         this.botActs += 1;
         this.paint();
         this.schedule();
@@ -3899,7 +3595,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var me = { uid: null, name: LS.get("sohra.name") || "" };
   var P = "party";
   var R = { code: null, data: null, secret: null, unsubs: [], ui: {}, voice: null, sent: /* @__PURE__ */ new Map(), conn: "online" };
-  var esc14 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc13 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function toast(msg) {
     const t = document.getElementById("toast");
     if (!t) return;
@@ -3931,16 +3627,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function renderHome() {
     const games = GAMES.map((g) => `<div class="gcard">
       <div class="ico">${g.meta.emoji}</div>
-      <div class="grow"><b>${esc14(g.meta.name)}</b><span>${esc14(g.meta.tagline)}</span>
+      <div class="grow"><b>${esc13(g.meta.name)}</b><span>${esc13(g.meta.tagline)}</span>
       <div class="muted" style="font-size:12px">${g.meta.min}\u2013${g.meta.max} \u0644\u0627\u0639\u0628\u064A\u0646</div></div>
       <button class="solopill" data-solo="${g.meta.id}">\u0641\u0631\u062F\u0649</button>
     </div>`).join("");
     const soon = SOON.map((g) => `<div class="gcard soon"><div class="ico">${g.emoji}</div>
-      <div class="grow"><b>${esc14(g.name)}</b><span>${esc14(g.tagline)}</span><div class="muted" style="font-size:12px">\u0642\u0631\u064A\u0628\u064B\u0627</div></div></div>`).join("");
+      <div class="grow"><b>${esc13(g.name)}</b><span>${esc13(g.tagline)}</span><div class="muted" style="font-size:12px">\u0642\u0631\u064A\u0628\u064B\u0627</div></div></div>`).join("");
     app.innerHTML = `
     <div class="brand"><div class="logo">\u{1F3B2}</div><div><h1>\u0633\u0647\u0631\u0629</h1><small>\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0635\u062D\u0627\u0628 \u2014 \u0643\u0648\u062F \u0648\u0627\u062D\u062F \u0648\u0643\u0644\u0646\u0627 \u0645\u0639 \u0628\u0639\u0636</small></div></div>
     <div class="panel col">
-      <input id="name" maxlength="16" placeholder="\u0627\u0633\u0645\u0643" value="${esc14(me.name)}">
+      <input id="name" maxlength="16" placeholder="\u0627\u0633\u0645\u0643" value="${esc13(me.name)}">
       <button class="primary wide" id="create">\u0627\u0639\u0645\u0644 \u063A\u0631\u0641\u0629 \u062C\u062F\u064A\u062F\u0629</button>
       <hr>
       <div class="row">
@@ -4000,7 +3696,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     app.innerHTML = `
     <div class="spread top">
       <button class="ghost" id="solo-exit">\u062E\u0631\u0648\u062C</button>
-      <div class="code" style="font-size:18px;letter-spacing:1px">${esc14(mod.meta.name)}</div>
+      <div class="code" style="font-size:18px;letter-spacing:1px">${esc13(mod.meta.name)}</div>
       <button class="ghost" id="solo-new">\u062C\u062F\u064A\u062F\u0629</button>
     </div>
     <div id="solo-root"></div>
@@ -4012,6 +3708,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     SOLO = new Solo(gameId, { el: document.getElementById("solo-root"), myName: me.name || "\u0623\u0646\u0627", onToast: toast });
     SOLO.start();
   }
+  window.addEventListener("hashchange", () => {
+    const h = String(location.hash || "").replace(/^#\/?/, "");
+    if (h.indexOf("solo/") === 0) {
+      const gid = h.slice(5);
+      if (gameById(gid) && (!SOLO || SOLO.mod.meta.id !== gid)) openSolo(gid);
+      return;
+    }
+    if (SOLO) exitSolo();
+  });
   function exitSolo() {
     if (SOLO) {
       SOLO.destroy();
@@ -4038,10 +3743,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   async function joinRoom(code) {
     try {
-      const meta14 = await net.get(`${P}/rooms/${code}/meta`);
-      if (!meta14) return toast("\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F");
+      const meta13 = await net.get(`${P}/rooms/${code}/meta`);
+      if (!meta13) return toast("\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F");
       const mine = await net.get(`${P}/rooms/${code}/players/${me.uid}`);
-      if (meta14.status !== "lobby" && !mine) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u062F\u0623\u062A \u062E\u0644\u0627\u0635");
+      if (meta13.status !== "lobby" && !mine) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u062F\u0623\u062A \u062E\u0644\u0627\u0635");
       const players = await net.get(`${P}/rooms/${code}/players`) || {};
       if (!mine && Object.keys(players).length >= 8) return toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0643\u0627\u0645\u0644\u0629");
       await net.put(`${P}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
@@ -4119,13 +3824,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const voiceBtn = R.voice && R.voice.active ? `<button id="mic" class="${R.voice.muted ? "" : "primary"}">${R.voice.muted ? "\u{1F507} \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644" : "\u{1F3A4} \u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644"}</button>` : `<button id="mic" class="ghost">\u{1F3A4} \u0646\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0646\u062A\u0643\u0644\u0645</button>`;
     const chips = players.map((p) => {
       const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
-      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc14(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
+      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc13(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
     }).join("");
     app.innerHTML = `
     <div class="net" id="conn" style="display:none">\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0636\u0639\u064A\u0641\u2026 \u0628\u062D\u0627\u0648\u0644 \u0623\u0631\u062C\u0639</div>
     <div class="spread top">
       <button class="ghost" id="leave">\u062E\u0631\u0648\u062C</button>
-      <div class="code">${esc14(code)}</div>
+      <div class="code">${esc13(code)}</div>
       <button class="ghost" id="share">\u0645\u0634\u0627\u0631\u0643\u0629</button>
     </div>
     <div class="panel">
@@ -4175,13 +3880,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const ok = players.length >= g.meta.min && players.length <= g.meta.max;
       return `<div class="gcard ${sel === g.meta.id ? "sel" : ""}" data-pick="${g.meta.id}" ${isHost ? "" : 'style="cursor:default"'}>
       <div class="ico">${g.meta.emoji}</div>
-      <div class="grow"><b>${esc14(g.meta.name)}</b><span>${esc14(g.meta.tagline)}</span>
+      <div class="grow"><b>${esc13(g.meta.name)}</b><span>${esc13(g.meta.tagline)}</span>
       <div class="muted" style="font-size:12px">${g.meta.min}\u2013${g.meta.max} \u0644\u0627\u0639\u0628\u064A\u0646 ${ok ? "" : "\xB7 \u0627\u0644\u0639\u062F\u062F \u0645\u0634 \u0645\u0646\u0627\u0633\u0628"}</div></div>
       <button class="solopill" data-solo="${g.meta.id}">\u0641\u0631\u062F\u0649</button>
     </div>`;
     }).join("");
     const mod = gameById(sel);
-    const howto = mod ? `<div class="panel" style="margin-top:10px"><b>${esc14(mod.meta.name)} \u2014 \u0625\u0632\u0627\u064A \u0628\u0646\u0644\u0639\u0628</b><ol class="muted" style="padding-inline-start:18px;margin:8px 0 0">${mod.meta.howto.map((h) => `<li>${esc14(h)}</li>`).join("")}</ol></div>` : "";
+    const howto = mod ? `<div class="panel" style="margin-top:10px"><b>${esc13(mod.meta.name)} \u2014 \u0625\u0632\u0627\u064A \u0628\u0646\u0644\u0639\u0628</b><ol class="muted" style="padding-inline-start:18px;margin:8px 0 0">${mod.meta.howto.map((h) => `<li>${esc13(h)}</li>`).join("")}</ol></div>` : "";
     el.innerHTML = `
     <div class="muted" style="margin:16px 4px 6px">${isHost ? "\u0627\u062E\u062A\u0627\u0631 \u0644\u0639\u0628\u0629 \u0648\u0627\u0628\u062F\u0623" : "\u0627\u0644\u0647\u0648\u0633\u062A \u0628\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u0639\u0628\u0629"}</div>
     <div class="games">${cards}</div>
@@ -4238,10 +3943,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const hostInfo = LS.get(`sohra.host.${R.code}`) || null;
     const next = mod.auto(st, { me: me.uid, isHost: R.data.meta.host === me.uid, hostInfo, secret: R.secret });
     if (!next) return;
-    const key2 = `${R.code}:${next.type}:${st.phase}`;
-    const last = R.sent.get(key2) || 0;
+    const key = `${R.code}:${next.type}:${st.phase}`;
+    const last = R.sent.get(key) || 0;
     if (Date.now() - last < 2500) return;
-    R.sent.set(key2, Date.now());
+    R.sent.set(key, Date.now());
     sendAct(next.type, next.payload || {});
   }
   async function toggleMic() {
@@ -4265,7 +3970,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     try {
       me.uid = await net.uid();
     } catch (e) {
-      app.innerHTML = `<div class="panel" style="margin-top:40px;text-align:center"><b>\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062A\u0635\u0644</b><div class="muted" style="margin-top:8px">${esc14(e.message || "")}</div></div>`;
+      app.innerHTML = `<div class="panel" style="margin-top:40px;text-align:center"><b>\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062A\u0635\u0644</b><div class="muted" style="margin-top:8px">${esc13(e.message || "")}</div></div>`;
       return;
     }
     const code = (new URLSearchParams(location.search).get("r") || "").toUpperCase();

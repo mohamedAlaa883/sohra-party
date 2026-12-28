@@ -556,7 +556,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       run(ev);
     });
   }
-  function bindTapAll2(nodes, fn) {
+  function bindTapAll(nodes, fn) {
     Array.prototype.forEach.call(nodes || [], (n) => bindTap(n, (ev) => fn(n, ev)));
   }
 
@@ -791,7 +791,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     </div>
     <div class="log">${logHtml || "<div>\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645\u2026</div>"}</div>
   `;
-    bindTapAll2(el.querySelectorAll("[data-card]"), (n) => {
+    bindTapAll(el.querySelectorAll("[data-card]"), (n) => {
       const c = n.getAttribute("data-card");
       const sel = new Set(selected);
       if (sel.has(c)) sel.delete(c);
@@ -1134,8 +1134,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (b("#spy-vote")) b("#spy-vote").onclick = () => act("startVote", {});
     if (b("#spy-self")) b("#spy-self").onclick = () => act("selfDeclare", {});
     if (b("#spy-again")) b("#spy-again").onclick = () => ctx.onNewGame();
-    bindTapAll2(el.querySelectorAll("[data-vote]"), (n) => act("vote", { target: n.getAttribute("data-vote") }));
-    bindTapAll2(el.querySelectorAll("[data-guess]"), (n) => act("guess", { location: n.getAttribute("data-guess") }));
+    bindTapAll(el.querySelectorAll("[data-vote]"), (n) => act("vote", { target: n.getAttribute("data-vote") }));
+    bindTapAll(el.querySelectorAll("[data-guess]"), (n) => act("guess", { location: n.getAttribute("data-guess") }));
   }
   function bot2(st, ctx) {
     if (!st.started || st.phase === "ended" || st.phase === "wait") return null;
@@ -1310,7 +1310,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="c4-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc3(l.x)}</div>`).join("")}</div>
   `;
-    bindTapAll2(el.querySelectorAll("[data-col]"), (n) => {
+    bindTapAll(el.querySelectorAll("[data-col]"), (n) => {
       if (myTurn) act("drop", { col: Number(n.getAttribute("data-col")) });
     });
     const again = el.querySelector("#c4-again");

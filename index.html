@@ -178,6 +178,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .bkchip{padding:8px 12px;font-size:13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--txt)}
 .bkchip b{color:var(--dim);font-weight:700;margin-inline-start:4px}
 .bkchip.on{border-color:var(--cc,var(--gold));color:var(--cc,var(--gold));font-weight:800;background:#221d10}
+/* Dedos */
+.ddhost{margin:10px 0}
+.ddhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim);margin-bottom:6px}
+.ddhead b{color:var(--gold);font-size:16px}
+.ddstage{min-height:190px;display:grid;gap:10px;align-content:start;margin-top:8px}
+.ddstage2{position:relative;height:230px;border:1px dashed var(--line);border-radius:16px;background:#131a2a}
+.ddbig{font-size:22px;padding:26px 0}
+.ddbox{display:grid;place-content:center;min-height:150px;background:var(--card2);border:1px solid var(--line);border-radius:16px;font-size:22px;font-weight:800;color:var(--txt);text-align:center;padding:16px}
+.ddbox.go{background:#1e3b2a;border-color:#3ecf8e;color:#9be7bf}
+.ddgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ddgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ddcell{padding:16px 0;font-size:18px;font-weight:800;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.ddcell.on{background:#2a3a22;border-color:#8bc34a;color:#c8e6a0}
+.dddot{position:absolute;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f3c25b,#c8892e);border:0}
+.ddword{font-size:34px;font-weight:900;text-align:center;padding:10px 0}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
@@ -3417,6 +3432,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/games/dedos.js
   var dedos_exports = {};
   __export(dedos_exports, {
+    MINIS: () => MINIS,
     bot: () => bot9,
     deal: () => deal9,
     derive: () => derive9,
@@ -3427,16 +3443,29 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     id: "dedos",
     name: "Dedos",
     emoji: "\u{1F446}",
-    tagline: "\u0661\u0660 \u062B\u0648\u0627\u0646\u064A \u2014 \u062F\u0648\u0633 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631",
+    tagline: "\u0661\u0660 \u0623\u0644\u0639\u0627\u0628 \u0635\u063A\u064A\u0631\u0629 \u0648\u0631\u0627 \u0628\u0639\u0636 \u2014 \u0633\u0631\u0639\u0629\u060C \u0631\u062F \u0641\u0639\u0644\u060C \u0648\u0630\u0627\u0643\u0631\u0629",
     min: 2,
     max: 8,
     howto: [
-      "\u0643\u0644 \u0648\u0627\u062D\u062F \u0628\u064A\u0644\u0639\u0628 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A.",
-      "\u062F\u0648\u0633 \xAB\u0627\u0628\u062F\u0623\xBB \u0648\u0647\u062A\u0628\u062F\u0623 \u0661\u0660 \u062B\u0648\u0627\u0646\u064A \u062A\u0639\u062F\u0651 \u0641\u064A\u0647\u0627 \u062F\u0648\u0633\u0627\u062A.",
-      "\u0623\u0643\u062A\u0631 \u0639\u062F\u062F \u062F\u0648\u0633\u0627\u062A \u0641\u064A \u0627\u0644\u063A\u0631\u0641\u0629 \u064A\u0643\u0633\u0628."
+      "\u0643\u0644 \u0648\u0627\u062D\u062F \u0628\u064A\u0644\u0639\u0628 \u0627\u0644\u0640\u0661\u0660 \u0623\u0644\u0639\u0627\u0628 \u0644\u0648\u062D\u062F\u0647 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A \u2014 \u0645\u0641\u064A\u0634 \u0623\u062F\u0648\u0627\u0631.",
+      "\u0643\u0644 \u0644\u0639\u0628\u0629 \u0628\u062A\u0627\u062E\u062F \u062B\u0648\u0627\u0646\u064A \u0648\u0628\u062A\u062F\u064A \u0645\u0646 \u0660 \u0644\u0640\u0661\u0660\u0660 \u0646\u0642\u0637\u0629.",
+      "\u0645\u062C\u0645\u0648\u0639\u0643 \u0641\u064A \u0627\u0644\u0639\u0634\u0631 \u0623\u0644\u0639\u0627\u0628 \u0647\u0648 \u0633\u0643\u0648\u0631\u0643.",
+      "\u0623\u0639\u0644\u0649 \u0645\u062C\u0645\u0648\u0639 \u0641\u064A \u0627\u0644\u063A\u0631\u0641\u0629 \u064A\u0643\u0633\u0628."
     ]
   };
-  var SECS2 = 10;
+  var esc10 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var MINIS = [
+    { id: "tap", name: "\u0623\u0633\u0631\u0639 \u0625\u0635\u0628\u0639", emoji: "\u{1F446}", tip: "\u062F\u0648\u0633 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u064A\u0645\u0643\u0646 \u0665 \u062B\u0648\u0627\u0646\u064A" },
+    { id: "reaction", name: "\u0631\u062F \u0627\u0644\u0641\u0639\u0644", emoji: "\u26A1", tip: "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0623\u062E\u0636\u0631 \u0648\u0628\u0639\u062F\u064A\u0646 \u062F\u0648\u0633" },
+    { id: "stop", name: "\u0648\u0642\u0651\u0641 \u0639\u0646\u062F \u0663", emoji: "\u23F1\uFE0F", tip: "\u0648\u0642\u0651\u0641 \u0627\u0644\u0639\u062F\u0627\u062F \u0639\u0646\u062F \u0663 \u062B\u0648\u0627\u0646\u064A" },
+    { id: "order", name: "\u0627\u0636\u063A\u0637 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628", emoji: "\u{1F522}", tip: "\u0645\u0646 \u0661 \u0644\u0640\u0669 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628" },
+    { id: "memory", name: "\u0627\u0644\u0630\u0627\u0643\u0631\u0629", emoji: "\u{1F9E0}", tip: "\u0627\u0641\u062A\u0643\u0631 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0644\u064A \u0638\u0647\u0631\u062A" },
+    { id: "target", name: "\u0627\u0636\u0631\u0628 \u0627\u0644\u0647\u062F\u0641", emoji: "\u{1F3AF}", tip: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u062F\u0648\u0627\u064A\u0631 \u0628\u0633\u0631\u0639\u0629" },
+    { id: "color", name: "\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0635\u062D", emoji: "\u{1F3A8}", tip: "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0645\u0643\u062A\u0648\u0628" },
+    { id: "math", name: "\u062D\u0633\u0627\u0628 \u0633\u0631\u064A\u0639", emoji: "\u2797", tip: "\u062D\u0644 \u0623\u0643\u0628\u0631 \u0639\u062F\u062F \u0645\u0633\u0627\u0626\u0644" },
+    { id: "hold", name: "\u0627\u0645\u0633\u0643 \u0663 \u062B\u0648\u0627\u0646\u064A", emoji: "\u23F3", tip: "\u0627\u0645\u0633\u0643 \u0627\u0644\u0632\u0631\u0627\u0631 \u0663 \u062B\u0648\u0627\u0646\u064A" },
+    { id: "luck", name: "\u0627\u0644\u062D\u0638", emoji: "\u{1F340}", tip: "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0635\u0646\u062F\u0648\u0642 \u0627\u0644\u0635\u062D" }
+  ];
   function deal9(players, hostUid) {
     return { act: { type: "deal", order: players.map((p) => p.uid) }, secrets: {} };
   }
@@ -3444,10 +3473,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
-    const st = { gameId: "dedos", started: false, phase: "wait", order: [], scores: {}, winner: null, tie: null, log: [], host, ranked: [], secs: SECS2 };
+    const st = { gameId: "dedos", started: false, phase: "wait", order: [], scores: {}, runs: {}, log: [], host, best: null, ranked: [], total: MINIS.length };
     for (const a of acts) {
       if (a.type === "newGame" && a.by === host) {
-        Object.assign(st, { started: false, phase: "wait", order: [], scores: {}, winner: null, tie: null, log: [] });
+        Object.assign(st, { started: false, phase: "wait", order: [], scores: {}, runs: {}, log: [] });
         continue;
       }
       if (a.type === "deal") {
@@ -3456,63 +3485,338 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         st.phase = "play";
         st.order = (a.order || []).slice();
         st.scores = {};
-        st.winner = null;
-        st.log = [];
-        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0627\u0636\u0631\u0628 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631");
+        st.runs = {};
+        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0661\u0660 \u0623\u0644\u0639\u0627\u0628 \u0648\u0631\u0627 \u0628\u0639\u0636");
         continue;
       }
       if (!st.started) continue;
-      if (a.type === "taps") {
-        const n = Math.max(0, Math.min(999, Number(a.n) || 0));
-        if (!(st.scores[a.by] >= n)) st.scores[a.by] = n;
+      if (a.type === "score") {
+        const s = Math.max(0, Math.min(1e3, Math.round(Number(a.score) || 0)));
+        st.runs[a.by] = (st.runs[a.by] || 0) + 1;
+        if (!(st.scores[a.by] >= s)) st.scores[a.by] = s;
       }
     }
-    st.ranked = Object.entries(st.scores).sort((x, y) => y[1] - x[1]);
     if (st.started && st.order.length && st.order.every((u) => st.scores[u] != null)) {
       st.phase = "ended";
-      const best = st.ranked[0];
-      const tied = st.ranked.filter(([, v]) => v === best[1]);
-      st.winner = tied.length === 1 ? best[0] : null;
-      st.tie = tied.length > 1 ? tied.map(([u]) => u) : null;
+      const best = st.order.reduce((x, u) => st.scores[u] > st.scores[x] ? u : x, st.order[0]);
+      const tied = st.order.filter((u) => st.scores[u] === st.scores[best]);
+      st.winner = tied.length === 1 ? best : null;
+      st.tie = tied.length > 1 ? tied : null;
     }
+    const ranked = Object.entries(st.scores).sort((x, y) => y[1] - x[1]);
+    st.ranked = ranked;
+    st.best = ranked.length ? { uid: ranked[0][0], score: ranked[0][1] } : null;
     return st;
   }
-  var esc10 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  var TAP = { running: false, n: 0, left: SECS2, timer: null };
+  var ENGINE = null;
+  function makeEngine(act, toast2) {
+    const wrap = document.createElement("div");
+    wrap.className = "dds";
+    let idx2 = 0;
+    let total = 0;
+    let done = false;
+    let cleanups = [];
+    const clearTimers = () => {
+      cleanups.forEach((f) => {
+        try {
+          f();
+        } catch (e) {
+        }
+      });
+      cleanups = [];
+    };
+    const after = (ms, fn) => {
+      const t = setTimeout(fn, ms);
+      cleanups.push(() => clearTimeout(t));
+      return t;
+    };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimers();
+      const score = Math.round(total);
+      wrap.innerHTML = `<div class="panel center"><div class="big">\u062E\u0644\u0635\u062A! \u0645\u062C\u0645\u0648\u0639\u0643 ${score}</div>
+      <div class="muted">${MINIS.length} \u0623\u0644\u0639\u0627\u0628 \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A</div></div>`;
+      act("score", { score });
+      toast2(`\u0633\u0643\u0648\u0631\u0643 ${score}`);
+    };
+    const nextMini = () => {
+      clearTimers();
+      if (idx2 >= MINIS.length) {
+        finish();
+        return;
+      }
+      const m = MINIS[idx2];
+      wrap.innerHTML = `<div class="ddhead"><span>${idx2 + 1} / ${MINIS.length}</span><b>${m.emoji} ${esc10(m.name)}</b></div>
+      <div class="muted center" id="dd-tip">${esc10(m.tip)}</div>
+      <div id="dd-stage" class="ddstage"></div>`;
+      const stage = wrap.querySelector("#dd-stage");
+      const got = (score) => {
+        total += Math.max(0, Math.min(100, score));
+        idx2 += 1;
+        nextMini();
+      };
+      RUNNERS[m.id](stage, got, after);
+    };
+    const start = () => {
+      idx2 = 0;
+      total = 0;
+      done = false;
+      nextMini();
+    };
+    start();
+    return { wrap, stop: clearTimers };
+  }
+  var RUNNERS = {
+    // أسرع إصبع: عدد الدوسات في ٥ ثواني
+    tap(stage, got, after) {
+      let n = 0, left = 5;
+      stage.innerHTML = `<button class="primary wide ddbig" id="dd-btn">\u062F\u0648\u0633!</button><div class="muted center" id="dd-c">\u0665 \u062B\u0648\u0627\u0646\u064A</div>`;
+      const btn = stage.querySelector("#dd-btn");
+      const c = stage.querySelector("#dd-c");
+      btn.onclick = () => {
+        n += 1;
+        btn.textContent = `\u062F\u0648\u0633! (${n})`;
+      };
+      const tick = setInterval(() => {
+        left -= 1;
+        c.textContent = `${Math.max(0, left)} \u062B\u0648\u0627\u0646\u064A`;
+      }, 1e3);
+      after(5100, () => {
+        clearInterval(tick);
+        got(Math.min(100, n * 4));
+      });
+      return () => clearInterval(tick);
+    },
+    // رد الفعل
+    reaction(stage, got, after) {
+      stage.innerHTML = `<div class="ddbox" id="dd-box">\u0627\u0633\u062A\u0646\u0649\u2026</div>`;
+      const box = stage.querySelector("#dd-box");
+      let ready = false, t0 = 0;
+      box.onclick = () => {
+        if (!ready) {
+          got(0);
+          return;
+        }
+        const ms = performance.now() - t0;
+        got(Math.max(0, Math.min(100, Math.round(100 - (ms - 250) / 8))));
+      };
+      after(900 + Math.random() * 2200, () => {
+        ready = true;
+        t0 = performance.now();
+        box.textContent = "\u062F\u0648\u0633!";
+        box.classList.add("go");
+      });
+    },
+    // وقّف عند ٣
+    stop(stage, got, after) {
+      stage.innerHTML = `<div class="ddbox" id="dd-box">\u062F\u0648\u0633 \u062A\u0628\u062F\u0623</div>`;
+      const box = stage.querySelector("#dd-box");
+      let started2 = false, t0 = 0, raf = 0;
+      const loop = () => {
+        const s = (performance.now() - t0) / 1e3;
+        box.textContent = s.toFixed(2);
+        raf = requestAnimationFrame(loop);
+      };
+      box.onclick = () => {
+        if (!started2) {
+          started2 = true;
+          t0 = performance.now();
+          loop();
+          return;
+        }
+        cancelAnimationFrame(raf);
+        const s = (performance.now() - t0) / 1e3;
+        got(Math.max(0, Math.round(100 - Math.abs(s - 3) * 40)));
+      };
+      after(9e3, () => {
+        if (started2) {
+          cancelAnimationFrame(raf);
+          got(0);
+        }
+      });
+    },
+    // اضغط بالترتيب
+    order(stage, got, after) {
+      const nums = Array.from({ length: 9 }, (_, i) => i + 1);
+      for (let i = nums.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = nums[i];
+        nums[i] = nums[j];
+        nums[j] = t;
+      }
+      stage.innerHTML = `<div class="ddgrid">${nums.map((n) => `<button class="ddcell" data-n="${n}">${n}</button>`).join("")}</div>`;
+      let want = 1, t0 = performance.now();
+      stage.querySelectorAll("[data-n]").forEach((b) => {
+        b.onclick = () => {
+          const n = Number(b.getAttribute("data-n"));
+          if (n !== want) {
+            got(0);
+            return;
+          }
+          b.classList.add("on");
+          want += 1;
+          if (want > 9) {
+            const ms = performance.now() - t0;
+            got(Math.max(0, Math.min(100, Math.round(140 - ms / 90))));
+          }
+        };
+      });
+      after(12e3, () => got(0));
+    },
+    // الذاكرة
+    memory(stage, got) {
+      const seq = Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 9));
+      let shown = 0;
+      stage.innerHTML = `<div class="ddbox" id="dd-box">\u0627\u0633\u062A\u0646\u0649\u2026</div>`;
+      const box = stage.querySelector("#dd-box");
+      const show = () => {
+        if (shown < seq.length) {
+          box.textContent = seq[shown];
+          shown += 1;
+          setTimeout(show, 700);
+        } else {
+          box.textContent = "\u0627\u0643\u062A\u0628 \u0627\u0644\u0623\u0631\u0642\u0627\u0645";
+          stage.innerHTML = `<div class="ddbox" id="dd-box">\u0627\u0643\u062A\u0628 \u0627\u0644\u0623\u0631\u0642\u0627\u0645</div>
+          <input class="wbin" id="dd-in" inputmode="numeric" maxlength="8" placeholder="\u0645\u062B\u0627\u0644: \u0663\u0664\u0665\u0666">
+          <button class="primary wide" id="dd-ok">\u062A\u0623\u0643\u064A\u062F</button>`;
+          const ok = () => {
+            const v = String(stage.querySelector("#dd-in").value || "").replace(/[^0-9٠-٩]/g, "");
+            const norm = v.replace(/[٠-٩]/g, (d) => String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)));
+            got(norm === seq.join("") ? 100 : 0);
+          };
+          stage.querySelector("#dd-ok").onclick = ok;
+        }
+      };
+      show();
+    },
+    // اضرب الهدف
+    target(stage, got, after) {
+      let hits = 0, t0 = performance.now();
+      stage.innerHTML = `<div class="ddstage2" id="dd-arena"></div>`;
+      const arena = stage.querySelector("#dd-arena");
+      const spawn = () => {
+        if (hits >= 6) return;
+        arena.innerHTML = "";
+        const b = document.createElement("button");
+        b.className = "dddot";
+        b.style.left = `${10 + Math.random() * 70}%`;
+        b.style.top = `${10 + Math.random() * 60}%`;
+        b.onclick = () => {
+          hits += 1;
+          spawn();
+        };
+        arena.appendChild(b);
+      };
+      spawn();
+      after(9e3, () => {
+        const ms = performance.now() - t0;
+        got(hits * 15 + Math.max(0, Math.round((9e3 - ms) / 200)));
+      });
+    },
+    // اللون الصح (سترووب)
+    color(stage, got, after) {
+      const names = [["\u0623\u062D\u0645\u0631", "#ef5b6b"], ["\u0623\u062E\u0636\u0631", "#3ecf8e"], ["\u0623\u0632\u0631\u0642", "#5aa9ff"], ["\u0623\u0635\u0641\u0631", "#f3c25b"]];
+      let score = 0, round = 0;
+      const draw = () => {
+        if (round >= 5) {
+          got(score);
+          return;
+        }
+        round += 1;
+        const word = names[Math.floor(Math.random() * names.length)];
+        const ink = names[Math.floor(Math.random() * names.length)];
+        stage.innerHTML = `<div class="ddword" style="color:${ink[1]}">${word[0]}</div>
+        <div class="ddgrid">${names.map((n) => `<button class="ddcell" data-c="${n[0]}">${n[0]}</button>`).join("")}</div>`;
+        stage.querySelectorAll("[data-c]").forEach((b) => {
+          b.onclick = () => {
+            if (b.getAttribute("data-c") === word[0]) score += 20;
+            draw();
+          };
+        });
+      };
+      draw();
+      after(12e3, () => got(score));
+    },
+    // حساب سريع
+    math(stage, got, after) {
+      let score = 0, n = 0;
+      const draw = () => {
+        if (n >= 6) {
+          got(score);
+          return;
+        }
+        n += 1;
+        const a = 2 + Math.floor(Math.random() * 9), b = 2 + Math.floor(Math.random() * 9);
+        const op = Math.random() < 0.5 ? "+" : "\xD7";
+        const ans = op === "+" ? a + b : a * b;
+        const opts = [ans, ans + 1, Math.max(1, ans - 2), ans + 3].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `<div class="ddword">${a} ${op} ${b}</div>
+        <div class="ddgrid">${opts.map((v) => `<button class="ddcell" data-v="${v}">${v}</button>`).join("")}</div>`;
+        stage.querySelectorAll("[data-v]").forEach((b2) => {
+          b2.onclick = () => {
+            if (Number(b2.getAttribute("data-v")) === ans) score += 17;
+            draw();
+          };
+        });
+      };
+      draw();
+      after(14e3, () => got(score));
+    },
+    // امسك ٣ ثواني
+    hold(stage, got, after) {
+      stage.innerHTML = `<button class="primary wide ddbig" id="dd-hold">\u0627\u0645\u0633\u0643</button><div class="muted center" id="dd-h">\u2014</div>`;
+      const btn = stage.querySelector("#dd-hold");
+      const h = stage.querySelector("#dd-h");
+      let t0 = 0, timer = 0;
+      const start = () => {
+        t0 = performance.now();
+        timer = setInterval(() => {
+          h.textContent = ((performance.now() - t0) / 1e3).toFixed(1);
+        }, 100);
+      };
+      const end = () => {
+        if (!t0) return;
+        clearInterval(timer);
+        const s = (performance.now() - t0) / 1e3;
+        t0 = 0;
+        got(Math.max(0, Math.round(100 - Math.abs(s - 3) * 45)));
+      };
+      btn.onpointerdown = start;
+      btn.onpointerup = end;
+      btn.onpointerleave = end;
+      after(9e3, () => {
+        if (t0) end();
+      });
+    },
+    // الحظ
+    luck(stage, got) {
+      stage.innerHTML = `<div class="ddgrid3">${[1, 2, 3].map((i) => `<button class="ddbox" data-box="${i}">\u{1F381}</button>`).join("")}</div>`;
+      const win = 1 + Math.floor(Math.random() * 3);
+      stage.querySelectorAll("[data-box]").forEach((b) => {
+        b.onclick = () => {
+          const i = Number(b.getAttribute("data-box"));
+          b.textContent = i === win ? "\u{1F389}" : "\u{1F4A8}";
+          got(i === win ? 100 : 20);
+        };
+      });
+    }
+  };
   function render9(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i + 1}</span><span>${esc10(nameOf(uid))}</span><b>${s}</b></div>`).join("");
-    const played = game.scores[me2] != null;
+    const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i === 0 ? "\u{1F947}" : i + 1}</span><span>${esc10(nameOf(uid))}</span><b>${s}</b></div>`).join("");
     el.innerHTML = `
-    <div class="turnbar"><div class="big">${TAP.running ? `${TAP.left} \u062B\u0627\u0646\u064A\u0629` : played ? `\u0633\u0643\u0648\u0631\u0643 ${game.scores[me2]}` : "\u0627\u0636\u0631\u0628 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u062A\u0642\u062F\u0631"}</div>
-      <div class="muted">${TAP.running ? "\u062F\u0648\u0633 \u0628\u0633\u0631\u0639\u0629!" : played ? "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A" : `${SECS2} \u062B\u0648\u0627\u0646\u064A \u0628\u0633`}</div></div>
-    <div id="tapzone" class="tapzone ${TAP.running ? "on" : ""}">${TAP.running ? TAP.n : played ? "\u2713" : "\u0627\u0628\u062F\u0623"}</div>
-    <div class="panel"><div class="muted" style="margin-bottom:6px">\u0627\u0644\u062A\u0631\u062A\u064A\u0628</div>${rows || '<div class="muted">\u0644\u0633\u0647 \u0645\u062D\u062F\u0634 \u0644\u0639\u0628</div>'}</div>
+    <div class="turnbar"><div class="big">${game.total} \u0623\u0644\u0639\u0627\u0628 \u0635\u063A\u064A\u0631\u0629</div><div class="muted">${game.started ? "\u0627\u0644\u0639\u0628 \u0628\u0627\u0644\u0633\u0631\u0639\u0629 \u2014 \u0643\u0644 \u0644\u0639\u0628\u0629 \u062B\u0648\u0627\u0646\u064A" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026"}</div></div>
+    <div id="ddhost" class="ddhost"></div>
+    <div class="panel"><div class="muted" style="margin-bottom:6px">\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u063A\u0631\u0641\u0629</div>${rows || '<div class="muted">\u0644\u0633\u0647 \u0645\u062D\u062F\u0634 \u0644\u0639\u0628</div>'}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="dd-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
   `;
-    const zone = el.querySelector("#tapzone");
-    if (zone) {
-      zone.onclick = () => {
-        if (played) return;
-        if (!TAP.running) {
-          TAP = { running: true, n: 0, left: SECS2, timer: null };
-          ctx.rerender();
-          TAP.timer = setInterval(() => {
-            TAP.left -= 1;
-            if (TAP.left <= 0) {
-              clearInterval(TAP.timer);
-              TAP.running = false;
-              act("taps", { n: TAP.n });
-              ctx.toast(`\u0639\u062F\u0651\u064A\u062A ${TAP.n} \u062F\u0648\u0633\u0629`);
-            }
-            ctx.rerender();
-          }, 1e3);
-          return;
-        }
-        TAP.n += 1;
-        zone.textContent = TAP.n;
-      };
+    const host = el.querySelector("#ddhost");
+    if (host) {
+      if (!ENGINE) ENGINE = makeEngine(act, ctx.toast || (() => {
+      }));
+      host.appendChild(ENGINE.wrap);
     }
     const again = el.querySelector("#dd-again");
     if (again) again.onclick = () => ctx.onNewGame();
@@ -3521,7 +3825,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (!st.started) return null;
     if (st.scores[ctx.uid] != null) return null;
     const rng = ctx.rng || Math.random;
-    return { type: "taps", payload: { n: 25 + Math.floor(rng() * 45) } };
+    return { type: "score", payload: { score: 30 + Math.floor(rng() * 55) } };
   }
 
   // js/games/whobuzzed.js
@@ -3761,14 +4065,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0644 \u0665 \u0646\u0642\u0627\u0637 \u064A\u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634."
     ]
   };
-  var MINIS = ["rps"];
+  var MINIS2 = ["rps"];
   var TARGET3 = 3;
   var RPS = ["\u062D\u062C\u0631\u0629 \u270A", "\u0648\u0631\u0642\u0629 \u270B", "\u0645\u0642\u0635 \u270C\uFE0F"];
   var MINI_NAME = { rps: "\u062D\u062C\u0631\u0629 \u0648\u0631\u0642\u0629 \u0645\u0642\u0635" };
   var LEVELS = { easy: "\u0633\u0647\u0644", normal: "\u0645\u062A\u0648\u0633\u0637", hard: "\u0635\u0639\u0628" };
   function deal11(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid).slice(0, 2);
-    return { act: { type: "deal", order, round: 0, mini: MINIS[0], level: "normal" }, secrets: {} };
+    return { act: { type: "deal", order, round: 0, mini: MINIS2[0], level: "normal" }, secrets: {} };
   }
   function resolve(mini, a, b) {
     if (a == null || b == null) return 0;
@@ -3808,7 +4112,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       isHost: false
     };
     const startRound = () => {
-      st.mini = MINIS[st.round % MINIS.length];
+      st.mini = MINIS2[st.round % MINIS2.length];
       st.miniName = MINI_NAME[st.mini];
       st.picks = {};
       st.roundNo = st.round + 1;

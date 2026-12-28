@@ -2460,17 +2460,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     id: "sporcle",
     name: "Sporcle Party",
     emoji: "\u{1F389}",
-    tagline: "\u0627\u0644\u0643\u0644 \u0628\u064A\u062C\u0627\u0648\u0628 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062A \u2014 \u0623\u0633\u0631\u0639 \u0635\u062D \u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629",
+    tagline: "\u062C\u0627\u0648\u0628 \u0648\u0628\u0639\u062F\u064A\u0646 \u0631\u0627\u0647\u0646 \u2014 \u0635\u062D \u062A\u0627\u062E\u062F \u0627\u0644\u0631\u0647\u0627\u0646 \u0648\u063A\u0644\u0637 \u062A\u062E\u0633\u0631\u0647",
     min: 2,
     max: 8,
     howto: [
-      "\u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u064A\u0638\u0647\u0631 \u0644\u0644\u0643\u0644 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0644\u062D\u0638\u0629.",
-      "\u0643\u0644 \u0648\u0627\u062D\u062F \u0639\u0646\u062F\u0647 \u0625\u062C\u0627\u0628\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u0633 \u2014 \u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062C\u0627\u0648\u0628 \u0635\u062D \u0628\u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629.",
-      "\u0644\u0645\u0627 \u0627\u0644\u0643\u0644 \u064A\u062C\u0627\u0648\u0628\u060C \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0628\u064A\u0638\u0647\u0631 \u0644\u0648\u062D\u062F\u0647.",
-      "\u0665 \u0623\u0633\u0626\u0644\u0629\u060C \u0648\u0627\u0644\u0644\u064A \u0645\u0639\u0627\u0647 \u0646\u0642\u0627\u0637 \u0623\u0643\u062A\u0631 \u064A\u0643\u0633\u0628."
+      "\u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u064A\u0638\u0647\u0631 \u0644\u0644\u0643\u0644 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0644\u062D\u0638\u0629 \u0648\u0643\u0644 \u0648\u0627\u062D\u062F \u064A\u062E\u062A\u0627\u0631 \u0625\u062C\u0627\u0628\u0629.",
+      "\u0628\u0639\u062F \u0645\u0627 \u062A\u062C\u0627\u0648\u0628\u060C \u0628\u062A\u062E\u062A\u0627\u0631 \u0631\u0647\u0627\u0646 \u0645\u0646 \u0661 \u0644\u0640\u0661\u0660 \u0646\u0642\u0637 \u0639\u0644\u0649 \u0625\u062C\u0627\u0628\u062A\u0643.",
+      "\u0644\u0645\u0627 \u0627\u0644\u0643\u0644 \u064A\u0631\u0627\u0647\u0646\u060C \u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0627\u0644\u0635\u062D \u0628\u062A\u0638\u0647\u0631: \u0635\u062D = \u0628\u062A\u0627\u062E\u062F \u0627\u0644\u0631\u0647\u0627\u0646\u060C \u063A\u0644\u0637 = \u0628\u062A\u062E\u0633\u0631\u0647.",
+      "\u0668 \u0623\u0633\u0626\u0644\u0629\u060C \u0648\u0627\u0644\u0644\u064A \u0645\u0639\u0627\u0647 \u0623\u0639\u0644\u0649 \u0631\u0635\u064A\u062F \u0641\u064A \u0627\u0644\u0622\u062E\u0631 \u064A\u0643\u0633\u0628."
     ]
   };
-  var ROUNDS = 5;
+  var ROUNDS = 8;
+  var MAX_BET = 10;
   function deal8(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
     const deck = SPORCLE.map((_, i) => i);
@@ -2494,6 +2495,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       deck: [],
       round: 0,
       answers: {},
+      bets: {},
       scores: {},
       winner: null,
       tie: null,
@@ -2502,18 +2504,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       question: null,
       qno: 1,
       rounds: ROUNDS,
-      last: null
-    };
-    const startRound = (r) => {
-      st.round = r;
-      st.answers = {};
-      st.question = SPORCLE[st.deck[r % st.deck.length]];
-      st.qno = r + 1;
-      st.last = null;
+      last: null,
+      myPick: null,
+      myBet: null,
+      answeredCount: 0,
+      betCount: 0,
+      maxBet: MAX_BET
     };
     for (const a of acts) {
       if (a.type === "newGame" && a.by === host) {
-        Object.assign(st, { started: false, phase: "wait", order: [], deck: [], round: 0, answers: {}, scores: {}, winner: null, tie: null, log: [], question: null });
+        Object.assign(st, { started: false, phase: "wait", order: [], deck: [], round: 0, answers: {}, bets: {}, scores: {}, winner: null, tie: null, log: [], last: null });
         continue;
       }
       if (a.type === "deal") {
@@ -2522,47 +2522,68 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         st.phase = "play";
         st.order = (a.order || []).slice();
         st.deck = Array.isArray(a.deck) && a.deck.length ? a.deck.slice() : SPORCLE.map((_, i) => i);
+        st.round = 0;
+        st.answers = {};
+        st.bets = {};
         st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
         st.winner = null;
         st.tie = null;
         st.log = [];
-        startRound(0);
-        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0623\u0648\u0644 \u0633\u0624\u0627\u0644");
+        st.last = null;
+        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0623\u0648\u0644 \u0633\u0624\u0627\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0631\u0627\u0647\u0646\u0648\u0627");
         continue;
       }
       if (!st.started || st.phase === "ended") continue;
       if (a.type === "answer") {
-        const q = st.question;
-        if (!q) continue;
-        if (st.answers[a.by]) continue;
+        const q = SPORCLE[st.deck[st.round % (st.deck.length || 1)]];
+        if (!q || st.answers[a.by] != null) continue;
         const pick = Number(a.pick);
         if (!(pick >= 0 && pick < q.a.length)) continue;
-        const first = Object.keys(st.answers).length === 0;
         st.answers[a.by] = pick;
-        if (pick === q.ok) {
-          if (first) {
-            st.scores[a.by] = (st.scores[a.by] || 0) + 1;
-            pushLog(st, `${names[a.by]} \u062C\u0627\u0648\u0628 \u0627\u0644\u0623\u0648\u0644 \u0635\u062D (+\u0661)`);
-          }
-          st.last = { answer: q.a[q.ok] };
-        } else {
-          pushLog(st, `${names[a.by]} \u062C\u0627\u0648\u0628 \u063A\u0644\u0637`);
+        continue;
+      }
+      if (a.type === "bet") {
+        const q = SPORCLE[st.deck[st.round % (st.deck.length || 1)]];
+        if (!q) continue;
+        if (st.answers[a.by] == null) continue;
+        if (st.bets[a.by] != null) continue;
+        const n = Math.round(Number(a.n));
+        if (!(n >= 1 && n <= MAX_BET)) continue;
+        st.bets[a.by] = n;
+        if (!st.order.every((u) => st.bets[u] != null)) continue;
+        const changes = {};
+        for (const u of st.order) {
+          const right = st.answers[u] === q.ok;
+          const delta = right ? st.bets[u] : -st.bets[u];
+          st.scores[u] = (st.scores[u] || 0) + delta;
+          changes[u] = delta;
         }
-        if (Object.keys(st.answers).length >= st.order.length) {
-          if (st.round + 1 >= ROUNDS) {
-            st.phase = "ended";
-            const best = st.order.reduce((x, u) => (st.scores[u] || 0) > (st.scores[x] || 0) ? u : x, st.order[0]);
-            const tied = st.order.filter((u) => st.scores[u] === st.scores[best]);
-            st.winner = tied.length === 1 ? best : null;
-            st.tie = tied.length > 1 ? tied : null;
-            pushLog(st, st.winner ? `${names[st.winner]} \u0643\u0633\u0628` : "\u062A\u0639\u0627\u062F\u0644");
-          } else {
-            startRound(st.round + 1);
-          }
+        st.last = { q: q.q, answer: q.a[q.ok], changes, bets: Object.assign({}, st.bets) };
+        const winners = st.order.filter((u) => changes[u] > 0);
+        pushLog(st, winners.length ? `${winners.map((u) => names[u]).join(" \u0648 ")} \u0643\u0633\u0628\u0648\u0627 \u0627\u0644\u062C\u0648\u0644\u0629` : "\u0645\u062D\u062F\u0634 \u0643\u0633\u0628 \u0627\u0644\u062C\u0648\u0644\u0629");
+        if (st.round + 1 >= Math.min(ROUNDS, st.deck.length)) {
+          st.phase = "ended";
+          const best = st.order.reduce((x, u) => st.scores[u] > st.scores[x] ? u : x, st.order[0]);
+          const tied = st.order.filter((u) => st.scores[u] === st.scores[best]);
+          st.winner = tied.length === 1 ? best : null;
+          st.tie = tied.length > 1 ? tied : null;
+          pushLog(st, st.winner ? `${names[st.winner]} \u0643\u0633\u0628 \u0628\u0627\u0644\u0631\u0635\u064A\u062F` : "\u062A\u0639\u0627\u062F\u0644 \u0641\u064A \u0627\u0644\u0631\u0635\u064A\u062F");
+          continue;
         }
+        st.round += 1;
+        st.answers = {};
+        st.bets = {};
       }
     }
-    if (st.started && st.phase !== "ended" && st.deck.length) st.question = SPORCLE[st.deck[st.round % st.deck.length]];
+    if (st.started && st.deck.length) {
+      st.question = SPORCLE[st.deck[st.round % st.deck.length]] || null;
+      st.qno = st.round + 1;
+      st.answeredCount = st.order.filter((u) => st.answers[u] != null).length;
+      st.betCount = st.order.filter((u) => st.bets[u] != null).length;
+      st.myPick = st.answers[me2] != null ? st.answers[me2] : null;
+      st.myBet = st.bets[me2] != null ? st.bets[me2] : null;
+      st.myScore = st.scores[me2] || 0;
+    }
     return st;
   }
   var esc8 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -2570,18 +2591,26 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const q = game.question;
-    const answered = !!(game.answers && game.answers[me2]);
-    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${(game.answers || {})[uid] != null ? "turn" : ""}">${esc8(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
+    const answered = game.myPick != null;
+    const betted = game.myBet != null;
+    const needBet = answered && !betted && game.phase === "play";
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.answers[uid] != null && game.bets[uid] != null ? "turn" : ""}">${esc8(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "ended") status = game.winner ? `<div class="big">${esc8(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>` : '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>';
-    else status = `<div class="big">\u0633\u0624\u0627\u0644 ${game.qno} \u0645\u0646 ${game.rounds}</div><div class="muted">${answered ? "\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A\u2026" : "\u0627\u062E\u062A\u0627\u0631 \u0628\u0633\u0631\u0639\u0629"}</div>`;
+    else if (game.phase === "ended") status = game.winner ? `<div class="big">${esc8(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>` : '<div class="big">\u062A\u0639\u0627\u062F\u0644 \u0641\u064A \u0627\u0644\u0631\u0635\u064A\u062F</div>';
+    else if (needBet) status = '<div class="big">\u0631\u0627\u0647\u0646 \u0639\u0644\u0649 \u0625\u062C\u0627\u0628\u062A\u0643</div><div class="muted">\u0645\u0646 \u0661 \u0644\u0640\u0661\u0660 \u0646\u0642\u0627\u0637</div>';
+    else if (!answered) status = `<div class="big">\u0633\u0624\u0627\u0644 ${game.qno} \u0645\u0646 ${game.rounds}</div><div class="muted">\u0627\u062E\u062A\u0627\u0631 \u0628\u0633\u0631\u0639\u0629 \xB7 ${game.answeredCount}/${game.order.length} \u062C\u0627\u0648\u0628\u0648\u0627</div>`;
+    else status = `<div class="big">\u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A\u2026</div><div class="muted">${game.betCount}/${game.order.length} \u0631\u0627\u0647\u0646\u0648\u0627</div>`;
     const opts = q ? q.a.map((t, i) => `<button class="qopt" data-opt="${i}" ${answered || game.phase !== "play" ? "disabled" : ""}>${esc8(t)}</button>`).join("") : "";
-    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0635\u062D: ${esc8(game.last.answer)}</b></div>` : "";
+    const betBtns = needBet ? `<div class="bkcat">${Array.from({ length: game.maxBet }, (_, i) => `<button class="bkchip" data-bet="${i + 1}">${i + 1}</button>`).join("")}</div>` : "";
+    const last = game.last ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0635\u062D: ${esc8(game.last.answer)}</b>
+        <div class="muted">${game.order.map((u) => `${esc8(nameOf(u))}: ${game.last.changes[u] > 0 ? "+" : ""}${game.last.changes[u]}`).join(" \xB7 ")}</div></div>` : "";
     el.innerHTML = `
     <div class="chips">${chips}</div>
-    <div class="turnbar">${status}</div>
+    <div class="turnbar ${needBet || !answered ? "you" : ""}">${status}</div>
     ${q && game.phase !== "ended" ? `<div class="qcard"><div class="muted">${game.qno} / ${game.rounds}</div><div class="qtext">${esc8(q.q)}</div></div><div class="qopts">${opts}</div>` : ""}
+    ${betBtns}
+    ${betted ? `<div class="muted center">\u0631\u0647\u0627\u0646\u0643: ${game.myBet} \u0646\u0642\u0637\u0629</div>` : ""}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="sp-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc8(l.x)}</div>`).join("")}</div>
@@ -2589,16 +2618,23 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     el.querySelectorAll("[data-opt]").forEach((n) => {
       n.onclick = () => act("answer", { pick: Number(n.getAttribute("data-opt")) });
     });
+    el.querySelectorAll("[data-bet]").forEach((n) => {
+      n.onclick = () => act("bet", { n: Number(n.getAttribute("data-bet")) });
+    });
     const again = el.querySelector("#sp-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
   function bot8(st, ctx) {
     if (!st.started || st.phase !== "play") return null;
     const q = st.question;
-    if (!q || st.answers[ctx.uid] != null) return null;
+    if (!q) return null;
     const rng = ctx.rng || Math.random;
-    const pick = rng() < 0.7 ? q.ok : Math.floor(rng() * q.a.length);
-    return { type: "answer", payload: { pick } };
+    if (st.answers[ctx.uid] == null) {
+      const pick = rng() < 0.7 ? q.ok : Math.floor(rng() * q.a.length);
+      return { type: "answer", payload: { pick } };
+    }
+    if (st.bets[ctx.uid] == null) return { type: "bet", payload: { n: 1 + Math.floor(rng() * 6) } };
+    return null;
   }
 
   // js/games/dedos.js

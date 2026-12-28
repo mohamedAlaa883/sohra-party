@@ -2190,8 +2190,71 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     meta: () => meta7,
     render: () => render7
   });
+
+  // js/games/opts.js
+  var MEMO = /* @__PURE__ */ new WeakMap();
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < String(str).length; i++) {
+      h ^= String(str).charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function normQs(list) {
+    if (!Array.isArray(list) || !list.length) return list || [];
+    const hit = MEMO.get(list);
+    if (hit) return hit;
+    const out = list.map((q) => {
+      const n = (q.a || []).length;
+      if (n < 2) return q;
+      let s = hash(q.q + "|" + n);
+      const rnd = () => {
+        s = s + 1831565813 >>> 0;
+        let t = s;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+      const order = Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        const x = order[i];
+        order[i] = order[j];
+        order[j] = x;
+      }
+      const ok = Number(q.ok) || 0;
+      return Object.assign({}, q, { a: order.map((i) => q.a[i]), ok: order.indexOf(ok) });
+    });
+    MEMO.set(list, out);
+    return out;
+  }
+  function seededDeck(list, seed) {
+    const deck = list.map((_, i) => i);
+    let s = seed >>> 0 || 1;
+    const rnd = () => {
+      s = s + 1831565813 >>> 0;
+      let t = s;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const x = deck[i];
+      deck[i] = deck[j];
+      deck[j] = x;
+    }
+    return deck;
+  }
+  function seedOf(a) {
+    const str = `${a && a.by || ""}:${a && a.seq || ""}:${a && a.type || ""}`;
+    return hash(str);
+  }
+
+  // js/games/buzzy.js
   var D2 = () => get("buzzy") || { cats: [], questions: [] };
-  var allQ = () => D2().questions || [];
+  var allQ = () => normQs(D2().questions || []);
   var questionsOf = (catId) => !catId || catId === "all" ? allQ() : allQ().filter((q) => q.c === catId);
   var buzzyCat = (id) => (D2().cats || []).find((c) => c.id === id) || null;
   var meta7 = {
@@ -2280,7 +2343,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const want = a.cat === "all" || buzzyCat(a.cat) ? a.cat : null;
         if (!want || want === st.cat) continue;
         st.cat = want;
-        st.deck = Array.isArray(a.deck) && a.deck.length ? a.deck.slice() : shuffledIdx2(questionsOf(want), Math.random);
+        const idxOf = questionsOf(want).map((q) => allQ().indexOf(q)).filter((i) => i >= 0);
+        st.deck = Array.isArray(a.deck) && a.deck.length ? a.deck.slice() : seededDeck(idxOf, seedOf(a)).map((i) => idxOf[i]);
         st.round = 0;
         st.answers = {};
         st.last = null;
@@ -2411,11 +2475,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     render: () => render8
   });
   var D3 = () => get("sporcle") || { cats: [], questions: [] };
-  var allQ2 = () => D3().questions || [];
+  var allQ2 = () => normQs(D3().questions || []);
   var questionsOf2 = (catId) => !catId || catId === "all" ? allQ2() : allQ2().filter((q) => q.c === catId);
   var sporcleCat = (id) => (D3().cats || []).find((c) => c.id === id) || null;
   var indexOf = (q) => allQ2().indexOf(q);
-  var seedOf = (a) => {
+  var seedOf2 = (a) => {
     const str = `${a.by || ""}:${a.seq || ""}`;
     let h = 2166136261;
     for (let i = 0; i < str.length; i++) {
@@ -2525,7 +2589,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const want = a.cat === "all" || sporcleCat(a.cat) ? a.cat : null;
         if (!want || want === st.cat) continue;
         st.cat = want;
-        st.deck = shuffled(questionsOf2(want), seedOf(a));
+        st.deck = shuffled(questionsOf2(want), seedOf2(a));
         st.round = 0;
         st.answers = {};
         st.bets = {};
@@ -2763,207 +2827,165 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     deal: () => deal10,
     derive: () => derive10,
     meta: () => meta10,
-    render: () => render10,
-    tally: () => tally2
+    render: () => render10
   });
-
-  // js/games/content.js
-  var BUZZ = [
-    "\u0622\u062E\u0631 \u0645\u0631\u0629 \u0636\u062D\u0643\u062A \u0645\u0646 \u0642\u0644\u0628\u0643 \u0643\u0646\u062A \u0641\u064A\u0646 \u0648\u0645\u0639 \u0645\u064A\u0646\u061F",
-    "\u0644\u0648 \u0635\u062D\u064A\u062A \u0628\u0643\u0631\u0629 \u0641\u064A \u0628\u0644\u062F \u0645\u0634 \u0639\u0627\u0631\u0641\u0647\u0627\u060C \u0623\u0648\u0644 \u062D\u0627\u062C\u0629 \u0647\u062A\u0639\u0645\u0644\u0647\u0627 \u0625\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0623\u0643\u062A\u0631 \u062D\u0627\u062C\u0629 \u0628\u062A\u0639\u0645\u0644\u0647\u0627 \u0648\u0627\u0646\u062A \u0644\u0648\u062D\u062F\u0643 \u0648\u0645\u0634 \u0647\u062A\u0642\u0648\u0644\u0647\u0627 \u0644\u062D\u062F\u061F",
-    "\u0622\u062E\u0631 \u0645\u0631\u0629 \u0627\u062A\u0643\u0633\u0641\u062A \u0641\u064A\u0647\u0627 \u0643\u0627\u0646\u062A \u0641\u064A\u0646\u061F",
-    "\u0644\u0648 \u0645\u0639\u0627\u0643 \u062A\u0630\u0643\u0631\u0629 \u0633\u0641\u0631 \u0644\u0623\u064A \u0645\u0643\u0627\u0646 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0647\u062A\u0631\u0648\u062D \u0641\u064A\u0646\u061F",
-    "\u0625\u064A\u0647 \u0623\u0648\u0644 \u062D\u0627\u062C\u0629 \u0628\u062A\u0639\u0645\u0644\u0647\u0627 \u0644\u0645\u0627 \u062A\u062F\u062E\u0644 \u0627\u0644\u0628\u064A\u062A \u0631\u0627\u062C\u0639 \u0645\u0646 \u0628\u0631\u0647\u061F",
-    "\u0625\u064A\u0647 \u0623\u0643\u062A\u0631 \u0623\u0643\u0644 \u0645\u0645\u0643\u0646 \u062A\u0627\u0643\u0644\u0647 \u0643\u0644 \u064A\u0648\u0645\u061F",
-    "\u0622\u062E\u0631 \u0641\u064A\u0644\u0645 \u0623\u0648 \u0645\u0633\u0644\u0633\u0644 \u062E\u0644\u0627\u0643 \u0645\u0634 \u0642\u0627\u062F\u0631 \u062A\u0646\u0627\u0645\u061F",
-    "\u0644\u0648 \u0628\u0642\u064A\u062A \u0645\u0634\u0647\u0648\u0631\u060C \u0647\u062A\u0628\u0642\u0649 \u0645\u0634\u0647\u0648\u0631 \u0641\u064A \u0625\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0627\u0644\u062D\u0627\u062C\u0629 \u0627\u0644\u0644\u064A \u062F\u0627\u064A\u0645\u064B\u0627 \u0628\u062A\u0646\u0633\u0627\u0647\u0627 \u0648\u0627\u0646\u062A \u062E\u0627\u0631\u062C\u061F",
-    "\u0623\u062D\u0644\u0649 \u0647\u062F\u064A\u0629 \u0627\u062A\u0627\u062E\u062F\u062A\u0647\u0627 \u0641\u064A \u062D\u064A\u0627\u062A\u0643 \u0643\u0627\u0646\u062A \u0625\u064A\u0647\u061F",
-    "\u0644\u0648 \u0639\u0646\u062F\u0643 \u0633\u0627\u0639\u0629 \u0641\u0627\u0636\u064A\u0629 \u0641\u064A \u0648\u0633\u0637 \u0627\u0644\u064A\u0648\u0645\u060C \u0628\u062A\u0639\u0645\u0644 \u0641\u064A\u0647\u0627 \u0625\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0623\u0643\u062A\u0631 \u0645\u0643\u0627\u0646 \u0628\u062A\u062D\u0633 \u0641\u064A\u0647 \u0625\u0646\u0643 \u0641\u064A \u0628\u064A\u062A\u0643\u061F",
-    "\u0622\u062E\u0631 \u0645\u0631\u0629 \u0639\u0645\u0644\u062A \u062D\u0627\u062C\u0629 \u0645\u062C\u0646\u0648\u0646\u0629 \u0643\u0646\u062A \u0628\u062A\u0639\u0645\u0644 \u0625\u064A\u0647\u061F",
-    "\u0644\u0648 \u0644\u0627\u0632\u0645 \u062A\u062A\u0639\u0644\u0645 \u062D\u0627\u062C\u0629 \u062C\u062F\u064A\u062F\u0629 \u0627\u0644\u0634\u0647\u0631 \u062F\u0647\u060C \u0647\u062A\u0628\u0642\u0649 \u0625\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0623\u062D\u0644\u0649 \u0635\u0648\u062A \u0641\u064A \u0627\u0644\u062F\u0646\u064A\u0627 \u0628\u0627\u0644\u0646\u0633\u0628\u0627\u0644\u0643\u061F",
-    "\u0645\u064A\u0646 \u0627\u0644\u0634\u062E\u0635 \u0627\u0644\u0644\u064A \u0628\u062A\u0643\u0644\u0645\u0647 \u0623\u0648\u0644 \u0645\u0627 \u064A\u062D\u0635\u0644 \u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629\u061F",
-    "\u0625\u064A\u0647 \u0623\u0643\u062A\u0631 \u0639\u0627\u062F\u0629 \u0648\u062D\u0634\u0629 \u0646\u0641\u0633\u0643 \u062A\u0633\u064A\u0628\u0647\u0627\u061F",
-    "\u0644\u0648 \u062A\u0646\u0627\u0645 \u0648\u062A\u0635\u062D\u0649 \u0641\u064A \u0623\u064A \u0633\u0646\u0629\u060C \u062A\u062E\u062A\u0627\u0631 \u0633\u0646\u0629 \u0643\u0627\u0645 \u0648\u0644\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0627\u0644\u062D\u0627\u062C\u0629 \u0627\u0644\u0644\u064A \u0628\u062A\u062E\u0644\u064A\u0643 \u0639\u0635\u0628\u064A \u0639\u0644\u0649 \u0637\u0648\u0644\u061F",
-    "\u0622\u062E\u0631 \u0645\u0631\u0629 \u0642\u0644\u062A \xAB\u0645\u0634 \u0647\u0639\u0645\u0644\u0647\u0627 \u062A\u0627\u0646\u064A\xBB \u0648\u0639\u0645\u0644\u062A\u0647\u0627 \u062A\u0627\u0646\u064A \u0643\u0627\u0646\u062A \u0625\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0623\u0643\u062A\u0631 \u062D\u0627\u062C\u0629 \u0628\u062A\u062D\u0628\u0647\u0627 \u0641\u064A \u0635\u062D\u0627\u0628\u0643\u061F",
-    "\u0644\u0648 \u062A\u0641\u062A\u062D \u0645\u0634\u0631\u0648\u0639 \u0628\u0643\u0631\u0629\u060C \u0647\u064A\u0628\u0642\u0649 \u0625\u064A\u0647\u061F",
-    "\u0625\u064A\u0647 \u0623\u062D\u0644\u0649 \u0631\u062D\u0644\u0629 \u0639\u0645\u0644\u062A\u0647\u0627 \u0641\u064A \u062D\u064A\u0627\u062A\u0643\u061F"
-  ];
-
-  // js/games/whobuzzed.js
+  var D4 = () => get("buzzed") || { cats: [], questions: [] };
+  var allQ3 = () => normQs(D4().questions || []);
+  var questionsOf3 = (catId) => !catId || catId === "all" ? allQ3() : allQ3().filter((q) => q.c === catId);
+  var catOf2 = (id) => (D4().cats || []).find((c) => c.id === id) || null;
   var meta10 = {
     id: "buzzed",
     name: "Who Buzzed",
-    emoji: "\u{1F37A}",
-    tagline: "\u0633\u0624\u0627\u0644 \u0648\u0627\u062D\u062F \u0644\u0644\u0643\u0644\u2026 \u0625\u0644\u0627 \u0648\u0627\u062D\u062F \u0634\u0627\u0631\u0628 \u0645\u0634 \u0639\u0627\u0631\u0641 \u062D\u0627\u062C\u0629",
+    emoji: "\u{1F514}",
+    dataKey: "buzzed",
+    tagline: "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062F\u0648\u0633 \u0627\u0644\u062C\u0631\u0633 \u0628\u064A\u062C\u0627\u0648\u0628 \u2014 \u0635\u062D \u064A\u0627\u062E\u062F \u0646\u0642\u0637\u062A\u064A\u0646 \u0648\u063A\u0644\u0637 \u064A\u062E\u0633\u0631 \u0646\u0642\u0637\u0629",
     min: 2,
     max: 8,
     howto: [
-      "\u0627\u0644\u0643\u0644 \u0628\u064A\u0627\u062E\u062F \u0646\u0641\u0633 \u0627\u0644\u0633\u0624\u0627\u0644 \u0648\u064A\u0643\u062A\u0628 \u0625\u062C\u0627\u0628\u062A\u0647.",
-      "\u0648\u0627\u062D\u062F \u0628\u0633 (\u0627\u0644\u0633\u0643\u0631\u0627\u0646) \u0628\u064A\u0627\u062E\u062F \u0633\u0624\u0627\u0644 \u062A\u0627\u0646\u064A \u062E\u0627\u0644\u0635 \u2014 \u0648\u0647\u0648 \u0639\u0627\u0631\u0641 \u0625\u0646\u0647 \u0633\u0643\u0631\u0627\u0646.",
-      "\u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u0644\u0627\u0632\u0645 \u064A\u0643\u062A\u0628 \u0625\u062C\u0627\u0628\u0629 \u062A\u0646\u0641\u0639 \u0644\u0633\u0624\u0627\u0644\u0643\u0645\u060C \u0648\u0625\u0644\u0627 \u0647\u064A\u062A\u0643\u0634\u0641.",
-      "\u0628\u0639\u062F \u0645\u0627 \u0627\u0644\u0643\u0644 \u064A\u062C\u0627\u0648\u0628\u060C \u0643\u0644 \u0648\u0627\u062D\u062F \u0628\u064A\u0635\u0648\u0651\u062A \u0639\u0644\u0649 \u0645\u064A\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646.",
-      "\u0644\u0648 \u0627\u0644\u0623\u063A\u0644\u0628\u064A\u0629 \u0639\u0631\u0641\u0648\u0647\u060C \u0643\u0633\u0628\u062A\u0648\u0627 \u0643\u0644\u0643\u0645. \u0644\u0648 \u0644\u0623\u060C \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u0647\u0648 \u0627\u0644\u0644\u064A \u0643\u0633\u0628."
+      "\u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u064A\u0638\u0647\u0631 \u0644\u0644\u0643\u0644 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0644\u062D\u0638\u0629\u060C \u0648\u0627\u0644\u062C\u0631\u0633 \u0645\u0641\u062A\u0648\u062D.",
+      "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062F\u0648\u0633 \xAB\u062F\u0648\u0633!\xBB \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u062C\u0627\u0648\u0628 \u2014 \u0648\u0627\u0644\u0628\u0627\u0642\u064A \u0628\u064A\u0633\u062A\u0646\u0648\u0627.",
+      "\u0625\u062C\u0627\u0628\u0629 \u0635\u062D = +\u0662 \u0646\u0642\u0637\u0629 (\u0623\u0648 +\u0661 \u0644\u0648 \u062D\u062F \u063A\u0644\u0637 \u0642\u0628\u0644\u0643).",
+      "\u0625\u062C\u0627\u0628\u0629 \u063A\u0644\u0637 = -\u0661 \u0646\u0642\u0637\u0629\u060C \u0648\u0627\u0644\u062C\u0631\u0633 \u0628\u064A\u0631\u062C\u0639 \u064A\u0641\u062A\u062D \u0644\u0644\u0628\u0627\u0642\u064A.",
+      "\u0644\u0648 \u0643\u0644 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 \u063A\u0644\u0637\u0648\u0627\u060C \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u064A\u062A\u0642\u0641\u0644 \u0648\u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0627\u0644\u0635\u062D \u0628\u062A\u0638\u0647\u0631.",
+      "\u0661\u0660 \u0623\u0633\u0626\u0644\u0629\u060C \u0648\u0627\u0644\u0644\u064A \u0645\u0639\u0627\u0647 \u0623\u0639\u0644\u0649 \u0631\u0635\u064A\u062F \u064A\u0643\u0633\u0628."
     ]
   };
-  var MAXLEN = 60;
-  function shuffled2(n, rng) {
-    const deck = Array.from({ length: n }, (_, i) => i);
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      const t = deck[i];
-      deck[i] = deck[j];
-      deck[j] = t;
-    }
-    return deck;
-  }
+  var ROUNDS2 = 10;
+  var RIGHT = 2;
+  var WRONG = -1;
+  var fresh = () => ({ started: false, phase: "wait", order: [], deck: [], round: 0, cat: "all", buzzed: null, wrong: {}, answers: {}, scores: {}, winner: null, tie: null, log: [], last: null });
   function deal10(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
-    const deck = shuffled2(BUZZ.length, rng);
-    const drunk = order[Math.floor(rng() * order.length)];
-    const secrets = {};
-    order.forEach((u) => {
-      secrets[u] = u === drunk ? { role: "drunk" } : { role: "sober" };
-    });
-    return { act: { type: "deal", order, deck }, secrets, hostInfo: { drunk } };
-  }
-  function tally2(votes) {
-    const c = {};
-    for (const t of Object.values(votes || {})) c[t] = (c[t] || 0) + 1;
-    let best = null, bn = 0, tie = false;
-    for (const [uid, n] of Object.entries(c)) {
-      if (n > bn) {
-        best = uid;
-        bn = n;
-        tie = false;
-      } else if (n === bn) tie = true;
-    }
-    return { best: tie ? null : best, count: bn, tie };
+    const seed = Math.floor(rng() * 4294967296);
+    const deck = seededDeck(allQ3(), seed);
+    return { act: { type: "deal", order, cat: "all", deck }, secrets: {} };
   }
   function derive10(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
     const host = room.meta && room.meta.host || null;
-    const iAmDrunk = !!(secret && secret.role === "drunk");
-    const st = {
-      gameId: "buzzed",
-      started: false,
-      phase: "wait",
-      order: [],
-      deck: [],
-      idx: 0,
-      answers: {},
-      votes: {},
-      reveal: null,
-      winner: null,
-      log: [],
-      host,
-      myPrompt: "",
-      myAnswer: "",
-      iAmDrunk,
-      votedFor: null,
-      counts: {},
-      tally: null
-    };
-    const settle = () => {
-      if (st.phase === "reveal" && st.reveal) {
-        const t = st.tally || tally2(st.votes);
-        st.tally = t;
-        st.phase = "ended";
-        if (t.best && t.best === st.reveal.drunk) {
-          st.winner = "players";
-          pushLog(st, `\u0635\u0648\u0651\u062A\u0648\u0627 \u0639\u0644\u0649 ${names[st.reveal.drunk]} \u2014 \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u0627\u062A\u0643\u0634\u0641\u060C \u0627\u0646\u062A\u0645 \u0643\u0633\u0628\u062A\u0648\u0627`);
-        } else {
-          st.winner = "drunk";
-          pushLog(st, `\u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u0643\u0627\u0646 ${names[st.reveal.drunk]} \u2014 \u0648\u0636\u062D\u0643 \u0639\u0644\u064A\u0643\u0645`);
-        }
-      }
-    };
+    const st = Object.assign(fresh(), { host, isHost: false, question: null, qno: 1, rounds: ROUNDS2, cats: [], totalAll: 0, myPick: null, buzzedBy: null, iBuzzed: false, iAmWrong: false, reveal: null, canBuzz: false, wrongCount: 0 });
     for (const a of acts) {
-      settle();
       if (a.type === "newGame" && a.by === host) {
-        Object.assign(st, { started: false, phase: "wait", order: [], deck: [], idx: 0, answers: {}, votes: {}, reveal: null, winner: null, log: [] });
+        Object.assign(st, fresh());
         continue;
       }
       if (a.type === "deal") {
-        if (a.by !== host || st.started || !Array.isArray(a.order) || !a.order.length) continue;
+        if (a.by !== host || st.started) continue;
+        Object.assign(st, fresh());
         st.started = true;
-        st.phase = "answer";
-        st.order = a.order.slice();
-        st.deck = Array.isArray(a.deck) && a.deck.length ? a.deck.slice() : shuffled2(BUZZ.length, Math.random);
-        st.answers = {};
-        st.votes = {};
-        st.reveal = null;
-        st.winner = null;
-        st.log = [];
-        pushLog(st, "\u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u062A\u0648\u0632\u0639\u062A \u2014 \u0643\u0644 \u0648\u0627\u062D\u062F \u064A\u0643\u062A\u0628 \u0625\u062C\u0627\u0628\u062A\u0647");
+        st.phase = "open";
+        st.order = (a.order || []).slice();
+        st.cat = a.cat === "all" || catOf2(a.cat) ? a.cat : "all";
+        st.deck = Array.isArray(a.deck) && a.deck.length ? a.deck.slice() : seededDeck(questionsOf3(st.cat), seedOf(a));
+        st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
+        pushLog(st, "\u064A\u0644\u0627 \u2014 \u0623\u0648\u0644 \u0633\u0624\u0627\u0644\u060C \u0648\u0627\u0644\u062C\u0631\u0633 \u0645\u0641\u062A\u0648\u062D");
         continue;
       }
       if (!st.started || st.phase === "ended") continue;
+      if (a.type === "cat" && a.by === host) {
+        const want = a.cat === "all" || catOf2(a.cat) ? a.cat : null;
+        if (!want || want === st.cat) continue;
+        st.cat = want;
+        const idxOf = questionsOf3(want).map((q2) => allQ3().indexOf(q2)).filter((i) => i >= 0);
+        st.deck = seededDeck(idxOf, seedOf(a)).map((i) => idxOf[i]);
+        st.round = 0;
+        st.buzzed = null;
+        st.wrong = {};
+        st.last = null;
+        pushLog(st, `\u0627\u0644\u0642\u0633\u0645 \u0628\u0642\u0649: ${want === "all" ? "\u0627\u0644\u0643\u0644" : (catOf2(want) || {}).name}`);
+        continue;
+      }
+      const q = allQ3()[st.deck[st.round % (st.deck.length || 1)]];
+      if (a.type === "buzz") {
+        if (st.phase !== "open") continue;
+        if (!st.order.includes(a.by) || st.wrong[a.by]) continue;
+        st.buzzed = a.by;
+        st.phase = "answer";
+        pushLog(st, `${names[a.by] || "\u0644\u0627\u0639\u0628"} \u062F\u0627\u0633 \u0627\u0644\u062C\u0631\u0633`);
+        continue;
+      }
       if (a.type === "answer" && st.phase === "answer") {
-        if (!st.order.includes(a.by)) continue;
+        if (a.by !== st.buzzed || !q) continue;
         if (st.answers[a.by] != null) continue;
-        const text = String(a.text == null ? "" : a.text).trim().slice(0, MAXLEN);
-        if (!text) continue;
-        st.answers[a.by] = text;
-        if (st.order.every((u) => st.answers[u] != null)) {
-          st.phase = "vote";
-          pushLog(st, "\u0627\u0644\u0643\u0644 \u062C\u0627\u0648\u0628 \u2014 \u0648\u0642\u0651\u062A\u0648\u0627 \u0645\u064A\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646");
-        }
-        continue;
-      }
-      if (a.type === "hostReveal" && !st.reveal) {
-        if (st.phase !== "reveal") continue;
-        if (a.by !== host || !st.order.includes(a.drunk)) continue;
-        st.reveal = { drunk: a.drunk };
-        continue;
-      }
-      if (a.type === "vote" && st.phase === "vote") {
-        if (!st.order.includes(a.target) || a.target === a.by) continue;
-        if (st.votes[a.by]) continue;
-        st.votes[a.by] = a.target;
-        if (st.order.every((u) => st.votes[u])) {
-          st.tally = tally2(st.votes);
+        const pick = Number(a.pick);
+        if (!(pick >= 0 && pick < q.a.length)) continue;
+        st.answers[a.by] = pick;
+        const right = pick === q.ok;
+        if (right) {
+          const gain = Object.keys(st.wrong).length ? 1 : RIGHT;
+          st.scores[a.by] = (st.scores[a.by] || 0) + gain;
+          st.last = { q: q.q, answer: q.a[q.ok], by: a.by, right: true, gain };
+          pushLog(st, `${names[a.by] || "\u0644\u0627\u0639\u0628"} \u062C\u0627\u0648\u0628 \u0635\u062D (+${gain})`);
           st.phase = "reveal";
-          pushLog(st, "\u0627\u0644\u062A\u0635\u0648\u064A\u062A \u062E\u0644\u0635");
+        } else {
+          st.scores[a.by] = (st.scores[a.by] || 0) + WRONG;
+          st.wrong[a.by] = true;
+          pushLog(st, `${names[a.by] || "\u0644\u0627\u0639\u0628"} \u063A\u0644\u0637 (${WRONG})`);
+          st.buzzed = null;
+          st.phase = st.order.every((u) => st.wrong[u]) ? "reveal" : "open";
+          if (st.phase === "reveal") {
+            st.last = { q: q.q, answer: q.a[q.ok], by: null, right: false, gain: 0 };
+            pushLog(st, "\u0645\u062D\u062F\u0634 \u0639\u0631\u0641 \u2014 \u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0638\u0647\u0631\u062A");
+          }
         }
+        continue;
+      }
+      if (a.type === "next") {
+        if (a.by !== host && !st.order.includes(a.by)) continue;
+        if (st.phase !== "reveal") continue;
+        if (st.round + 1 >= Math.min(ROUNDS2, st.deck.length)) {
+          st.phase = "ended";
+          const best = st.order.reduce((x, u) => (st.scores[u] || 0) > (st.scores[x] || 0) ? u : x, st.order[0]);
+          const tied = st.order.filter((u) => (st.scores[u] || 0) === (st.scores[best] || 0));
+          st.winner = tied.length === 1 ? best : null;
+          st.tie = tied.length > 1 ? tied : null;
+          pushLog(st, st.winner ? `${names[st.winner]} \u0643\u0633\u0628` : "\u062A\u0639\u0627\u062F\u0644");
+          continue;
+        }
+        st.round += 1;
+        st.buzzed = null;
+        st.wrong = {};
+        st.answers = {};
+        st.phase = "open";
         continue;
       }
     }
-    settle();
     if (st.started && st.deck.length) {
-      const i = st.deck[st.idx % st.deck.length];
-      const j = st.deck[(st.idx + 1) % st.deck.length];
-      st.myPrompt = iAmDrunk ? BUZZ[j] : BUZZ[i];
-      st.myAnswer = st.answers[me2] || "";
-      st.votedFor = st.votes[me2] || null;
-      st.counts = Object.fromEntries(st.order.map((u) => [u, st.answers[u] != null]));
-      st.votesIn = Object.fromEntries(st.order.map((u) => [u, st.votes[u] != null]));
+      const q = allQ3()[st.deck[st.round % st.deck.length]] || null;
+      st.question = q;
+      st.qno = st.round + 1;
+      st.isHost = !!host && host === me2;
+      st.buzzedBy = st.buzzed;
+      st.iBuzzed = st.buzzed === me2;
+      st.iAmWrong = !!st.wrong[me2];
+      st.canBuzz = st.phase === "open" && !st.wrong[me2];
+      st.myPick = st.answers[me2] != null ? st.answers[me2] : null;
+      st.wrongCount = Object.keys(st.wrong).length;
+      st.reveal = st.last;
+      st.myScore = st.scores[me2] || 0;
+      st.cats = (D4().cats || []).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf3(c.id).length }));
+      st.totalAll = allQ3().length;
     }
     return st;
   }
   function auto4(st, ctx) {
-    if (!st.started || st.reveal || st.phase !== "reveal") return null;
-    if (!ctx.isHost || !ctx.hostInfo || !ctx.hostInfo.drunk) return null;
-    return { type: "hostReveal", payload: { drunk: ctx.hostInfo.drunk } };
+    if (!st.started || st.phase !== "reveal") return null;
+    if (!ctx.isHost) return null;
+    return { type: "next", payload: {} };
   }
   function bot10(view, ctx) {
-    if (!view.started || view.phase === "wait") return null;
+    if (!view.started || view.phase === "wait" || view.phase === "ended") return null;
     const uid = ctx.uid;
-    if (view.phase === "answer" && !view.counts[uid]) {
-      const lines = ["\u0622\u062E\u0631 \u0645\u0631\u0629 \u0643\u0646\u062A \u0641\u064A \u0645\u0637\u0639\u0645 \u0635\u063A\u064A\u0631 \u0641\u064A \u0627\u0633\u0643\u0646\u062F\u0631\u064A\u0629", "\u0643\u0646\u062A \u0641\u064A \u0627\u0644\u0628\u064A\u062A \u0645\u0639 \u0635\u062D\u0627\u0628\u064A", "\u0641\u064A \u0641\u0631\u062D \u0642\u0631\u064A\u0628\u064A", "\u0639\u0644\u0649 \u0627\u0644\u0643\u0648\u0631\u0646\u064A\u0634 \u0628\u0627\u0644\u0644\u064A\u0644", "\u0641\u064A \u0642\u0647\u0648\u0629 \u0628\u0644\u062F\u064A"];
-      const text = lines[Math.floor((ctx.rng ? ctx.rng() : Math.random()) * lines.length)];
-      return { type: "answer", payload: { text } };
+    const rng = ctx.rng || Math.random;
+    if (view.phase === "open" && !view.wrong[uid] && rng() < 0.18) {
+      return { type: "buzz", payload: {} };
     }
-    if (view.phase === "vote" && !view.votesIn[uid]) {
-      const others = view.order.filter((u) => u !== uid);
-      const target = others[Math.floor((ctx.rng ? ctx.rng() : Math.random()) * others.length)];
-      return target ? { type: "vote", payload: { target } } : null;
+    if (view.phase === "answer" && view.buzzedBy === uid) {
+      const q = view.question;
+      if (!q) return null;
+      const pick = rng() < 0.62 ? q.ok : Math.floor(rng() * q.a.length);
+      return { type: "answer", payload: { pick } };
     }
     return null;
   }
@@ -2971,48 +2993,43 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function render10(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-    const answered = game.counts[me2];
-    const voted = game.votesIn[me2];
+    const q = game.question;
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.buzzedBy === uid ? "turn" : ""}">${esc10(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-    else if (game.phase === "answer") status = answered ? '<div class="big">\u0625\u062C\u0627\u0628\u062A\u0643 \u0627\u062A\u0633\u062C\u0644\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A</div>' : '<div class="big">\u0627\u0643\u062A\u0628 \u0625\u062C\u0627\u0628\u062A\u0643</div>';
-    else if (game.phase === "vote") status = voted ? '<div class="big">\u0635\u0648\u0651\u062A\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A</div>' : '<div class="big">\u0645\u064A\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646\u061F</div>';
-    else if (game.phase === "reveal") status = '<div class="big">\u0627\u0644\u062A\u0635\u0648\u064A\u062A \u062E\u0644\u0635 \u2014 \u0628\u0646\u0643\u0634\u0641 \u0627\u0644\u0633\u0643\u0631\u0627\u0646</div>';
-    else if (game.winner === "players") status = '<div class="big">\u0627\u0646\u062A\u0645 \u0643\u0633\u0628\u062A\u0648\u0627 \u{1F389} \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u0627\u062A\u0643\u0634\u0641</div>';
-    else if (game.winner === "drunk") status = `<div class="big">${esc10(nameOf(game.reveal.drunk))} \u0643\u0627\u0646 \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u2014 \u0643\u0633\u0628 \u{1F37A}</div>`;
-    else status = '<div class="big">\u0627\u0644\u062A\u0635\u0648\u064A\u062A \u062E\u0644\u0635</div>';
-    const promptCard = game.phase === "answer" ? `<div class="wbcard"><div class="muted">\u0633\u0624\u0627\u0644\u0643${game.iAmDrunk ? " (\u0627\u0646\u062A \u0627\u0644\u0633\u0643\u0631\u0627\u0646 \u{1F37A} \u2014 \u062C\u0627\u0648\u0628 \u0639\u0627\u062F\u064A \u0648\u0645\u062A\u062E\u0644\u064A\u0634 \u062D\u062F \u064A\u0639\u0631\u0641)" : ""}</div><div class="qtext">${esc10(game.myPrompt)}</div></div>` : "";
-    const input = game.phase === "answer" && !answered ? `<div class="col" style="margin-top:10px"><input id="wbans" class="wbin" maxlength="${MAXLEN}" placeholder="\u0627\u0643\u062A\u0628 \u0625\u062C\u0627\u0628\u062A\u0643\u2026" autocomplete="off"><button class="primary wide" id="wbsend">\u0627\u0628\u0639\u062A \u0627\u0644\u0625\u062C\u0627\u0628\u0629</button></div>` : "";
-    const answers = game.phase !== "answer" && Object.keys(game.answers).length ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0625\u062C\u0627\u0628\u0627\u062A</b>${game.order.map((u) => `<div class="wbrow ${u === me2 ? "me" : ""}"><b>${esc10(nameOf(u))}</b><span class="muted">${esc10(game.answers[u] || "\u2014")}</span></div>`).join("")}</div>` : "";
-    const voteBtns = game.phase === "vote" && !voted ? `<div class="qopts" style="margin-top:10px">${game.order.filter((u) => u !== me2).map((u) => `<button class="qopt" data-vote="${esc10(u)}">${esc10(nameOf(u))}</button>`).join("")}</div>` : "";
-    const revealRow = game.reveal && game.phase === "ended" ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0633\u0643\u0631\u0627\u0646: ${esc10(nameOf(game.reveal.drunk))}</b><div class="muted">${esc10(BUZZ[(game.deck[game.idx % game.deck.length] + 1) % BUZZ.length] || "")}</div></div>` : "";
+    else if (game.phase === "ended") status = game.winner ? `<div class="big">${esc10(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>` : '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>';
+    else if (game.phase === "open") status = game.iAmWrong ? '<div class="big">\u063A\u0644\u0637\u062A \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A</div>' : '<div class="big">\u062F\u0648\u0633 \u0627\u0644\u062C\u0631\u0633!</div><div class="muted">\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062F\u0648\u0633 \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u062C\u0627\u0648\u0628</div>';
+    else if (game.phase === "answer") status = game.iBuzzed ? '<div class="big">\u0627\u0646\u062A \u0627\u0644\u0644\u064A \u062F\u0633\u062A \u2014 \u0627\u062E\u062A\u0627\u0631 \u0628\u0633\u0631\u0639\u0629</div>' : `<div class="big">${esc10(nameOf(game.buzzedBy))} \u062F\u0627\u0633 \u0627\u0644\u062C\u0631\u0633</div><div class="muted">\u0627\u0633\u062A\u0646\u0649 \u0625\u062C\u0627\u0628\u062A\u0647</div>`;
+    else status = '<div class="big">\u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0638\u0647\u0631\u062A</div>';
+    const catChips = game.isHost && game.phase !== "ended" ? `<div class="bkcat">${[{ id: "all", name: "\u0627\u0644\u0643\u0644", emoji: "\u{1F3B2}", color: "#f3c25b", n: game.totalAll }].concat(game.cats).map((c) => `
+        <button class="bkchip ${game.cat === c.id ? "on" : ""}" data-cat="${c.id}" style="--cc:${c.color}">${c.emoji} ${esc10(c.name)} <b>${c.n}</b></button>`).join("")}</div>` : "";
+    const buzzBtn = game.phase === "open" && !game.iAmWrong ? '<button class="primary wide buzzbtn" id="wz-buzz">\u062F\u0648\u0633! \u{1F514}</button>' : "";
+    const opts = q && game.phase === "answer" && game.iBuzzed ? `<div class="qopts">${q.a.map((t, i) => `<button class="qopt" data-opt="${i}">${esc10(t)}</button>`).join("")}</div>` : "";
+    const qCard = q ? `<div class="qcard"><div class="muted">\u0633\u0624\u0627\u0644 ${game.qno} \u0645\u0646 ${game.rounds}${game.cat !== "all" ? " \xB7 " + esc10((game.cats.find((c) => c.id === game.cat) || {}).name || "") : ""}</div><div class="qtext">${esc10(q.q)}</div></div>` : "";
+    const reveal = game.phase === "reveal" && game.last ? `<div class="panel" style="margin-top:10px"><b>\u0627\u0644\u0635\u062D: ${esc10(game.last.answer)}</b><div class="muted">${game.last.by ? `${esc10(nameOf(game.last.by))} +${game.last.gain}` : "\u0645\u062D\u062F\u0634 \u062C\u0627\u0648\u0628 \u0635\u062D"}</div></div>` : "";
     el.innerHTML = `
-    <div class="turnbar ${game.phase === "answer" && !answered ? "you" : ""}">${status}</div>
-    ${promptCard}
-    ${input}
-    ${voteBtns}
-    ${answers}
-    ${revealRow}
-    ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="wb-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
+    <div class="chips">${chips}</div>
+    <div class="turnbar ${game.phase === "open" && !game.iAmWrong ? "you" : ""}">${status}</div>
+    ${catChips}
+    ${qCard}
+    ${buzzBtn}
+    ${opts}
+    ${reveal}
+    ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="wz-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc10(l.x)}</div>`).join("")}</div>
   `;
-    const send = el.querySelector("#wbsend");
-    const inp = el.querySelector("#wbans");
-    if (send && inp) {
-      send.onclick = () => {
-        const text = String(inp.value || "").trim().slice(0, MAXLEN);
-        if (!text) return ctx.toast && ctx.toast("\u0627\u0643\u062A\u0628 \u062D\u0627\u062C\u0629 \u0627\u0644\u0623\u0648\u0644");
-        send.disabled = true;
-        act("answer", { text });
-      };
-      inp.onkeydown = (e) => {
-        if (e.key === "Enter") send.click();
-      };
-    }
-    el.querySelectorAll("[data-vote]").forEach((n) => {
-      n.onclick = () => act("vote", { target: n.getAttribute("data-vote") });
+    const buzz = el.querySelector("#wz-buzz");
+    if (buzz) buzz.onclick = () => {
+      buzz.disabled = true;
+      act("buzz", {});
+    };
+    el.querySelectorAll("[data-opt]").forEach((n) => {
+      n.onclick = () => act("answer", { pick: Number(n.getAttribute("data-opt")) });
     });
-    const again = el.querySelector("#wb-again");
+    el.querySelectorAll("[data-cat]").forEach((n) => {
+      n.onclick = () => act("cat", { cat: n.getAttribute("data-cat") });
+    });
+    const again = el.querySelector("#wz-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }
 
@@ -3996,9 +4013,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     renderRoom();
   }
   (async function boot() {
-    const hash = String(location.hash || "").replace(/^#\/?/, "");
-    if (hash.indexOf("solo/") === 0) {
-      const gid = hash.slice(5);
+    const hash2 = String(location.hash || "").replace(/^#\/?/, "");
+    if (hash2.indexOf("solo/") === 0) {
+      const gid = hash2.slice(5);
       if (gameById(gid)) {
         openSolo(gid);
         return;

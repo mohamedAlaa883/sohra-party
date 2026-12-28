@@ -163,6 +163,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .duonums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .duonum{padding:16px 0;font-size:20px;font-weight:800;background:var(--card2);border:1px solid var(--line);border-radius:12px}
 .duonum:active{transform:scale(.96)}
+/* تأكيد بصرى للدوس على الموبايل */
+.pcard:active{transform:translateY(-4px) scale(.97);border-color:var(--gold)}
+.c4cell:active{filter:brightness(1.35)}
+.qcell:active{filter:brightness(1.3)}
+.chsq:active{outline:3px solid var(--gold);outline-offset:-3px}
+.votes button:active{filter:brightness(1.2)}
+.qopt:active{filter:brightness(1.25)}
+.pick:active{filter:brightness(1.3)}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
@@ -529,6 +537,29 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return n;
   }
 
+  // js/tap.js
+  function bindTap(node, fn) {
+    if (!node) return;
+    let last = 0;
+    const run = (ev) => {
+      const now = Date.now();
+      if (now - last < 400) return;
+      last = now;
+      fn(ev);
+    };
+    node.addEventListener("pointerup", (ev) => {
+      if (ev.pointerType === "touch" && ev.isPrimary === false) return;
+      run(ev);
+    });
+    node.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      run(ev);
+    });
+  }
+  function bindTapAll2(nodes, fn) {
+    Array.prototype.forEach.call(nodes || [], (n) => bindTap(n, (ev) => fn(n, ev)));
+  }
+
   // js/games/ashk.js
   var meta = {
     id: "ashk",
@@ -760,18 +791,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     </div>
     <div class="log">${logHtml || "<div>\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645\u2026</div>"}</div>
   `;
-    el.querySelectorAll("[data-card]").forEach((n) => {
-      n.onclick = () => {
-        const c = n.getAttribute("data-card");
-        const sel = new Set(selected);
-        if (sel.has(c)) sel.delete(c);
-        else {
-          if (sel.size >= RULES.ashk.maxPerPlay) return ctx.toast(`\u0623\u0642\u0635\u0649 ${RULES.ashk.maxPerPlay} \u0648\u0631\u0642\u0627\u062A`);
-          sel.add(c);
+    bindTapAll2(el.querySelectorAll("[data-card]"), (n) => {
+      const c = n.getAttribute("data-card");
+      const sel = new Set(selected);
+      if (sel.has(c)) sel.delete(c);
+      else {
+        if (sel.size >= RULES.ashk.maxPerPlay) {
+          if (ctx.toast) ctx.toast(`\u0623\u0642\u0635\u0649 ${RULES.ashk.maxPerPlay} \u0648\u0631\u0642\u0627\u062A`);
+          return;
         }
-        ctx.ui.sel = [...sel];
-        ctx.rerender();
-      };
+        sel.add(c);
+      }
+      ctx.ui.sel = [...sel];
+      ctx.rerender();
     });
     const b = (id) => el.querySelector(id);
     if (b("#ashk-play")) b("#ashk-play").onclick = () => {
@@ -960,7 +992,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         continue;
       }
       if (a.type === "vote" && st.phase === "vote") {
-        if (st.order.some((u) => !st.voted[u])) continue;
         if (!st.order.includes(a.target) || a.target === a.by) continue;
         st.votes[a.by] = a.target;
         continue;
@@ -1103,12 +1134,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (b("#spy-vote")) b("#spy-vote").onclick = () => act("startVote", {});
     if (b("#spy-self")) b("#spy-self").onclick = () => act("selfDeclare", {});
     if (b("#spy-again")) b("#spy-again").onclick = () => ctx.onNewGame();
-    el.querySelectorAll("[data-vote]").forEach((n) => {
-      n.onclick = () => act("vote", { target: n.getAttribute("data-vote") });
-    });
-    el.querySelectorAll("[data-guess]").forEach((n) => {
-      n.onclick = () => act("guess", { location: n.getAttribute("data-guess") });
-    });
+    bindTapAll2(el.querySelectorAll("[data-vote]"), (n) => act("vote", { target: n.getAttribute("data-vote") }));
+    bindTapAll2(el.querySelectorAll("[data-guess]"), (n) => act("guess", { location: n.getAttribute("data-guess") }));
   }
   function bot2(st, ctx) {
     if (!st.started || st.phase === "ended" || st.phase === "wait") return null;
@@ -1283,10 +1310,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="c4-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc3(l.x)}</div>`).join("")}</div>
   `;
-    el.querySelectorAll("[data-col]").forEach((n) => {
-      n.onclick = () => {
-        if (myTurn) act("drop", { col: Number(n.getAttribute("data-col")) });
-      };
+    bindTapAll2(el.querySelectorAll("[data-col]"), (n) => {
+      if (myTurn) act("drop", { col: Number(n.getAttribute("data-col")) });
     });
     const again = el.querySelector("#c4-again");
     if (again) again.onclick = () => ctx.onNewGame();
@@ -1615,19 +1640,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="q-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc4(l.x)}</div>`).join("")}</div>
   `;
-    el.querySelectorAll("[data-move]").forEach((n) => {
-      n.onclick = () => {
-        if (!myTurn) return;
-        const [r, c] = n.getAttribute("data-move").split(",").map(Number);
-        if (canMove(r, c)) act("move", { r, c });
-      };
+    bindTapAll2(el.querySelectorAll("[data-move]"), (n) => {
+      if (!myTurn) return;
+      const [r, c] = n.getAttribute("data-move").split(",").map(Number);
+      if (canMove(r, c)) act("move", { r, c });
     });
-    el.querySelectorAll("[data-wall]").forEach((n) => {
-      n.onclick = () => {
-        if (!myTurn) return;
-        const [o, r, c] = n.getAttribute("data-wall").split(",");
-        act("wall", { o, r: Number(r), c: Number(c) });
-      };
+    bindTapAll2(el.querySelectorAll("[data-wall]"), (n) => {
+      if (!myTurn) return;
+      const [o, r, c] = n.getAttribute("data-wall").split(",");
+      act("wall", { o, r: Number(r), c: Number(c) });
     });
     const again = el.querySelector("#q-again");
     if (again) again.onclick = () => ctx.onNewGame();
@@ -1986,26 +2007,24 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="ch-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc5(l.x)}</div>`).join("")}</div>
   `;
-    el.querySelectorAll("[data-sq]").forEach((n) => {
-      n.onclick = () => {
-        if (!myTurn) return;
-        const i = Number(n.getAttribute("data-sq"));
-        const mine = game.board[i] && colorOf(game.board[i]) === game.myColor;
-        if (sel != null && targets.includes(i)) {
-          ctx.ui.chessFrom = null;
-          act("move", { from: sel, to: i });
-          return;
-        }
-        if (mine) {
-          ctx.ui.chessFrom = sel === i ? null : i;
-          ctx.rerender();
-          return;
-        }
-        if (sel != null) {
-          ctx.ui.chessFrom = null;
-          ctx.rerender();
-        }
-      };
+    bindTapAll(el.querySelectorAll("[data-sq]"), (n) => {
+      if (!myTurn) return;
+      const i = Number(n.getAttribute("data-sq"));
+      const mine = game.board[i] && colorOf(game.board[i]) === game.myColor;
+      if (sel != null && targets.includes(i)) {
+        ctx.ui.chessFrom = null;
+        act("move", { from: sel, to: i });
+        return;
+      }
+      if (mine) {
+        ctx.ui.chessFrom = sel === i ? null : i;
+        ctx.rerender();
+        return;
+      }
+      if (sel != null) {
+        ctx.ui.chessFrom = null;
+        ctx.rerender();
+      }
     });
     const again = el.querySelector("#ch-again");
     if (again) again.onclick = () => ctx.onNewGame();
@@ -3736,6 +3755,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       this.seq = 0;
       this.botActs = 0;
       this.streak = { uid: null, n: 0 };
+      this.ui = {};
       this.clock = Date.now();
       this.dealNow();
     }
@@ -3798,7 +3818,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         players: this.roster,
         secret: this.secrets[ME] || null,
         act: (t, p) => this.act(t, p),
-        ui: {},
+        ui: this.ui,
         rerender: () => this.paint(),
         toast: (m) => this.onToast(m),
         onNewGame: () => this.newGame()

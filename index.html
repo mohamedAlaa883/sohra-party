@@ -2450,8 +2450,202 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return rng() < 0.6 ? { type: "done", payload: {} } : { type: "skip", payload: {} };
     }
   };
-  var MODES = { base, bomb, bakyoso, auction, truth, duel };
-  var MODE_LIST = [base, bomb, bakyoso, auction, truth, duel].map((m) => ({ id: m.id, name: m.name, emoji: m.emoji, tagline: m.tagline }));
+  var year = {
+    id: "year",
+    name: "\u0644\u0641\u0651\u0629 \u0627\u0644\u0633\u0646\u0629",
+    emoji: "\u{1F4C5}",
+    target: 12,
+    tagline: "\u0661\u0662 \u0643\u0627\u0631\u062A \u0639\u0644\u0649 \u0661\u0662 \u0634\u0647\u0631 \u2014 \u0643\u0644 \u0648\u0627\u062D\u062F \u064A\u0639\u062F\u064A \u0639\u0644\u0649 \u0627\u0644\u0634\u0647\u0648\u0631 \u0648\u064A\u0643\u0633\u0628",
+    init(st) {
+      st.target = 99;
+      st.rounds = 12;
+    },
+    act(st, a, ctx) {
+      if (a.type !== "done" && a.type !== "skip") return false;
+      if (st.turn !== a.by) return true;
+      if (a.type === "done") {
+        give(st, a.by, 1);
+        ctx.log(`${ctx.names[a.by]} \u0639\u0645\u0644 \u0643\u0627\u0631\u062A \u0627\u0644\u0634\u0647\u0631 (+\u0661)`);
+      } else ctx.log(`${ctx.names[a.by]} \u0639\u062F\u0651\u0649`);
+      st.idx += 1;
+      if (st.idx >= st.rounds) {
+        const best = st.order.reduce((x, u) => (st.scores[u] || 0) > (st.scores[x] || 0) ? u : x, st.order[0]);
+        const tied = st.order.filter((u) => (st.scores[u] || 0) === (st.scores[best] || 0));
+        st.phase = "ended";
+        st.winner = tied.length === 1 ? best : null;
+        ctx.log(tied.length === 1 ? `${ctx.names[best]} \u0643\u0633\u0628 \u0627\u0644\u0633\u0646\u0629` : "\u062A\u0639\u0627\u062F\u0644");
+        return true;
+      }
+      nextTurn(st);
+      return true;
+    },
+    view(st) {
+      st.modeView = { month: st.idx % 12 + 1, rounds: st.rounds };
+    },
+    render(st, ctx) {
+      const m = st.idx % 12 + 1;
+      const head = `<div class="muted center">\u0634\u0647\u0631 ${m} \u0645\u0646 12</div>`;
+      if (st.phase !== "play" || st.turn !== ctx.me) return head;
+      return head + `<div class="actions"><div class="two">
+      <button class="primary" id="bk-done">\u0639\u0645\u0644\u062A\u0647\u0627 \u2713</button>
+      <button id="bk-skip">\u0639\u062F\u0651\u064A\u0647\u0627</button></div></div>`;
+    },
+    bind(el, ctx) {
+      const d = el.querySelector("#bk-done");
+      if (d) d.onclick = () => ctx.act("done", {});
+      const s = el.querySelector("#bk-skip");
+      if (s) s.onclick = () => ctx.act("skip", {});
+    },
+    bot(st, ctx) {
+      if (st.phase !== "play" || st.turn !== ctx.uid) return null;
+      const rng = ctx.rng || Math.random;
+      return rng() < 0.6 ? { type: "done", payload: {} } : { type: "skip", payload: {} };
+    }
+  };
+  var palace = {
+    id: "palace",
+    name: "\u0627\u0644\u0642\u0635\u0631",
+    emoji: "\u{1F3F0}",
+    target: 5,
+    tagline: "\u0627\u0637\u0644\u0639 \u0641\u064A \u0627\u0644\u0631\u062A\u0628: \u063A\u0641\u064A\u0631 \u2190 \u062C\u0646\u062F\u064A \u2190 \u0648\u0632\u064A\u0631 \u2190 \u0645\u0644\u0643. \u0623\u0648\u0644 \u0645\u0644\u0643 \u064A\u0643\u0633\u0628",
+    ranks: ["\u063A\u0641\u064A\u0631", "\u062C\u0646\u062F\u064A", "\u0648\u0632\u064A\u0631", "\u0645\u0644\u0643"],
+    init(st) {
+      st.target = 5;
+      st.ranksOf = {};
+      st.order.forEach((u) => {
+        st.ranksOf[u] = 0;
+      });
+    },
+    act(st, a, ctx) {
+      if (a.type !== "done" && a.type !== "skip") return false;
+      if (st.turn !== a.by) return true;
+      if (a.type === "done") {
+        st.ranksOf[a.by] = Math.min(3, (st.ranksOf[a.by] || 0) + 1);
+        give(st, a.by, 1);
+        ctx.log(`${ctx.names[a.by]} \u0637\u0644\u0639 ${palace.ranks[st.ranksOf[a.by]]} (+\u0661)`);
+        if (st.ranksOf[a.by] >= 3) {
+          st.phase = "ended";
+          st.winner = a.by;
+          ctx.log(`${ctx.names[a.by]} \u0628\u0642\u0649 \u0645\u0644\u0643 \u0627\u0644\u0642\u0635\u0631 \u{1F451}`);
+          return true;
+        }
+      } else {
+        st.ranksOf[a.by] = Math.max(0, (st.ranksOf[a.by] || 0) - 1);
+        ctx.log(`${ctx.names[a.by]} \u0646\u0632\u0644 ${palace.ranks[st.ranksOf[a.by]]}`);
+      }
+      st.idx += 1;
+      nextTurn(st);
+      return true;
+    },
+    view(st) {
+      st.modeView = { ranks: st.ranksOf || {} };
+    },
+    render(st, ctx) {
+      const ranks = st.modeView && st.modeView.ranks ? st.modeView.ranks : {};
+      const rows = st.order.map((u) => `<div class="wbrow ${u === ctx.me ? "me" : ""}"><b>${esc6(ctx.nameOf(u))}</b><span class="muted">${palace.ranks[ranks[u] || 0]}</span></div>`).join("");
+      const table = `<div class="panel" style="margin-top:10px">${rows}</div>`;
+      if (st.phase !== "play" || st.turn !== ctx.me) return table;
+      return table + `<div class="actions"><div class="two">
+      <button class="primary" id="bk-done">\u0639\u0645\u0644\u062A\u0647\u0627 \u2713</button>
+      <button id="bk-skip">\u0639\u062F\u0651\u064A\u0647\u0627</button></div></div>`;
+    },
+    bind(el, ctx) {
+      const d = el.querySelector("#bk-done");
+      if (d) d.onclick = () => ctx.act("done", {});
+      const s = el.querySelector("#bk-skip");
+      if (s) s.onclick = () => ctx.act("skip", {});
+    },
+    bot(st, ctx) {
+      if (st.phase !== "play" || st.turn !== ctx.uid) return null;
+      const rng = ctx.rng || Math.random;
+      return rng() < 0.6 ? { type: "done", payload: {} } : { type: "skip", payload: {} };
+    }
+  };
+  var predict = {
+    id: "predict",
+    name: "\u0627\u0644\u062A\u0648\u0642\u0639\u0627\u062A",
+    emoji: "\u{1F52E}",
+    target: 8,
+    tagline: "\u062A\u0648\u0642\u0651\u0639 \u0635\u0627\u062D\u0628 \u0627\u0644\u062F\u0648\u0631 \u0647\u064A\u0639\u0645\u0644\u0647\u0627 \u0648\u0644\u0627 \u0644\u0623 \u2014 \u0627\u0644\u062A\u0648\u0642\u0639 \u0627\u0644\u0635\u062D +\u0661",
+    init(st) {
+      st.target = 8;
+      st.preds = {};
+      st.phase2 = "predict";
+    },
+    act(st, a, ctx) {
+      if (a.type === "predict") {
+        if (a.by === st.turn) return true;
+        if (st.preds[a.by] != null) return true;
+        st.preds[a.by] = a.yes ? 1 : 0;
+        const others = st.order.filter((u) => u !== st.turn);
+        if (others.every((u) => st.preds[u] != null)) st.phase2 = "do";
+        return true;
+      }
+      if (a.type !== "done" && a.type !== "skip") return false;
+      if (a.by !== st.turn || st.phase2 !== "do") return true;
+      const did = a.type === "done";
+      if (did) {
+        give(st, a.by, 1);
+        ctx.log(`${ctx.names[a.by]} \u0639\u0645\u0644\u0647\u0627 (+\u0661)`);
+      } else ctx.log(`${ctx.names[a.by]} \u0639\u062F\u0651\u0627\u0647\u0627`);
+      let hits = 0;
+      for (const [u, v] of Object.entries(st.preds)) {
+        if (!!v === did) {
+          give(st, u, 1);
+          hits += 1;
+        }
+      }
+      if (hits) ctx.log(`${hits} \u062A\u0648\u0642\u0639 \u0635\u062D (+\u0661 \u0644\u0643\u0644 \u0648\u0627\u062D\u062F)`);
+      st.preds = {};
+      st.phase2 = "predict";
+      st.idx += 1;
+      const top = st.order.reduce((x, u) => (st.scores[u] || 0) > (st.scores[x] || 0) ? u : x, st.order[0]);
+      if (maybeWin(st, top, ctx.log, ctx.names)) return true;
+      nextTurn(st);
+      return true;
+    },
+    view(st) {
+      st.modeView = { preds: st.preds, phase2: st.phase2 };
+    },
+    render(st, ctx) {
+      if (st.phase !== "play") return "";
+      const p2 = st.modeView && st.modeView.phase2 || "predict";
+      if (p2 === "predict") {
+        if (ctx.me === st.turn) return `<div class="muted center">\u0627\u0633\u062A\u0646\u0649 \u062A\u0648\u0642\u0639\u0627\u062A \u0627\u0644\u0628\u0627\u0642\u064A\u2026</div>`;
+        if (st.preds[ctx.me] != null) return '<div class="muted center">\u062A\u0648\u0642\u0639\u0643 \u0627\u062A\u0633\u062C\u0644 \u2014 \u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u0627\u0642\u064A</div>';
+        return `<div class="actions"><div class="two">
+        <button class="primary" id="pr-yes">\u0647\u064A\u0639\u0645\u0644\u0647\u0627</button>
+        <button id="pr-no">\u0645\u0634 \u0647\u064A\u0639\u0645\u0644\u0647\u0627</button></div></div>`;
+      }
+      if (ctx.me !== st.turn) return `<div class="muted center">${esc6(ctx.nameOf(st.turn))} \u0628\u064A\u0642\u0631\u0631 \u062F\u0644\u0648\u0642\u062A\u064A</div>`;
+      return `<div class="actions"><div class="two">
+      <button class="primary" id="bk-done">\u0639\u0645\u0644\u062A\u0647\u0627 \u2713</button>
+      <button id="bk-skip">\u0639\u062F\u0651\u064A\u0647\u0627</button></div></div>`;
+    },
+    bind(el, ctx) {
+      const y = el.querySelector("#pr-yes");
+      if (y) y.onclick = () => ctx.act("predict", { yes: true });
+      const n = el.querySelector("#pr-no");
+      if (n) n.onclick = () => ctx.act("predict", { yes: false });
+      const d = el.querySelector("#bk-done");
+      if (d) d.onclick = () => ctx.act("done", {});
+      const s = el.querySelector("#bk-skip");
+      if (s) s.onclick = () => ctx.act("skip", {});
+    },
+    bot(st, ctx) {
+      if (st.phase !== "play") return null;
+      const rng = ctx.rng || Math.random;
+      const p2 = st.modeView && st.modeView.phase2 || "predict";
+      if (p2 === "predict") {
+        if (ctx.uid === st.turn || st.preds[ctx.uid] != null) return null;
+        return { type: "predict", payload: { yes: rng() < 0.6 } };
+      }
+      if (ctx.uid !== st.turn) return null;
+      return rng() < 0.6 ? { type: "done", payload: {} } : { type: "skip", payload: {} };
+    }
+  };
+  var MODES = { base, bomb, bakyoso, auction, truth, duel, year, palace, predict };
+  var MODE_LIST = [base, bomb, bakyoso, auction, truth, duel, year, palace, predict].map((m) => ({ id: m.id, name: m.name, emoji: m.emoji, tagline: m.tagline }));
   var modeOf = (id) => MODES[id] || MODES.base;
 
   // js/games/bakasa.js

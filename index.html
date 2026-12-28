@@ -2859,13 +2859,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0644 \u0665 \u0646\u0642\u0627\u0637 \u064A\u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634."
     ]
   };
-  var MINIS = ["rps", "num", "tap"];
-  var TARGET3 = 5;
+  var MINIS = ["rps"];
+  var TARGET3 = 3;
   var RPS = ["\u062D\u062C\u0631\u0629 \u270A", "\u0648\u0631\u0642\u0629 \u270B", "\u0645\u0642\u0635 \u270C\uFE0F"];
-  var MINI_NAME = { rps: "\u062D\u062C\u0631\u0629 \u0648\u0631\u0642\u0629 \u0645\u0642\u0635", num: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645", tap: "\u0645\u064A\u0646 \u0623\u0633\u0631\u0639" };
+  var MINI_NAME = { rps: "\u062D\u062C\u0631\u0629 \u0648\u0631\u0642\u0629 \u0645\u0642\u0635" };
+  var LEVELS = { easy: "\u0633\u0647\u0644", normal: "\u0645\u062A\u0648\u0633\u0637", hard: "\u0635\u0639\u0628" };
   function deal11(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid).slice(0, 2);
-    return { act: { type: "deal", order, round: 0, mini: MINIS[0] }, secrets: {} };
+    return { act: { type: "deal", order, round: 0, mini: MINIS[0], level: "normal" }, secrets: {} };
   }
   function resolve(mini, a, b) {
     if (a == null || b == null) return 0;
@@ -2898,7 +2899,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       oppPicked: false,
       target: TARGET3,
       miniName: MINI_NAME.rps,
-      roundNo: 1
+      roundNo: 1,
+      level: "normal",
+      levelName: LEVELS.normal,
+      history: {},
+      isHost: false
     };
     const startRound = () => {
       st.mini = MINIS[st.round % MINIS.length];
@@ -2918,6 +2923,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         st.order = a.order.slice(0, 2);
         st.round = 0;
         st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
+        st.level = LEVELS[a.level] ? a.level : "normal";
+        st.history = {};
         st.winner = null;
         st.log = [];
         st.last = null;
@@ -2926,6 +2933,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         continue;
       }
       if (!st.started || st.phase === "ended") continue;
+      if (a.type === "level") {
+        if (a.by !== host || st.phase === "ended") continue;
+        if (!LEVELS[a.level]) continue;
+        st.level = a.level;
+        pushLog(st, `\u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0628\u0648\u062A: ${LEVELS[a.level]}`);
+        continue;
+      }
       if (a.type === "pick") {
         if (!st.order.includes(a.by)) continue;
         if (st.picks[a.by] != null) continue;
@@ -2935,6 +2949,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         if (st.mini === "rps" && !(v >= 0 && v <= 2)) continue;
         if (st.mini === "num" && !(v >= 1 && v <= 9)) continue;
         st.picks[a.by] = v;
+        st.history[a.by] = (st.history[a.by] || []).concat(v).slice(-12);
         if (!st.order.every((u) => st.picks[u] != null)) continue;
         const [p, q] = st.order;
         const res = resolve(st.mini, st.picks[p], st.picks[q]);
@@ -2961,7 +2976,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.myPick = st.picks[me2] != null ? st.picks[me2] : null;
       const other = st.order.find((u) => u !== me2);
       st.oppPicked = other ? st.picks[other] != null : false;
-      if (st.phase === "play" && st.myPick != null && st.oppPicked) st.phase = "play";
+      st.levelName = LEVELS[st.level] || LEVELS.normal;
+      st.isHost = !!host && host === me2;
     }
     return st;
   }
@@ -2970,14 +2986,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const uid = ctx.uid;
     if (st.picks[uid] != null) return null;
     const rng = ctx.rng || Math.random;
-    let v;
-    if (st.mini === "rps") v = Math.floor(rng() * 3);
-    else if (st.mini === "num") v = 1 + Math.floor(rng() * 9);
-    else v = 18 + Math.floor(rng() * 40);
+    const opp = st.order.find((u) => u !== uid);
+    const hist = st.history && st.history[opp] || [];
+    const level = st.level || "normal";
+    let v = Math.floor(rng() * 3);
+    if (level !== "easy" && hist.length) {
+      const count = [0, 0, 0];
+      for (const h of hist) if (h >= 0 && h <= 2) count[h] += 1;
+      let fav = 0;
+      for (let i = 1; i < 3; i++) if (count[i] > count[fav]) fav = i;
+      const beat = (fav + 1) % 3;
+      if (level === "hard") v = rng() < 0.7 ? beat : Math.floor(rng() * 3);
+      else v = rng() < 0.45 ? beat : Math.floor(rng() * 3);
+    }
     return { type: "pick", payload: { r: st.round, v } };
   }
   var esc11 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  var TAP2 = { running: false, n: 0, left: 4, timer: null };
   function render11(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
@@ -2990,19 +3014,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     else status = `<div class="big">${esc11(game.miniName)} \u2014 \u062F\u0648\u0631 ${game.roundNo}</div>`;
     let controls = "";
     if (game.phase === "play" && game.myPick == null) {
-      if (game.mini === "rps") {
-        controls = `<div class="qopts" style="margin-top:10px">${RPS.map((t, i) => `<button class="qopt" data-pick="${i}">${t}</button>`).join("")}</div>`;
-      } else if (game.mini === "num") {
-        controls = `<div class="duonums">${Array.from({ length: 9 }, (_, i) => `<button class="duonum" data-pick="${i + 1}">${i + 1}</button>`).join("")}</div>`;
-      } else {
-        controls = `<div id="duotap" class="tapzone ${TAP2.running ? "on" : ""}">${TAP2.running ? TAP2.n : "\u0627\u0628\u062F\u0623"}</div><div class="muted center">${TAP2.running ? `${TAP2.left} \u062B\u0627\u0646\u064A\u0629 \u2014 \u062F\u0648\u0633 \u0628\u0633\u0631\u0639\u0629!` : "\u0664 \u062B\u0648\u0627\u0646\u064A \u062F\u0648\u0633"}</div>`;
-      }
+      controls = `<div class="qopts" style="margin-top:10px">${RPS.map((t, i) => `<button class="qopt" data-pick="${i}">${t}</button>`).join("")}</div>`;
     }
+    const levelBar = game.phase !== "ended" && game.isHost ? `<div class="panel" style="margin-top:10px"><div class="muted">\u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0628\u0648\u062A: ${esc11(game.levelName)}</div><div class="actions"><div class="two">
+        ${["easy", "normal", "hard"].map((k) => `<button class="${game.level === k ? "primary" : "ghost"}" data-level="${k}">${LEVELS[k]}</button>`).join("")}
+      </div></div></div>` : "";
     const last = game.last ? `<div class="panel" style="margin-top:10px"><b>${esc11(MINI_NAME[game.last.mini] || "")}</b><div class="muted">${game.order.map((u) => `${esc11(nameOf(u))}: ${game.last.picks[u]}`).join(" \xB7 ")}</div><div class="muted">${game.last.win ? esc11(nameOf(game.last.win)) + " \u062E\u062F \u0627\u0644\u062C\u0648\u0644\u0629" : "\u062A\u0639\u0627\u062F\u0644"}</div></div>` : "";
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${game.phase === "play" && game.myPick == null ? "you" : ""}">${status}</div>
     ${controls}
+    ${levelBar}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="duo-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc11(l.x)}</div>`).join("")}</div>
@@ -3010,27 +3032,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     el.querySelectorAll("[data-pick]").forEach((n) => {
       n.onclick = () => act("pick", { r: game.round, v: Number(n.getAttribute("data-pick")) });
     });
-    const zone = el.querySelector("#duotap");
-    if (zone) {
-      zone.onclick = () => {
-        if (!TAP2.running) {
-          TAP2 = { running: true, n: 0, left: 4, timer: null };
-          ctx.rerender();
-          TAP2.timer = setInterval(() => {
-            TAP2.left -= 1;
-            if (TAP2.left <= 0) {
-              clearInterval(TAP2.timer);
-              TAP2.running = false;
-              act("pick", { r: game.round, v: TAP2.n });
-            }
-            ctx.rerender();
-          }, 1e3);
-          return;
-        }
-        TAP2.n += 1;
-        zone.textContent = TAP2.n;
-      };
-    }
+    el.querySelectorAll("[data-level]").forEach((n) => {
+      n.onclick = () => act("level", { level: n.getAttribute("data-level") });
+    });
     const again = el.querySelector("#duo-again");
     if (again) again.onclick = () => ctx.onNewGame();
   }

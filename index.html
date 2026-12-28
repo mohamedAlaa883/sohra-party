@@ -850,6 +850,33 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     render: () => render2,
     tally: () => tally
   });
+
+  // js/data.js
+  var CACHE = {};
+  var LOADING = {};
+  function get(key) {
+    return CACHE[key] || null;
+  }
+  async function load(key) {
+    if (CACHE[key]) return CACHE[key];
+    if (LOADING[key]) return LOADING[key];
+    LOADING[key] = (async () => {
+      const r = await fetch(`data/${key}.json`, { cache: "force-cache" });
+      if (!r.ok) throw new Error("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062D\u0645\u0651\u0644 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 (" + r.status + ")");
+      CACHE[key] = await r.json();
+      return CACHE[key];
+    })();
+    try {
+      return await LOADING[key];
+    } finally {
+      LOADING[key] = null;
+    }
+  }
+  function need(keys) {
+    return Promise.all(Array.from(new Set(keys)).map((k) => load(k)));
+  }
+
+  // js/games/spy.js
   var LOCATIONS = [
     "\u0645\u0637\u0627\u0631",
     "\u0645\u0633\u062A\u0634\u0641\u0649",
@@ -872,10 +899,33 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     "\u0643\u0648\u0628\u0631\u064A",
     "\u0645\u0648\u0644"
   ];
+  var D = () => get("spy") || null;
+  var CAT_KEY = "sohra.spycat";
+  var chosenCat = () => {
+    try {
+      return localStorage.getItem(CAT_KEY) || "all";
+    } catch (e) {
+      return "all";
+    }
+  };
+  var allLocs = () => {
+    const d = D();
+    if (d && Array.isArray(d.words) && d.words.length) return d.words.map((x) => x.w);
+    return LOCATIONS;
+  };
+  var locsOf = (cat) => {
+    const d = D();
+    if (!d || !Array.isArray(d.words) || !d.words.length) return LOCATIONS;
+    if (!cat || cat === "all") return d.words.map((x) => x.w);
+    const list = d.words.filter((x) => x.c === cat).map((x) => x.w);
+    return list.length ? list : d.words.map((x) => x.w);
+  };
+  var spyCats = () => (D() && D().cats || []).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: locsOf(c.id).length }));
   var meta2 = {
     id: "spy",
     name: "\u0627\u0644\u062C\u0627\u0633\u0648\u0633",
     emoji: "\u{1F575}\uFE0F",
+    dataKey: "spy",
     tagline: "\u0643\u0644\u0643\u0645 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0645\u0643\u0627\u0646\u2026 \u0625\u0644\u0627 \u0648\u0627\u062D\u062F \u0645\u0634 \u0639\u0627\u0631\u0641 \u062D\u0627\u062C\u0629",
     min: RULES.spy.minPlayers,
     max: RULES.spy.maxPlayers,
@@ -890,7 +940,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   };
   function deal2(players, hostUid, rng = Math.random) {
     const order = players.map((p) => p.uid);
-    const loc = LOCATIONS[Math.floor(rng() * LOCATIONS.length)];
+    const pool = locsOf(chosenCat());
+    const loc = pool[Math.floor(rng() * pool.length)];
     const spy = order[Math.floor(rng() * order.length)];
     const secrets = {};
     order.forEach((u) => {
@@ -1057,9 +1108,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function render2(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
+    const isHost = !!(game.host && game.host === me2);
+    const curCat = chosenCat();
+    const catChips = isHost ? `<div class="bkcat">${[{ id: "all", name: "\u0627\u0644\u0643\u0644", emoji: "\u{1F3B2}", color: "#f3c25b", n: allLocs().length }].concat(spyCats()).map((c) => `
+        <button class="bkchip ${curCat === c.id ? "on" : ""}" data-spycat="${c.id}" style="--cc:${c.color}">${c.emoji} ${esc2(c.name)} <b>${c.n}</b></button>`).join("")}</div>
+      <div class="muted center">\u0642\u0633\u0645 \u0627\u0644\u0623\u0645\u0627\u0643\u0646 \u2014 \u0628\u064A\u062A\u0637\u0628\u0642 \u0639\u0644\u0649 \u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629</div>` : "";
     const iAmSpy = game.myRole === "spy";
     const myLoc = game.myLocation;
-    const locs = LOCATIONS.map((l) => {
+    const locs = allLocs().map((l) => {
       const cur = myLoc === l;
       const pickable = game.phase === "guess" && iAmSpy;
       return pickable ? `<div class="pick" data-guess="${esc2(l)}">${esc2(l)}</div>` : `<div class="${cur ? "cur" : ""}">${cur ? "\u2605 " : ""}${esc2(l)}</div>`;
@@ -1074,6 +1130,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         <div class="v">${iAmSpy ? "\u{1F575}\uFE0F \u0627\u0644\u062C\u0627\u0633\u0648\u0633" : esc2(myLoc || "")}</div>
         ${iAmSpy ? '<div class="muted" style="margin-top:8px">\u0625\u0646\u062A \u0645\u0634 \u0639\u0627\u0631\u0641 \u0627\u0644\u0645\u0643\u0627\u0646. \u0627\u0633\u0645\u0639 \u0643\u0644\u0627\u0645\u0647\u0645 \u0648\u062E\u0645\u0651\u0646.</div>' : ""}
       </div>
+      ${catChips}
       <div class="actions">
         <button class="primary wide" id="spy-ready" ${game.ready[me2] ? "disabled" : ""}>${game.ready[me2] ? "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u0627\u0642\u064A" : "\u0634\u0641\u062A \u0643\u0631\u062A\u064A \u2713"}</button>
         <div class="muted center">${ready} \u0645\u0646 ${game.order.length} \u062C\u0627\u0647\u0632\u064A\u0646</div>
@@ -1141,6 +1198,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (b("#spy-vote")) b("#spy-vote").onclick = () => act("startVote", {});
     if (b("#spy-self")) b("#spy-self").onclick = () => act("selfDeclare", {});
     if (b("#spy-again")) b("#spy-again").onclick = () => ctx.onNewGame();
+    el.querySelectorAll("[data-spycat]").forEach((n) => {
+      n.onclick = () => {
+        try {
+          localStorage.setItem(CAT_KEY, n.getAttribute("data-spycat"));
+        } catch (e) {
+        }
+        if (ctx.onNewGame) ctx.onNewGame();
+      };
+    });
     bindTapAll(el.querySelectorAll("[data-vote]"), (n) => act("vote", { target: n.getAttribute("data-vote") }));
     bindTapAll(el.querySelectorAll("[data-guess]"), (n) => act("guess", { location: n.getAttribute("data-guess") }));
   }
@@ -1163,7 +1229,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return target ? { type: "vote", payload: { target } } : null;
     }
     if (st.phase === "guess" && ctx.iAmSpy) {
-      return { type: "guess", payload: { location: LOCATIONS[Math.floor(rng() * LOCATIONS.length)] } };
+      const pool = allLocs();
+      return { type: "guess", payload: { location: pool[Math.floor(rng() * pool.length)] } };
     }
     return null;
   }
@@ -1990,31 +2057,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     render: () => render6
   });
 
-  // js/data.js
-  var CACHE = {};
-  var LOADING = {};
-  function get(key) {
-    return CACHE[key] || null;
-  }
-  async function load(key) {
-    if (CACHE[key]) return CACHE[key];
-    if (LOADING[key]) return LOADING[key];
-    LOADING[key] = (async () => {
-      const r = await fetch(`data/${key}.json`, { cache: "force-cache" });
-      if (!r.ok) throw new Error("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062D\u0645\u0651\u0644 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 (" + r.status + ")");
-      CACHE[key] = await r.json();
-      return CACHE[key];
-    })();
-    try {
-      return await LOADING[key];
-    } finally {
-      LOADING[key] = null;
-    }
-  }
-  function need(keys) {
-    return Promise.all(Array.from(new Set(keys)).map((k) => load(k)));
-  }
-
   // js/games/bakasa-modes.js
   var esc6 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var nextTurn = (st) => {
@@ -2649,10 +2691,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var modeOf = (id) => MODES[id] || MODES.base;
 
   // js/games/bakasa.js
-  var D = () => get("bakasa") || { cats: [], cards: [] };
-  var allCards = () => D().cards || [];
+  var D2 = () => get("bakasa") || { cats: [], cards: [] };
+  var allCards = () => D2().cards || [];
   var cardsOf = (catId) => !catId || catId === "all" ? allCards() : allCards().filter((c) => c.c === catId);
-  var catOf = (id) => (D().cats || []).find((c) => c.id === id) || null;
+  var catOf = (id) => (D2().cats || []).find((c) => c.id === id) || null;
   var meta6 = {
     id: "bakasa",
     name: "\u0628\u064F\u0643\u0627\u0633\u0629",
@@ -2787,7 +2829,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.modeName = modeOf(st.mode).name;
       st.modeEmoji = modeOf(st.mode).emoji;
       modeOf(st.mode).view(st, me2);
-      st.cats = D().cats.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: cardsOf(c.id).length }));
+      st.cats = D2().cats.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: cardsOf(c.id).length }));
       st.totalAll = allCards().length;
     }
     return st;
@@ -2916,10 +2958,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
 
   // js/games/buzzy.js
-  var D2 = () => get("buzzy") || { cats: [], questions: [] };
-  var allQ = () => normQs(D2().questions || []);
+  var D3 = () => get("buzzy") || { cats: [], questions: [] };
+  var allQ = () => normQs(D3().questions || []);
   var questionsOf = (catId) => !catId || catId === "all" ? allQ() : allQ().filter((q) => q.c === catId);
-  var buzzyCat = (id) => (D2().cats || []).find((c) => c.id === id) || null;
+  var buzzyCat = (id) => (D3().cats || []).find((c) => c.id === id) || null;
   var meta7 = {
     id: "buzzy",
     name: "Buzzy Party",
@@ -3061,7 +3103,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.answeredCount = st.order.filter((u) => st.answers[u] != null).length;
       st.myPick = st.answers[me2] != null ? st.answers[me2] : null;
       st.isHost = !!host && host === me2;
-      st.cats = D2().cats.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf(c.id).length }));
+      st.cats = D3().cats.map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf(c.id).length }));
       st.totalAll = allQ().length;
       st.deckLeft = Math.max(0, st.deck.length - st.round);
     }
@@ -3137,10 +3179,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     meta: () => meta8,
     render: () => render8
   });
-  var D3 = () => get("sporcle") || { cats: [], questions: [] };
-  var allQ2 = () => normQs(D3().questions || []);
+  var D4 = () => get("sporcle") || { cats: [], questions: [] };
+  var allQ2 = () => normQs(D4().questions || []);
   var questionsOf2 = (catId) => !catId || catId === "all" ? allQ2() : allQ2().filter((q) => q.c === catId);
-  var sporcleCat = (id) => (D3().cats || []).find((c) => c.id === id) || null;
+  var sporcleCat = (id) => (D4().cats || []).find((c) => c.id === id) || null;
   var indexOf = (q) => allQ2().indexOf(q);
   var seedOf2 = (a) => {
     const str = `${a.by || ""}:${a.seq || ""}`;
@@ -3310,7 +3352,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.myBet = st.bets[me2] != null ? st.bets[me2] : null;
       st.myScore = st.scores[me2] || 0;
       st.isHost = !!host && host === me2;
-      st.cats = (D3().cats || []).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf2(c.id).length }));
+      st.cats = (D4().cats || []).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf2(c.id).length }));
       st.totalAll = allQ2().length;
     }
     return st;
@@ -3492,10 +3534,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     meta: () => meta10,
     render: () => render10
   });
-  var D4 = () => get("buzzed") || { cats: [], questions: [] };
-  var allQ3 = () => normQs(D4().questions || []);
+  var D5 = () => get("buzzed") || { cats: [], questions: [] };
+  var allQ3 = () => normQs(D5().questions || []);
   var questionsOf3 = (catId) => !catId || catId === "all" ? allQ3() : allQ3().filter((q) => q.c === catId);
-  var catOf2 = (id) => (D4().cats || []).find((c) => c.id === id) || null;
+  var catOf2 = (id) => (D5().cats || []).find((c) => c.id === id) || null;
   var meta10 = {
     id: "buzzed",
     name: "Who Buzzed",
@@ -3627,7 +3669,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.wrongCount = Object.keys(st.wrong).length;
       st.reveal = st.last;
       st.myScore = st.scores[me2] || 0;
-      st.cats = (D4().cats || []).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf3(c.id).length }));
+      st.cats = (D5().cats || []).map((c) => ({ id: c.id, name: c.name, emoji: c.emoji, color: c.color, n: questionsOf3(c.id).length }));
       st.totalAll = allQ3().length;
     }
     return st;

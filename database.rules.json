@@ -1,0 +1,46 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{8}$/)",
+        ".write": "auth != null && ((data.child('meta/createdAt').val() + 21600000) < now || (newData.val() === null && auth.uid === data.child('meta/host').val()))",
+        "meta": {
+          ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || data.child('host').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['v','host','createdAt','status']) && newData.numChildren() <= 6 && newData.child('v').val() === 1 && newData.child('host').val() === auth.uid && newData.child('createdAt').isNumber() && newData.child('status').val().matches(/^(lobby|dealing|playing|ended)$/) && (!newData.child('gameId').exists() || newData.child('gameId').val().matches(/^(ashk|spy|)$/))"
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || root.child('rooms/'+$code+'/meta/status').val() === 'lobby')",
+            ".validate": "newData.hasChildren(['name','joinedAt']) && newData.numChildren() === 2 && newData.child('name').val().matches(/^.{1,16}$/)"
+          }
+        },
+        "acts": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            "$seq": {
+              ".validate": "newData.hasChildren(['type','ts']) && newData.numChildren() <= 6 && newData.child('ts').val() >= now - 10000 && newData.child('ts').val() <= now + 10000 && newData.child('type').val().matches(/^(deal|play|challenge|accept|newGame|ready|nextAsk|startVote|voted|vote|spyReveal|hostReveal|selfDeclare|guess|locReveal)$/)"
+            }
+          }
+        }
+      }
+    },
+    "secret": {
+      "$code": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || (auth.uid === root.child('rooms/'+$code+'/meta/host').val() && root.child('rooms/'+$code+'/meta/status').val() === 'dealing'))",
+          ".validate": "newData.hasChildren(['v']) && newData.numChildren() <= 4"
+        }
+      }
+    },
+    "rtc": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms/'+$code+'/meta/host').exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('rooms/'+$code+'/meta/host').exists()",
+          ".validate": "newData.numChildren() <= 8"
+        }
+      }
+    }
+  }
+}

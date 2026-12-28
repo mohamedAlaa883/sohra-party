@@ -1832,7 +1832,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const c2 = cv.getContext("2d");
     const W2 = cv.width, H2 = cv.height;
     const box = { x: 110, y: H2 / 2, r: 16, vy: 0 };
-    let gdir = 1, obs = [], score = 0, dead = false, raf = 0, t0 = 0, speed = 4.2;
+    let gdir = 1, obs = [], score = 0, dead = false, raf = 0, t0 = 0, speed = 3.2;
+    let started2 = false, flash = 0;
     const reset = () => {
       box.y = H2 / 2;
       box.vy = 0;
@@ -1840,8 +1841,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       obs = [];
       score = 0;
       dead = false;
-      speed = 4.2;
-      obs.push({ x: W2 + 80, gap: 130, gy: 60 + Math.random() * (H2 - 200) });
+      speed = 3.2;
+      started2 = false;
+      flash = 0;
+      obs.push({ x: W2 + 140, gap: 175, gy: 50 + Math.random() * (H2 - 260) });
       t0 = performance.now();
       cv.classList.remove("dead");
     };
@@ -1852,8 +1855,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const step = (now) => {
       const dt = Math.min(2.4, (now - t0) / 16.7) || 1;
       t0 = now;
-      if (!dead) {
-        box.vy += 0.55 * gdir * dt;
+      if (!dead && started2) {
+        box.vy += 0.5 * gdir * dt;
         box.y += box.vy * dt;
         if (box.y < box.r) {
           box.y = box.r;
@@ -1863,12 +1866,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           box.y = H2 - box.r;
           box.vy = 0;
         }
-        speed = 4.2 + Math.min(6, score * 0.05);
+        speed = 3.2 + Math.min(3.4, score * 0.04);
         for (const o of obs) o.x -= speed * dt;
         if (obs[0] && obs[0].x < -60) {
           obs.shift();
           score += 1;
-          obs.push({ x: W2 + 40 + Math.random() * 90, gap: 120 + Math.random() * 70, gy: 50 + Math.random() * (H2 - 190) });
+          obs.push({ x: W2 + 60 + Math.random() * 100, gap: 170 + Math.random() * 70, gy: 50 + Math.random() * (H2 - 250) });
         }
         for (const o of obs) {
           const inX = box.x + box.r > o.x && box.x - box.r < o.x + 46;
@@ -1896,6 +1899,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       c2.fillStyle = "#fff";
       c2.font = "bold 26px system-ui";
       c2.fillText(String(score), 18, 38);
+      if (!started2 && !dead) {
+        c2.fillStyle = "rgba(255,255,255,.9)";
+        c2.font = "bold 22px system-ui";
+        c2.textAlign = "center";
+        c2.fillText("\u062F\u0648\u0633 \u0639\u0634\u0627\u0646 \u062A\u0628\u062F\u0623", W2 / 2, H2 / 2 - 34);
+        c2.textAlign = "start";
+      }
+      if (flash > 0) {
+        c2.fillStyle = "rgba(255,255,255," + flash / 40 + ")";
+        c2.fillRect(0, 0, W2, H2);
+        flash -= 1;
+      }
       raf = requestAnimationFrame(step);
     };
     cv.addEventListener("pointerdown", (e) => {
@@ -1904,8 +1919,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         reset();
         return;
       }
+      if (!started2) {
+        started2 = true;
+        gdir = 1;
+        box.vy = 1.2;
+        flash = 22;
+        return;
+      }
       gdir *= -1;
-      box.vy = gdir * 2.4;
+      box.vy = gdir * 2.2;
+      flash = 18;
     });
     reset();
     raf = requestAnimationFrame(step);
@@ -1934,7 +1957,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (!st.started) return null;
     if (st.scores[ctx.uid] != null) return null;
     const rng = ctx.rng || Math.random;
-    return { type: "score", payload: { score: 40 + Math.floor(rng() * 140) } };
+    return { type: "score", payload: { score: 8 + Math.floor(rng() * 17) } };
   }
 
   // js/games/bakasa.js

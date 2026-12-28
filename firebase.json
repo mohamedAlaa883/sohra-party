@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "sohra-alaa",
+    "public": ".",
+    "ignore": ["firebase.json", "database.rules.json", ".github/**", "README.md", "HANDOFF.md", "CHANGELOG.md", "tests/**", "package.json"]
+  }
+}

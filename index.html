@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0d1220">
+<title>سهرة — ألعاب الصحاب</title>
+<style>
+:root{
+  --bg:#0d1220; --bg2:#141b2e; --card:#1b2438; --card2:#232e47;
+  --line:#2c3852; --txt:#eef2fb; --dim:#93a0bd;
+  --gold:#f3c25b; --gold2:#e0a83a; --green:#3ecf8e; --red:#ef5b6b; --blue:#5aa9ff;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%,#1b2540 0%,var(--bg) 60%);
+  color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px;line-height:1.5;overscroll-behavior:none;
+}
+#app{max-width:520px;margin:0 auto;padding:12px 14px 28px;min-height:100%}
+.boot{display:grid;place-items:center;height:80vh;color:var(--dim)}
+h1,h2,h3{margin:0;font-weight:800}
+button{font-family:inherit;font-size:16px;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;color:var(--txt);background:var(--card2);transition:transform .06s,filter .15s}
+button:active{transform:scale(.975)}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1a1405;font-weight:800}
+button.danger{background:linear-gradient(180deg,#ff6b7a,#d8384a);color:#fff;font-weight:800}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--dim)}
+button.wide{width:100%}
+input{font-family:inherit;font-size:16px;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);outline:none}
+input:focus{border-color:var(--gold)}
+.row{display:flex;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:10px}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--dim);font-size:14px}
+.center{text-align:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.top{margin:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;justify-content:center;margin:18px 0 6px}
+.brand .logo{font-size:40px}
+.brand h1{font-size:30px;letter-spacing:.5px}
+.brand small{display:block;color:var(--dim);font-size:13px;font-weight:500}
+.code{font-size:30px;font-weight:900;letter-spacing:7px;color:var(--gold);direction:ltr;text-align:center}
+.games{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.gcard{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.gcard .ico{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--bg2);border-radius:12px;flex:0 0 auto}
+.gcard b{display:block;font-size:17px}
+.gcard span{color:var(--dim);font-size:13px}
+.gcard.sel{border-color:var(--gold);background:#221d10}
+.gcard.soon{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;display:flex;gap:7px;align-items:center}
+.chip.turn{border-color:var(--gold);color:var(--gold);font-weight:700}
+.chip.me{background:#1d2b1f;border-color:#2f6b46}
+.chip .n{background:#0e1524;border-radius:999px;padding:0 8px;font-size:13px;color:var(--dim);font-weight:700}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.pill b{color:var(--gold)}
+.turnbar{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;text-align:center;margin:10px 0}
+.turnbar.you{border-color:var(--gold);background:#221d10}
+.turnbar .big{font-size:18px;font-weight:800}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:12px 0}
+.pcard{position:relative;background:#f7f8fb;color:#131a28;border-radius:10px;padding:8px 4px 10px;text-align:center;font-weight:800;border:2px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none}
+.pcard .rk{font-size:19px;line-height:1.1}
+.pcard .su{font-size:17px}
+.pcard.red{color:#c8203a}
+.pcard.sel{border-color:var(--gold);background:#fff6df;transform:translateY(-6px)}
+.pcard .tick{position:absolute;top:-7px;left:-7px;background:var(--gold);color:#1a1405;border-radius:50%;width:20px;height:20px;font-size:13px;display:grid;place-items:center}
+.pile{display:flex;justify-content:center;margin:6px 0}
+.pile .stack{width:74px;height:96px;border-radius:10px;background:repeating-linear-gradient(45deg,#22304d,#22304d 6px,#1a2439 6px,#1a2439 12px);border:2px solid #35486e;display:grid;place-items:center;color:var(--gold);font-weight:800;font-size:20px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.actions{display:grid;gap:10px;margin-top:10px}
+.actions .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.log{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px;color:var(--dim);min-height:52px}
+.log div{padding:2px 0}
+.log div:first-child{color:var(--txt)}
+.banner{border-radius:var(--r);padding:16px;text-align:center;margin:12px 0;font-weight:800;font-size:18px}
+.banner.win{background:linear-gradient(180deg,#1f4a33,#163526);border:1px solid #2f6b46;color:#c9ffe2}
+.banner.lose{background:linear-gradient(180deg,#4a1f27,#351620);border:1px solid #6b2f3b;color:#ffd0d6}
+.role{background:linear-gradient(180deg,#22304d,#1a2439);border:1px solid #35486e;border-radius:var(--r);padding:22px;text-align:center}
+.role .k{font-size:13px;color:var(--dim);letter-spacing:1px}
+.role .v{font-size:26px;font-weight:900;color:var(--gold);margin-top:6px}
+.role.spy{border-color:#7a4a1f;background:linear-gradient(180deg,#3a2714,#241a0e)}
+.role.spy .v{color:#ffb45b}
+.locs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13.5px;color:var(--dim)}
+.locs .cur{color:var(--gold);font-weight:800}
+.locs .pick{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;color:var(--txt)}
+.toast{position:fixed;bottom:18px;right:50%;transform:translate(50%,20px);background:#2b2130;border:1px solid #6b4a5c;color:#ffd9e2;padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(50%,0)}
+.net{position:fixed;top:0;left:0;right:0;background:#7a3b1f;color:#ffe6c9;font-size:12.5px;text-align:center;padding:4px;z-index:40}
+.sheet{position:fixed;inset:0;background:rgba(6,9,16,.72);display:grid;place-items:center;padding:18px;z-index:60}
+.sheet .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:420px}
+.votes{display:grid;gap:8px}
+.votes button{display:flex;justify-content:space-between}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+</head>
+<body>
+<div id="app">
+  <div class="boot">بيحمّل…</div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // js/net.js
+  var LS = {
+    get(k) {
+      try {
+        return JSON.parse(localStorage.getItem(k) || "null");
+      } catch (e) {
+        return null;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+      } catch (e) {
+      }
+    },
+    del(k) {
+      try {
+        localStorage.removeItem(k);
+      } catch (e) {
+      }
+    }
+  };
+  var Net = class {
+    constructor(cfg) {
+      this.cfg = cfg;
+      this.auth = null;
+      this._authP = null;
+      this.online = true;
+    }
+    get db() {
+      return this.cfg.databaseURL.replace(/\/+$/, "");
+    }
+    async token(force) {
+      if (!force && this.auth && Date.now() < this.auth.exp - 12e4) return this.auth.idToken;
+      if (this._authP) return this._authP;
+      this._authP = this._signIn(force).finally(() => {
+        this._authP = null;
+      });
+      return this._authP;
+    }
+    async _signIn(force) {
+      const saved = LS.get("sohra.auth");
+      if (!force && saved && saved.refreshToken) {
+        try {
+          const r2 = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(this.cfg.apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(saved.refreshToken)}`
+          });
+          if (r2.ok) {
+            const j2 = await r2.json();
+            const a2 = { idToken: j2.id_token, refreshToken: j2.refresh_token, uid: j2.user_id, exp: Date.now() + Number(j2.expires_in || 3600) * 1e3 };
+            LS.set("sohra.auth", a2);
+            this.auth = a2;
+            return a2.idToken;
+          }
+        } catch (e) {
+        }
+      }
+      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(this.cfg.apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ returnSecureToken: true })
+      });
+      if (!r.ok) {
+        const t = await r.text().catch(() => "");
+        throw new Error("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0633\u062C\u0644 \u062F\u062E\u0648\u0644: " + (t || r.status));
+      }
+      const j = await r.json();
+      const a = { idToken: j.idToken, refreshToken: j.refreshToken, uid: j.localId, exp: Date.now() + Number(j.expiresIn || 3600) * 1e3 };
+      LS.set("sohra.auth", a);
+      this.auth = a;
+      return a.idToken;
+    }
+    async uid() {
+      await this.token();
+      return this.auth.uid;
+    }
+    async _url(path, extra) {
+      const t = await this.token();
+      return `${this.db}/${path}.json?auth=${encodeURIComponent(t)}${extra || ""}`;
+    }
+    async get(path) {
+      const r = await fetch(await this._url(path), { cache: "no-store" });
+      if (r.status === 401 || r.status === 403) {
+        await this.token(true);
+        const r2 = await fetch(await this._url(path), { cache: "no-store" });
+        if (!r2.ok) throw new Error(r2.status === 401 || r2.status === 403 ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" : "\u062E\u0637\u0623 " + r2.status);
+        return r2.json();
+      }
+      if (!r.ok) throw new Error("\u062E\u0637\u0623 " + r.status);
+      return r.json();
+    }
+    async put(path, value) {
+      const r = await fetch(await this._url(path), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(value)
+      });
+      if (!r.ok) {
+        const t = await r.text().catch(() => "");
+        let msg = "\u062E\u0637\u0623 " + r.status;
+        try {
+          const j = JSON.parse(t);
+          if (j.error) msg = j.error;
+        } catch (e) {
+        }
+        const err = new Error(r.status === 401 || r.status === 403 ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" : msg);
+        err.status = r.status;
+        throw err;
+      }
+      return r.json().catch(() => null);
+    }
+    async patch(path, value) {
+      const r = await fetch(await this._url(path), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(value)
+      });
+      if (!r.ok) {
+        const err = new Error(r.status === 401 || r.status === 403 ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" : "\u062E\u0637\u0623 " + r.status);
+        err.status = r.status;
+        throw err;
+      }
+      return r.json().catch(() => null);
+    }
+    async remove(path) {
+      const r = await fetch(await this._url(path), { method: "DELETE" });
+      if (!r.ok) throw new Error("\u062E\u0637\u0623 " + r.status);
+    }
+    // بث مباشر — بيرجع دالة بتقفل الاتصال
+    subscribe(path, onData, onStatus) {
+      let closed = false, es = null, tries = 0, poll = null, timer = null;
+      const apply = (val) => {
+        if (!closed) onData(val);
+      };
+      const stopAll = () => {
+        if (es) {
+          try {
+            es.close();
+          } catch (e) {
+          }
+          es = null;
+        }
+        if (poll) {
+          clearInterval(poll);
+          poll = null;
+        }
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      };
+      const startPoll = async () => {
+        stopAll();
+        if (onStatus) onStatus("poll");
+        const tick = async () => {
+          try {
+            apply(await this.get(path));
+            if (onStatus) onStatus("online");
+          } catch (e) {
+            if (onStatus) onStatus("offline");
+          }
+        };
+        await tick();
+        poll = setInterval(tick, 1600);
+      };
+      const open = async () => {
+        if (closed) return;
+        try {
+          const url = await this._url(path);
+          es = new EventSource(url);
+          es.addEventListener("put", (ev) => {
+            tries = 0;
+            if (onStatus) onStatus("online");
+            const m = JSON.parse(ev.data);
+            apply(m.path === "/" ? m.data : null);
+          });
+          es.addEventListener("patch", (ev) => {
+            if (onStatus) onStatus("online");
+            this.get(path).then(apply).catch(() => {
+            });
+          });
+          es.addEventListener("keep-alive", () => {
+          });
+          es.onerror = () => {
+            if (closed) return;
+            stopAll();
+            tries++;
+            if (tries >= 3) {
+              startPoll();
+              return;
+            }
+            if (onStatus) onStatus("offline");
+            timer = setTimeout(open, 800 * tries);
+          };
+        } catch (e) {
+          startPoll();
+        }
+      };
+      open();
+      return () => {
+        closed = true;
+        stopAll();
+      };
+    }
+  };
+
+  // js/config.js
+  var CFG = {
+    apiKey: "AIzaSyD-dS2BbMh0cTr6L0D2uhFJoozCzA5LSKY",
+    authDomain: "alaa-apps-c2aed.firebaseapp.com",
+    databaseURL: "https://alaa-apps-c2aed-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "alaa-apps-c2aed",
+    appId: "1:531763932397:web:49036b02febd0d705330e4"
+  };
+
+  // js/games/ashk.js
+  var ashk_exports = {};
+  __export(ashk_exports, {
+    can: () => can,
+    deal: () => deal,
+    derive: () => derive,
+    handCounts: () => handCounts,
+    meta: () => meta,
+    myHand: () => myHand,
+    render: () => render
+  });
+
+  // js/rules.js
+  var RULES = {
+    room: {
+      maxPlayers: 8,
+      codeLength: 5
+    },
+    ashk: {
+      maxPerPlay: 3,
+      // أقصى عدد ورقات في الدور الواحد
+      anyoneCanChallenge: true,
+      // أي حد يقدر يشك (مش بس اللي عليه الدور)
+      minPlayers: 2,
+      maxPlayers: 6
+    },
+    spy: {
+      minPlayers: 3,
+      maxPlayers: 8,
+      spies: 1,
+      // عدد الجواسيس
+      voteTieSpyWins: true
+      // لو التصويت اتعادل الجاسوس بيكسب
+    }
+  };
+
+  // js/cards.js
+  var RANKS = [
+    ["A", "\u0622\u0633"],
+    ["2", "\u0662"],
+    ["3", "\u0663"],
+    ["4", "\u0664"],
+    ["5", "\u0665"],
+    ["6", "\u0666"],
+    ["7", "\u0667"],
+    ["8", "\u0668"],
+    ["9", "\u0669"],
+    ["10", "\u0661\u0660"],
+    ["J", "\u0648\u0644\u062F"],
+    ["Q", "\u0628\u0646\u062A"],
+    ["K", "\u0634\u0627\u064A\u0628"]
+  ];
+  var SUITS = [["S", "\u2660"], ["H", "\u2665"], ["D", "\u2666"], ["C", "\u2663"]];
+  var RANK_AR = Object.fromEntries(RANKS);
+  var SUIT_AR = Object.fromEntries(SUITS);
+  var RANK_ORDER = Object.fromEntries(RANKS.map(([k], i) => [k, i]));
+  var SUIT_ORDER = Object.fromEntries(SUITS.map(([k], i) => [k, i]));
+  function newDeck() {
+    const d = [];
+    for (const [s] of SUITS) for (const [r] of RANKS) d.push(s + r);
+    return d;
+  }
+  var rankOf = (card) => card.slice(1);
+  var suitOf = (card) => card[0];
+  var rankLabel = (r) => RANK_AR[r] || r;
+  var isRed = (card) => card[0] === "H" || card[0] === "D";
+  function shuffle(arr, rng = Math.random) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+  function sortHand(hand) {
+    return hand.slice().sort((a, b) => RANK_ORDER[rankOf(a)] - RANK_ORDER[rankOf(b)] || SUIT_ORDER[suitOf(a)] - SUIT_ORDER[suitOf(b)]);
+  }
+
+  // js/acts.js
+  function listActs(room) {
+    const out = [];
+    const A = room && room.acts || {};
+    for (const uid of Object.keys(A)) {
+      const m = A[uid] || {};
+      for (const seq of Object.keys(m)) {
+        const a = m[seq];
+        if (!a || !a.type) continue;
+        out.push(Object.assign({ by: uid, seq }, a));
+      }
+    }
+    out.sort((x, y) => x.ts - y.ts || (x.by < y.by ? -1 : x.by > y.by ? 1 : 0) || (x.seq < y.seq ? -1 : x.seq > y.seq ? 1 : 0));
+    return out;
+  }
+  function pushLog(st, x) {
+    st.log = [{ t: Date.now(), x }].concat(st.log || []).slice(0, 20);
+  }
+  function namesOf(room) {
+    const n = {};
+    for (const [uid, p] of Object.entries(room && room.players || {})) n[uid] = p && p.name || "\u0644\u0627\u0639\u0628";
+    return n;
+  }
+
+  // js/games/ashk.js
+  var meta = {
+    id: "ashk",
+    name: "\u0623\u0634\u0643",
+    emoji: "\u{1F0CF}",
+    tagline: "\u0627\u0631\u0645\u064A \u0648\u0631\u0642\u0629 \u0648\u0627\u0642\u0648\u0644 \u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629\u2026 \u0648\u0644\u0648 \u062D\u062F \u0634\u0643 \u0641\u064A\u0643\u061F",
+    min: RULES.ashk.minPlayers,
+    max: RULES.ashk.maxPlayers,
+    howto: [
+      "\u0627\u0644\u0646\u0648\u0639 \u0628\u064A\u062A\u0639\u0644\u0646 \u0641\u064A \u0623\u0648\u0644 \u0643\u0644 \u062F\u0648\u0631 (\u0645\u062B\u0644\u0627\u064B \u0667).",
+      "\u0643\u0644 \u0644\u0627\u0639\u0628 \u0628\u064A\u0631\u0645\u064A \u0645\u0646 \u0648\u0631\u0642\u0629 \u0644\u062A\u0644\u0627\u062A\u0629 \u0648\u0631\u0627 \u0628\u0639\u0636 \u0648\u064A\u0642\u0648\u0644 \u0625\u0646\u0647\u0645 \u0645\u0646 \u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u0645\u0639\u0644\u0646 \u2014 \u0648\u0627\u0644\u0643\u062F\u0628 \u0645\u0633\u0645\u0648\u062D.",
+      "\u0623\u064A \u062D\u062F \u064A\u0642\u062F\u0631 \u064A\u0642\u0648\u0644 \xAB\u0623\u0634\u0643\xBB \u0639\u0644\u0649 \u0622\u062E\u0631 \u0631\u0645\u064A\u0629\u060C \u0637\u0627\u0644\u0645\u0627 \u0645\u062D\u062F\u0634 \u0631\u0645\u0649 \u0628\u0639\u062F\u0647\u0627.",
+      "\u0644\u0648 \u0627\u0644\u0631\u0645\u064A\u0629 \u0643\u062F\u0628: \u0627\u0644\u0644\u064A \u0643\u062F\u0628 \u0628\u064A\u0627\u062E\u062F \u0643\u0644 \u0627\u0644\u0648\u0631\u0642 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0646\u0635. \u0644\u0648 \u0635\u062F\u0642: \u0627\u0644\u0644\u064A \u0634\u0643 \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u0627\u062E\u062F\u0647.",
+      "\u0627\u0644\u0644\u064A \u0625\u064A\u062F\u0647 \u062A\u0641\u0636\u0649 \u0627\u0644\u0623\u0648\u0644 \u064A\u0643\u0633\u0628 \u2014 \u0628\u0633 \u0644\u0627\u0632\u0645 \u064A\u0639\u062F\u064A \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062D\u062F \u064A\u0634\u0643 \u0641\u064A\u0647."
+    ]
+  };
+  function deal(players, hostUid, rng = Math.random) {
+    const order = players.map((p) => p.uid);
+    const deck = shuffle(newDeck(), rng);
+    const hands = {};
+    order.forEach((u) => {
+      hands[u] = [];
+    });
+    deck.forEach((c, i) => hands[order[i % order.length]].push(c));
+    const rank = RANKS[Math.floor(rng() * RANKS.length)][0];
+    return {
+      act: { type: "deal", order, counts: Object.fromEntries(order.map((u) => [u, hands[u].length])), rank, turn: order[0] },
+      secrets: Object.fromEntries(order.map((u) => [u, { hand0: hands[u] }]))
+    };
+  }
+  function myHand(secret, game, uid) {
+    let hand = secret && secret.hand0 ? secret.hand0.slice() : [];
+    const takeOut = (p) => {
+      if (p.by !== uid) return;
+      for (const c of p.cards) {
+        const i = hand.indexOf(c);
+        if (i >= 0) hand.splice(i, 1);
+      }
+    };
+    for (const r of game.history || []) {
+      (r.plays || []).forEach(takeOut);
+      if (r.took && r.took.by === uid) hand = hand.concat(r.took.cards);
+    }
+    (game.pile || []).forEach(takeOut);
+    return sortHand(hand);
+  }
+  function handCounts(game) {
+    const c = {};
+    for (const uid of game.order || []) c[uid] = game.deal && game.deal[uid] || 0;
+    const plays = [...(game.history || []).flatMap((r) => r.plays || []), ...game.pile || []];
+    for (const p of plays) c[p.by] = (c[p.by] || 0) - p.cards.length;
+    for (const r of game.history || []) if (r.took) c[r.took.by] = (c[r.took.by] || 0) + r.took.cards.length;
+    return c;
+  }
+  var lastPlay = (g) => g.pile && g.pile.length ? g.pile[g.pile.length - 1] : null;
+  var pileCount = (g) => (g.pile || []).reduce((n, p) => n + p.cards.length, 0);
+  function nextWithCards(g, from) {
+    const counts = handCounts(g);
+    const i = g.order.indexOf(from);
+    for (let k = 1; k <= g.order.length; k++) {
+      const uid = g.order[(i + k) % g.order.length];
+      if ((counts[uid] || 0) > 0) return uid;
+    }
+    return from;
+  }
+  function derive(room, secret, me2) {
+    const acts = listActs(room);
+    const names = namesOf(room);
+    const host = room.meta && room.meta.host || null;
+    const st = {
+      gameId: "ashk",
+      started: false,
+      phase: "wait",
+      order: [],
+      deal: {},
+      pile: [],
+      history: [],
+      round: 0,
+      rank: null,
+      turn: null,
+      pendingWinner: null,
+      winner: null,
+      log: [],
+      counts: {},
+      myHand: [],
+      host
+    };
+    for (const a of acts) {
+      if (a.type === "newGame") {
+        if (a.by !== host) continue;
+        Object.assign(st, { started: false, phase: "wait", order: [], deal: {}, pile: [], history: [], round: 0, rank: null, turn: null, pendingWinner: null, winner: null, log: [] });
+        continue;
+      }
+      if (a.type === "deal") {
+        if (a.by !== host || st.started) continue;
+        if (!Array.isArray(a.order) || !a.order.length) continue;
+        st.started = true;
+        st.phase = "play";
+        st.order = a.order.slice();
+        st.deal = a.counts || {};
+        st.rank = a.rank;
+        st.turn = a.turn || a.order[0];
+        st.pile = [];
+        st.history = [];
+        st.round = 1;
+        st.pendingWinner = null;
+        st.winner = null;
+        st.log = [];
+        pushLog(st, `\u0628\u062F\u0623\u0646\u0627 \u2014 \u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u0645\u0639\u0644\u0646: ${rankLabel(st.rank)}`);
+        continue;
+      }
+      if (!st.started || st.phase === "ended") continue;
+      const counts = handCounts(st);
+      if (a.type === "play") {
+        if (st.phase !== "play" || st.turn !== a.by) continue;
+        const cards = Array.isArray(a.cards) ? a.cards : [];
+        if (!cards.length || cards.length > RULES.ashk.maxPerPlay) continue;
+        if (cards.length > (counts[a.by] || 0)) continue;
+        st.pile.push({ by: a.by, cards: cards.slice() });
+        const after = handCounts(st);
+        const nxt = nextWithCards(st, a.by);
+        if ((after[a.by] || 0) === 0) {
+          st.phase = "winCheck";
+          st.pendingWinner = a.by;
+          st.turn = nxt;
+          pushLog(st, `${names[a.by]} \u0631\u0645\u0649 \u0622\u062E\u0631 ${cards.length} \u0648\u0631\u0642\u0629 \u2014 \u062D\u062F \u064A\u0634\u0643\u061F`);
+        } else {
+          st.turn = nxt;
+          pushLog(st, `${names[a.by]} \u0631\u0645\u0649 ${cards.length} \u0648\u0642\u0627\u0644 ${rankLabel(st.rank)}`);
+        }
+        continue;
+      }
+      if (a.type === "challenge") {
+        const last = lastPlay(st);
+        if (!last || last.by === a.by) continue;
+        if (!RULES.ashk.anyoneCanChallenge && st.turn !== a.by) continue;
+        const legit = last.cards.every((c) => rankOf(c) === st.rank);
+        const all = (st.pile || []).flatMap((p) => p.cards);
+        const taker = legit ? a.by : last.by;
+        st.history.push({ round: st.round, plays: st.pile, claim: st.rank, legit, challenger: a.by, bluffer: last.by, took: { by: taker, cards: all } });
+        st.pile = [];
+        const wasWin = st.phase === "winCheck";
+        const pending = st.pendingWinner;
+        st.pendingWinner = null;
+        pushLog(st, `${names[a.by]} \u0634\u0643 \u0641\u064A ${names[last.by]} \u2014 ${legit ? "\u0627\u0644\u0631\u0645\u064A\u0629 \u0643\u0627\u0646\u062A \u0635\u062D" : "\u0627\u0644\u0631\u0645\u064A\u0629 \u0643\u0627\u0646\u062A \u0643\u062F\u0628"}\u060C ${names[taker]} \u062E\u062F ${all.length} \u0648\u0631\u0642\u0629`);
+        if (wasWin && legit && pending) {
+          st.phase = "ended";
+          st.winner = pending;
+          pushLog(st, `${names[pending]} \u0643\u0633\u0628!`);
+        } else {
+          st.round += 1;
+          st.rank = RANKS[Math.floor(Math.random() * RANKS.length)][0];
+          st.phase = "play";
+          st.turn = taker;
+          pushLog(st, `\u062F\u0648\u0631 \u062C\u062F\u064A\u062F \u2014 \u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u0645\u0639\u0644\u0646: ${rankLabel(st.rank)}`);
+        }
+        continue;
+      }
+      if (a.type === "accept") {
+        if (st.phase !== "winCheck" || st.turn !== a.by) continue;
+        st.phase = "ended";
+        st.winner = st.pendingWinner;
+        pushLog(st, `\u062E\u0644\u0635\u062A \u2014 ${names[st.winner]} \u0643\u0633\u0628`);
+      }
+    }
+    st.counts = handCounts(st);
+    st.myHand = myHand(secret, st, me2);
+    return st;
+  }
+  function can(game, me2) {
+    const last = lastPlay(game);
+    return {
+      play: game.phase === "play" && game.turn === me2,
+      challenge: game.phase !== "ended" && !!last && last.by !== me2 && (RULES.ashk.anyoneCanChallenge || game.turn === me2),
+      accept: game.phase === "winCheck" && game.turn === me2,
+      newGame: game.phase === "ended"
+    };
+  }
+  var esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render(el, ctx) {
+    const { game, me: me2, players, act } = ctx;
+    const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
+    const counts = game.counts || {};
+    const hand = game.myHand || [];
+    const allowed = can(game, me2);
+    const selected = new Set(ctx.ui && ctx.ui.sel ? ctx.ui.sel : []);
+    const myTurn = game.turn === me2 && game.phase !== "ended";
+    const chips = players.map((p) => {
+      const cls = ["chip"];
+      if (p.uid === game.turn && game.phase !== "ended") cls.push("turn");
+      if (p.uid === me2) cls.push("me");
+      return `<div class="${cls.join(" ")}">${esc(p.name)}<span class="n">${counts[p.uid] || 0}</span></div>`;
+    }).join("");
+    let status;
+    if (game.phase === "ended") status = `<div class="big">\u062E\u0644\u0635\u062A \u0627\u0644\u0644\u0639\u0628\u0629</div>`;
+    else if (game.phase === "winCheck") status = `<div class="big">${esc(nameOf(game.pendingWinner))} \u0631\u0645\u0649 \u0622\u062E\u0631 \u0648\u0631\u0642\u0627\u062A\u0647</div><div class="muted">${allowed.accept ? "\u0643\u0645\u0651\u0644 \u0623\u0648 \u0627\u0633\u062A\u0646\u0649 \u062D\u062F \u064A\u0634\u0643" : "\u062D\u062F \u064A\u0634\u0643\u061F"}</div>`;
+    else status = myTurn ? `<div class="big">\u062F\u0648\u0631\u0643</div><div class="muted">\u0627\u0631\u0645\u064A \u0645\u0646 \u0661 \u0644\u0640${RULES.ashk.maxPerPlay} \u0648\u0631\u0642\u0629 \u0648\u0627\u0642\u0648\u0644 \u0625\u0646\u0647\u0645 ${rankLabel(game.rank)}</div>` : `<div class="big">\u062F\u0648\u0631 ${esc(nameOf(game.turn))}</div><div class="muted">\u0645\u0633\u062A\u0646\u064A\u064A\u0646\u0647 \u064A\u0631\u0645\u064A\u2026 \u0623\u0648 \u0627\u0634\u0643 \u0627\u0646\u062A</div>`;
+    const cardsHtml = hand.map((c) => {
+      const sel = selected.has(c);
+      return `<div class="pcard ${isRed(c) ? "red" : ""} ${sel ? "sel" : ""}" data-card="${c}">
+      ${sel ? '<span class="tick">\u2713</span>' : ""}
+      <div class="rk">${rankLabel(rankOf(c))}</div><div class="su">${c[0] === "S" ? "\u2660" : c[0] === "H" ? "\u2665" : c[0] === "D" ? "\u2666" : "\u2663"}</div>
+    </div>`;
+    }).join("");
+    const logHtml = (game.log || []).slice(0, 4).map((l) => `<div>${esc(l.x)}</div>`).join("");
+    let banner = "";
+    if (game.phase === "ended") {
+      const win = game.winner === me2;
+      banner = `<div class="banner ${win ? "win" : "lose"}">${win ? "\u{1F389} \u0625\u0646\u062A \u0643\u0633\u0628\u062A!" : `\u0643\u0633\u0628 ${esc(nameOf(game.winner))}`}</div>`;
+    }
+    el.innerHTML = `
+    <div class="panel top"><div class="spread">
+      <span class="pill">\u0627\u0644\u0646\u0648\u0639 <b>${rankLabel(game.rank)}</b></span>
+      <span class="pill">\u0641\u064A \u0627\u0644\u0646\u0635 <b>${pileCount(game)}</b></span>
+      <span class="pill">\u0625\u064A\u062F\u0643 <b>${hand.length}</b></span>
+    </div></div>
+    <div class="chips">${chips}</div>
+    <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
+    <div class="pile"><div class="stack">${pileCount(game) || ""}</div></div>
+    ${banner}
+    <div class="hand">${cardsHtml}</div>
+    <div class="actions">
+      <div class="two">
+        <button class="primary" id="ashk-play" ${allowed.play && selected.size ? "" : "disabled"}>\u0627\u0631\u0645\u064A (${selected.size})</button>
+        <button class="danger" id="ashk-shake" ${allowed.challenge ? "" : "disabled"}>\u0623\u0634\u0643!</button>
+      </div>
+      ${allowed.accept ? `<button class="primary wide" id="ashk-accept">\u062A\u0645\u0627\u0645\u060C ${esc(nameOf(game.pendingWinner))} \u0643\u0633\u0628</button>` : ""}
+      ${game.phase === "ended" ? `<button class="ghost wide" id="ashk-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button>` : ""}
+    </div>
+    <div class="log">${logHtml || "<div>\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645\u2026</div>"}</div>
+  `;
+    el.querySelectorAll("[data-card]").forEach((n) => {
+      n.onclick = () => {
+        const c = n.getAttribute("data-card");
+        const sel = new Set(selected);
+        if (sel.has(c)) sel.delete(c);
+        else {
+          if (sel.size >= RULES.ashk.maxPerPlay) return ctx.toast(`\u0623\u0642\u0635\u0649 ${RULES.ashk.maxPerPlay} \u0648\u0631\u0642\u0627\u062A`);
+          sel.add(c);
+        }
+        ctx.ui.sel = [...sel];
+        ctx.rerender();
+      };
+    });
+    const b = (id) => el.querySelector(id);
+    if (b("#ashk-play")) b("#ashk-play").onclick = () => {
+      const cards = [...selected];
+      ctx.ui.sel = [];
+      act("play", { cards });
+    };
+    if (b("#ashk-shake")) b("#ashk-shake").onclick = () => act("challenge", {});
+    if (b("#ashk-accept")) b("#ashk-accept").onclick = () => act("accept", {});
+    if (b("#ashk-again")) b("#ashk-again").onclick = () => ctx.onNewGame();
+  }
+
+  // js/games/spy.js
+  var spy_exports = {};
+  __export(spy_exports, {
+    LOCATIONS: () => LOCATIONS,
+    auto: () => auto,
+    deal: () => deal2,
+    derive: () => derive2,
+    meta: () => meta2,
+    render: () => render2,
+    tally: () => tally
+  });
+  var LOCATIONS = [
+    "\u0645\u0637\u0627\u0631",
+    "\u0645\u0633\u062A\u0634\u0641\u0649",
+    "\u0645\u0637\u0639\u0645",
+    "\u0642\u0647\u0648\u0629",
+    "\u0645\u062F\u0631\u0633\u0629",
+    "\u062C\u0627\u0645\u0639\u0629",
+    "\u0634\u0627\u0637\u0626",
+    "\u0633\u064A\u0646\u0645\u0627",
+    "\u0645\u062D\u0637\u0629 \u0642\u0637\u0627\u0631",
+    "\u0628\u0646\u0643",
+    "\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A",
+    "\u062C\u064A\u0645",
+    "\u0645\u0643\u062A\u0628",
+    "\u0641\u0646\u062F\u0642",
+    "\u0645\u0644\u0639\u0628 \u0643\u0648\u0631\u0629",
+    "\u0641\u0631\u062D",
+    "\u0645\u062A\u062D\u0641",
+    "\u0635\u064A\u062F\u0644\u064A\u0629",
+    "\u0643\u0648\u0628\u0631\u064A",
+    "\u0645\u0648\u0644"
+  ];
+  var meta2 = {
+    id: "spy",
+    name: "\u0627\u0644\u062C\u0627\u0633\u0648\u0633",
+    emoji: "\u{1F575}\uFE0F",
+    tagline: "\u0643\u0644\u0643\u0645 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0645\u0643\u0627\u0646\u2026 \u0625\u0644\u0627 \u0648\u0627\u062D\u062F \u0645\u0634 \u0639\u0627\u0631\u0641 \u062D\u0627\u062C\u0629",
+    min: RULES.spy.minPlayers,
+    max: RULES.spy.maxPlayers,
+    howto: [
+      "\u0627\u0644\u0643\u0644 \u0628\u064A\u0634\u0648\u0641 \u0646\u0641\u0633 \u0627\u0644\u0645\u0643\u0627\u0646\u060C \u0625\u0644\u0627 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u2014 \u0645\u0634 \u0634\u0627\u064A\u0641 \u063A\u064A\u0631 \u0642\u0627\u064A\u0645\u0629 \u0627\u0644\u0623\u0645\u0627\u0643\u0646.",
+      "\u0628\u062A\u0633\u0623\u0644\u0648\u0627 \u0628\u0639\u0636 \u0623\u0633\u0626\u0644\u0629 \u0639\u0646 \u0627\u0644\u0645\u0643\u0627\u0646\u060C \u0648\u0627\u062D\u062F \u064A\u0633\u0623\u0644 \u0648\u0648\u0627\u062D\u062F \u064A\u062C\u0627\u0648\u0628\u060C \u0628\u0627\u0644\u062F\u0648\u0631.",
+      "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0628\u064A\u062D\u0627\u0648\u0644 \u064A\u0641\u0647\u0645 \u0627\u0644\u0645\u0643\u0627\u0646 \u0645\u0646 \u0643\u0644\u0627\u0645\u0643\u0645 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u062A\u0643\u0634\u0641.",
+      "\u0641\u064A \u0627\u0644\u0622\u062E\u0631 \u0643\u0644 \u0648\u0627\u062D\u062F \u0628\u064A\u0635\u0648\u0651\u062A \u0639\u0644\u0649 \u0645\u064A\u0646 \u0627\u0644\u062C\u0627\u0633\u0648\u0633.",
+      "\u0644\u0648 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0627\u062A\u0643\u0634\u0641\u060C \u0628\u064A\u0641\u0636\u0644 \u0639\u0646\u062F\u0647 \u0641\u0631\u0635\u0629 \u064A\u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646 \u2014 \u0644\u0648 \u0639\u0631\u0641\u0647 \u0628\u064A\u0643\u0633\u0628.",
+      "\u0644\u0648 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0639\u062F\u0651\u0649 \u0627\u0644\u062A\u0635\u0648\u064A\u062A\u060C \u0623\u0648 \u0627\u0644\u062A\u0635\u0648\u064A\u062A \u0627\u062A\u0639\u0627\u062F\u0644\u060C \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u0643\u0633\u0628."
+    ]
+  };
+  function deal2(players, hostUid, rng = Math.random) {
+    const order = players.map((p) => p.uid);
+    const loc = LOCATIONS[Math.floor(rng() * LOCATIONS.length)];
+    const spy = order[Math.floor(rng() * order.length)];
+    const secrets = {};
+    order.forEach((u) => {
+      secrets[u] = u === spy ? { role: "spy" } : { role: "civil", location: loc };
+    });
+    return {
+      act: { type: "deal", order },
+      secrets,
+      hostInfo: { spy, location: loc }
+    };
+  }
+  function tally(game) {
+    const votes = game.votes || {};
+    const c = {};
+    for (const t of Object.values(votes)) c[t] = (c[t] || 0) + 1;
+    let best = null, bn = 0, tie = false;
+    for (const [uid, n] of Object.entries(c)) {
+      if (n > bn) {
+        best = uid;
+        bn = n;
+        tie = false;
+      } else if (n === bn) tie = true;
+    }
+    return { best: tie ? null : best, count: bn, tie, voted: Object.keys(votes).length, total: (game.order || []).length };
+  }
+  function derive2(room, secret, me2) {
+    const acts = listActs(room);
+    const names = namesOf(room);
+    const host = room.meta && room.meta.host || null;
+    const st = {
+      gameId: "spy",
+      started: false,
+      phase: "wait",
+      order: [],
+      turnIdx: 0,
+      ready: {},
+      voted: {},
+      votes: {},
+      reveal: null,
+      guess: null,
+      location: null,
+      winner: null,
+      log: [],
+      host
+    };
+    const settle = () => {
+      if (st.phase === "reveal" && st.order.length && st.order.every((u) => st.ready[u])) st.phase = "ask";
+      if (st.phase === "vote" && st.reveal) {
+        const t = tally(st);
+        const accused = t.best;
+        if (accused && accused === st.reveal.spy) {
+          st.phase = "guess";
+          pushLog(st, "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0627\u062A\u0643\u0634\u0641! \u0639\u0646\u062F\u0647 \u0641\u0631\u0635\u0629 \u064A\u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646");
+        } else {
+          st.phase = "ended";
+          st.winner = "spy";
+          pushLog(st, accused ? "\u0635\u0648\u0651\u062A\u0648\u0627 \u0639\u0644\u0649 \u0648\u0627\u062D\u062F \u0628\u0631\u064A\u0621 \u2014 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0643\u0633\u0628" : "\u0627\u0644\u062A\u0635\u0648\u064A\u062A \u0627\u062A\u0639\u0627\u062F\u0644 \u2014 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0643\u0633\u0628");
+        }
+      }
+      if (st.phase === "guess" && st.location && st.guess) {
+        st.phase = "ended";
+        st.winner = st.guess === st.location ? "spy" : "players";
+        pushLog(st, st.winner === "spy" ? "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646 \u0635\u062D \u2014 \u0643\u0633\u0628" : "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u062E\u0645\u0651\u0646 \u063A\u0644\u0637 \u2014 \u0627\u0646\u062A\u0645 \u0643\u0633\u0628\u062A\u0648\u0627");
+      }
+    };
+    for (const a of acts) {
+      settle();
+      if (a.type === "newGame" && a.by === host) {
+        Object.assign(st, { started: false, phase: "wait", order: [], turnIdx: 0, ready: {}, voted: {}, votes: {}, reveal: null, guess: null, location: null, winner: null, log: [] });
+        continue;
+      }
+      if (a.type === "deal") {
+        if (a.by !== host || st.started || !Array.isArray(a.order) || !a.order.length) continue;
+        st.started = true;
+        st.phase = "reveal";
+        st.order = a.order.slice();
+        st.turnIdx = 0;
+        st.ready = {};
+        st.voted = {};
+        st.votes = {};
+        st.reveal = null;
+        st.guess = null;
+        st.location = null;
+        st.winner = null;
+        st.log = [];
+        pushLog(st, "\u0627\u0644\u0643\u0631\u0648\u062A \u0627\u062A\u0648\u0632\u0639\u062A \u2014 \u0643\u0644 \u0648\u0627\u062D\u062F \u064A\u0634\u0648\u0641 \u0643\u0631\u062A\u0647");
+        continue;
+      }
+      if (!st.started || st.phase === "ended") continue;
+      if (a.type === "ready" && st.phase === "reveal") {
+        st.ready[a.by] = true;
+        continue;
+      }
+      if (a.type === "nextAsk" && st.phase === "ask") {
+        st.turnIdx = ((st.turnIdx || 0) + 1) % st.order.length;
+        continue;
+      }
+      if (a.type === "startVote" && st.phase === "ask") {
+        st.phase = "vote";
+        st.votes = {};
+        pushLog(st, "\u0628\u062F\u0623 \u0627\u0644\u062A\u0635\u0648\u064A\u062A");
+        continue;
+      }
+      if (a.type === "voted" && st.phase === "vote") {
+        st.voted[a.by] = true;
+        continue;
+      }
+      if (a.type === "vote" && st.phase === "vote") {
+        if (st.order.some((u) => !st.voted[u])) continue;
+        if (!st.order.includes(a.target) || a.target === a.by) continue;
+        st.votes[a.by] = a.target;
+        continue;
+      }
+      if (a.type === "spyReveal") {
+        if (st.reveal || a.spy !== a.by) continue;
+        st.reveal = { spy: a.spy };
+        continue;
+      }
+      if (a.type === "hostReveal") {
+        if (st.reveal || a.by !== host) continue;
+        st.reveal = { spy: a.spy };
+        continue;
+      }
+      if (a.type === "selfDeclare" && (st.phase === "ask" || st.phase === "vote")) {
+        if (st.reveal) continue;
+        st.reveal = { spy: a.by };
+        st.phase = "guess";
+        pushLog(st, "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u0643\u0634\u0641 \u0646\u0641\u0633\u0647 \u2014 \u0628\u064A\u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646");
+        continue;
+      }
+      if (a.type === "guess" && st.phase === "guess") {
+        st.guess = a.location;
+        continue;
+      }
+      if (a.type === "locReveal" && a.by === host) {
+        st.location = a.location;
+        continue;
+      }
+      settle();
+    }
+    settle();
+    if (st.reveal) st.reveal = { spy: st.reveal.spy, location: st.location || null };
+    st.names = names;
+    st.tally = tally(st);
+    st.myRole = secret && secret.role || null;
+    st.myLocation = secret && secret.location || null;
+    return st;
+  }
+  function auto(st, ctx) {
+    if (st.phase === "vote") {
+      const all = st.order.every((u) => st.voted[u]);
+      if (!all) return null;
+      const myVote = ctx.secret && ctx.secret.vote;
+      if (myVote && !st.votes[ctx.me]) return { type: "vote", payload: { target: myVote } };
+      if (ctx.secret && ctx.secret.role === "spy" && !st.reveal) return { type: "spyReveal", payload: { spy: ctx.me } };
+      if (ctx.isHost && !st.reveal && ctx.hostInfo && ctx.hostInfo.spy) return { type: "hostReveal", payload: { spy: ctx.hostInfo.spy } };
+      return null;
+    }
+    if ((st.phase === "guess" || st.phase === "ended") && !st.location && ctx.isHost && ctx.hostInfo && ctx.hostInfo.location) {
+      return { type: "locReveal", payload: { location: ctx.hostInfo.location } };
+    }
+    return null;
+  }
+  var esc2 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function render2(el, ctx) {
+    const { game, me: me2, players, act } = ctx;
+    const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
+    const iAmSpy = game.myRole === "spy";
+    const myLoc = game.myLocation;
+    const locs = LOCATIONS.map((l) => {
+      const cur = myLoc === l;
+      const pickable = game.phase === "guess" && iAmSpy;
+      return pickable ? `<div class="pick" data-guess="${esc2(l)}">${esc2(l)}</div>` : `<div class="${cur ? "cur" : ""}">${cur ? "\u2605 " : ""}${esc2(l)}</div>`;
+    }).join("");
+    let body = "";
+    if (game.phase === "wait") body = '<div class="turnbar"><div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div></div>';
+    else if (game.phase === "reveal") {
+      const ready = Object.keys(game.ready || {}).length;
+      body = `
+      <div class="role ${iAmSpy ? "spy" : ""}">
+        <div class="k">${iAmSpy ? "\u0625\u0646\u062A" : "\u0627\u0644\u0645\u0643\u0627\u0646"}</div>
+        <div class="v">${iAmSpy ? "\u{1F575}\uFE0F \u0627\u0644\u062C\u0627\u0633\u0648\u0633" : esc2(myLoc || "")}</div>
+        ${iAmSpy ? '<div class="muted" style="margin-top:8px">\u0625\u0646\u062A \u0645\u0634 \u0639\u0627\u0631\u0641 \u0627\u0644\u0645\u0643\u0627\u0646. \u0627\u0633\u0645\u0639 \u0643\u0644\u0627\u0645\u0647\u0645 \u0648\u062E\u0645\u0651\u0646.</div>' : ""}
+      </div>
+      <div class="actions">
+        <button class="primary wide" id="spy-ready" ${game.ready[me2] ? "disabled" : ""}>${game.ready[me2] ? "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u0627\u0642\u064A" : "\u0634\u0641\u062A \u0643\u0631\u062A\u064A \u2713"}</button>
+        <div class="muted center">${ready} \u0645\u0646 ${game.order.length} \u062C\u0627\u0647\u0632\u064A\u0646</div>
+      </div>`;
+    } else if (game.phase === "ask") {
+      const asker = game.order[game.turnIdx || 0];
+      body = `
+      <div class="turnbar ${asker === me2 ? "you" : ""}">
+        <div class="big">${asker === me2 ? "\u062F\u0648\u0631\u0643 \u062A\u0633\u0623\u0644" : `\u062F\u0648\u0631 ${esc2(nameOf(asker))}`}</div>
+        <div class="muted">\u0627\u0633\u0623\u0644 \u0623\u064A \u062D\u062F \u0633\u0624\u0627\u0644 \u0639\u0646 \u0627\u0644\u0645\u0643\u0627\u0646\u2026 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0633\u0647\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0627\u0633\u0648\u0633</div>
+      </div>
+      ${iAmSpy ? "" : `<div class="panel"><div class="muted">\u0645\u0643\u0627\u0646\u0643</div><div style="font-size:20px;font-weight:800;color:var(--gold)">${esc2(myLoc || "")}</div></div>`}
+      <div class="actions">
+        <div class="two">
+          <button id="spy-next" ${asker === me2 ? "" : "disabled"}>\u0633\u0623\u0644\u062A\u060C \u0627\u0644\u062A\u0627\u0644\u064A</button>
+          <button class="primary" id="spy-vote">\u064A\u0644\u0627 \u0646\u0635\u0648\u0651\u062A</button>
+        </div>
+        ${iAmSpy ? '<button class="ghost wide" id="spy-self">\u0623\u0646\u0627 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u2014 \u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646</button>' : ""}
+      </div>`;
+    } else if (game.phase === "vote") {
+      const t = game.tally;
+      const myVote = (game.votes || {})[me2] || ctx.secret && ctx.secret.vote;
+      const btns = players.filter((p) => p.uid !== me2).map((p) => {
+        const n = Object.values(game.votes || {}).filter((x) => x === p.uid).length;
+        return `<button data-vote="${esc2(p.uid)}" class="${myVote === p.uid ? "primary" : ""}"><span>${esc2(p.name)}</span><span class="n">${n || ""}</span></button>`;
+      }).join("");
+      body = `
+      <div class="turnbar"><div class="big">\u0645\u064A\u0646 \u0627\u0644\u062C\u0627\u0633\u0648\u0633\u061F</div><div class="muted">${t.voted} \u0645\u0646 ${t.total} \u0635\u0648\u0651\u062A\u0648\u0627${myVote ? " \xB7 \u063A\u064A\u0651\u0631 \u0635\u0648\u062A\u0643 \u0644\u0648 \u0639\u0627\u064A\u0632" : ""}</div></div>
+      <div class="votes">${btns}</div>
+      ${iAmSpy ? '<div class="actions"><button class="ghost wide" id="spy-self">\u0623\u0646\u0627 \u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u2014 \u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646</button></div>' : ""}`;
+    } else if (game.phase === "guess") {
+      body = `
+      <div class="turnbar ${iAmSpy ? "you" : ""}">
+        <div class="big">${iAmSpy ? "\u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646" : `${esc2(nameOf(game.reveal && game.reveal.spy))} \u0647\u0648 \u0627\u0644\u062C\u0627\u0633\u0648\u0633`}</div>
+        <div class="muted">${iAmSpy ? "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0644\u064A \u062A\u0641\u062A\u0643\u0631\u0647" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u062A\u062E\u0645\u064A\u0646\u0647\u2026"}</div>
+      </div>`;
+    }
+    let banner = "";
+    if (game.phase === "ended") {
+      const spyWon = game.winner === "spy";
+      const iWon = iAmSpy ? spyWon : !spyWon;
+      banner = `<div class="banner ${iWon ? "win" : "lose"}">
+      ${iWon ? "\u{1F389} \u0625\u0646\u062A \u0643\u0633\u0628\u062A" : "\u{1F605} \u062E\u0633\u0631\u062A"}<br>
+      <span style="font-size:15px;font-weight:600">\u0627\u0644\u062C\u0627\u0633\u0648\u0633: ${esc2(nameOf(game.reveal && game.reveal.spy))} \xB7 \u0627\u0644\u0645\u0643\u0627\u0646: ${esc2(game.reveal && game.reveal.location || "\u061F")}</span>
+    </div>`;
+    }
+    const chips = players.map((p) => {
+      const cls = ["chip"];
+      if (p.uid === me2) cls.push("me");
+      if (game.phase === "ask" && game.order[game.turnIdx || 0] === p.uid) cls.push("turn");
+      return `<div class="${cls.join(" ")}">${esc2(p.name)}</div>`;
+    }).join("");
+    const showLocs = game.phase !== "wait";
+    el.innerHTML = `
+    <div class="chips">${chips}</div>
+    ${banner}
+    ${body}
+    ${showLocs ? `<div class="panel" style="margin-top:10px"><div class="muted" style="margin-bottom:6px">${game.phase === "guess" ? "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0645\u0643\u0627\u0646" : "\u0627\u0644\u0623\u0645\u0627\u0643\u0646 \u0627\u0644\u0645\u0645\u0643\u0646\u0629"}</div><div class="locs">${locs}</div></div>` : ""}
+    ${game.phase === "ended" ? `<div class="actions"><button class="ghost wide" id="spy-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>` : ""}
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc2(l.x)}</div>`).join("")}</div>
+  `;
+    const b = (id) => el.querySelector(id);
+    if (b("#spy-ready")) b("#spy-ready").onclick = () => act("ready", {});
+    if (b("#spy-next")) b("#spy-next").onclick = () => act("nextAsk", {});
+    if (b("#spy-vote")) b("#spy-vote").onclick = () => act("startVote", {});
+    if (b("#spy-self")) b("#spy-self").onclick = () => act("selfDeclare", {});
+    if (b("#spy-again")) b("#spy-again").onclick = () => ctx.onNewGame();
+    el.querySelectorAll("[data-vote]").forEach((n) => {
+      n.onclick = () => act("vote", { target: n.getAttribute("data-vote") });
+    });
+    el.querySelectorAll("[data-guess]").forEach((n) => {
+      n.onclick = () => act("guess", { location: n.getAttribute("data-guess") });
+    });
+  }
+
+  // js/games/index.js
+  var GAMES = [ashk_exports, spy_exports];
+  var SOON = [
+    { id: "word", name: "\u0643\u0644\u0645\u0629 \u0633\u0631", emoji: "\u{1F524}", tagline: "\u0641\u0631\u064A\u0642\u064A\u0646\u2026 \u062A\u0644\u0645\u064A\u062D \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0651\u0644\u0647\u0645" },
+    { id: "draw", name: "\u0627\u0631\u0633\u0645 \u0648\u062E\u0645\u0651\u0646", emoji: "\u270F\uFE0F", tagline: "\u0627\u0631\u0633\u0645 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0627\u0644\u0628\u0627\u0642\u064A \u064A\u062E\u0645\u0646" },
+    { id: "imposter", name: "\u0645\u064A\u0646 \u0641\u064A\u0646\u0627", emoji: "\u{1F914}", tagline: "\u0643\u0644\u0647\u0645 \u0646\u0641\u0633 \u0627\u0644\u0643\u0644\u0645\u0629\u2026 \u0625\u0644\u0627 \u0648\u0627\u062D\u062F" }
+  ];
+  function gameById(id) {
+    return GAMES.find((g) => g.meta.id === id) || null;
+  }
+
+  // js/voice.js
+  var Voice = class {
+    constructor({ net: net2, code, me: me2, players, onChange, toast: toast2 }) {
+      this.net = net2;
+      this.code = code;
+      this.me = me2;
+      this.players = players;
+      this.onChange = onChange || (() => {
+      });
+      this.toast = toast2 || (() => {
+      });
+      this.active = false;
+      this.muted = true;
+      this.speaking = /* @__PURE__ */ new Set();
+      this.peers = /* @__PURE__ */ new Map();
+      this.handled = /* @__PURE__ */ new Map();
+      this.unsub = null;
+      this.levels = /* @__PURE__ */ new Map();
+      this.ctxA = null;
+      this.poll = null;
+    }
+    async start() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0627\u0644\u0645\u0627\u064A\u0643");
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      this.active = true;
+      this.muted = false;
+      this.ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      this.meter(this.me, this.stream);
+      await this.net.put(`party/rtc/${this.code}/${this.me}`, { on: true, at: { ".sv": "timestamp" } });
+      this.unsub = this.net.subscribe(`party/rtc/${this.code}`, (all) => this.onSignal(all || {}), () => {
+      });
+      this.poll = setInterval(() => this.scan(), 400);
+      this.scan();
+      this.onChange();
+    }
+    async toggle() {
+      if (!this.active) {
+        await this.start();
+        return;
+      }
+      this.muted = !this.muted;
+      if (this.stream) this.stream.getAudioTracks().forEach((t) => {
+        t.enabled = !this.muted;
+      });
+      this.onChange();
+    }
+    stop() {
+      if (this.unsub) {
+        this.unsub();
+        this.unsub = null;
+      }
+      if (this.poll) {
+        clearInterval(this.poll);
+        this.poll = null;
+      }
+      for (const [, p] of this.peers) {
+        try {
+          p.pc.close();
+        } catch (e) {
+        }
+        if (p.el) p.el.remove();
+      }
+      this.peers.clear();
+      if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
+      if (this.ctxA) {
+        try {
+          this.ctxA.close();
+        } catch (e) {
+        }
+      }
+      this.net.put(`party/rtc/${this.code}/${this.me}`, { on: false, at: { ".sv": "timestamp" } }).catch(() => {
+      });
+      this.active = false;
+      this.speaking = /* @__PURE__ */ new Set();
+      this.onChange();
+    }
+    onSignal(all) {
+      this.signal = all;
+      this.scan();
+    }
+    // نشوف مين شغال المايك ونتوصل بيهم
+    scan() {
+      if (!this.active || !this.signal) return;
+      const list = this.players();
+      for (const p of list) {
+        if (p.uid === this.me) continue;
+        const node = this.signal[p.uid];
+        if (!node || !node.on) {
+          this.drop(p.uid);
+          continue;
+        }
+        const to = node.to && node.to[this.me] || null;
+        const iOffer = this.me < p.uid;
+        let peer = this.peers.get(p.uid);
+        if (!peer) {
+          if (iOffer) this.connect(p.uid, true).catch(() => {
+          });
+          continue;
+        }
+        if (!to) continue;
+        const seen = this.handled.get(p.uid) || 0;
+        if (to.ts && to.ts <= seen) continue;
+        this.handled.set(p.uid, to.ts || Date.now());
+        if (iOffer && to.type === "answer") {
+          peer.pc.setRemoteDescription({ type: "answer", sdp: to.sdp }).catch(() => {
+          });
+        } else if (!iOffer && to.type === "offer") {
+          this.answer(p.uid, to.sdp).catch(() => {
+          });
+        }
+      }
+    }
+    async connect(uid, offerer) {
+      if (this.peers.has(uid)) return this.peers.get(uid);
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }]
+      });
+      const entry = { pc, el: null };
+      this.peers.set(uid, entry);
+      if (this.stream) this.stream.getTracks().forEach((t) => pc.addTrack(t, this.stream));
+      pc.ontrack = (ev) => {
+        const stream = ev.streams[0];
+        let el = entry.el;
+        if (!el) {
+          el = document.createElement("audio");
+          el.autoplay = true;
+          el.playsInline = true;
+          el.style.display = "none";
+          document.body.appendChild(el);
+          entry.el = el;
+          this.meter(uid, stream);
+        }
+        el.srcObject = stream;
+        el.play().catch(() => {
+        });
+      };
+      pc.onconnectionstatechange = () => {
+        if (["failed", "closed", "disconnected"].includes(pc.connectionState)) this.drop(uid);
+      };
+      if (offerer) {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await this.gather(pc);
+        await this.net.put(`party/rtc/${this.code}/${this.me}/to/${uid}`, { type: "offer", sdp: pc.localDescription.sdp, ts: { ".sv": "timestamp" } });
+      }
+      return entry;
+    }
+    async answer(uid, sdp) {
+      const entry = this.peers.get(uid) || await this.connect(uid, false);
+      await entry.pc.setRemoteDescription({ type: "offer", sdp });
+      const ans = await entry.pc.createAnswer();
+      await entry.pc.setLocalDescription(ans);
+      await this.gather(entry.pc);
+      await this.net.put(`party/rtc/${this.code}/${this.me}/to/${uid}`, { type: "answer", sdp: entry.pc.localDescription.sdp, ts: { ".sv": "timestamp" } });
+    }
+    gather(pc) {
+      if (pc.iceGatheringState === "complete") return Promise.resolve();
+      return new Promise((res) => {
+        const done = () => {
+          pc.removeEventListener("icegatheringstatechange", check);
+          res();
+        };
+        const check = () => {
+          if (pc.iceGatheringState === "complete") done();
+        };
+        pc.addEventListener("icegatheringstatechange", check);
+        setTimeout(done, 2500);
+      });
+    }
+    drop(uid) {
+      const p = this.peers.get(uid);
+      if (!p) return;
+      try {
+        p.pc.close();
+      } catch (e) {
+      }
+      if (p.el) p.el.remove();
+      this.peers.delete(uid);
+      this.levels.delete(uid);
+      this.speaking.delete(uid);
+      this.onChange();
+    }
+    // مين بيتكلم: بنقيس صوت كل واحد
+    meter(uid, stream) {
+      if (!this.ctxA || !stream) return;
+      try {
+        const src = this.ctxA.createMediaStreamSource(stream);
+        const an = this.ctxA.createAnalyser();
+        an.fftSize = 512;
+        src.connect(an);
+        const buf = new Uint8Array(an.frequencyBinCount);
+        const tick = () => {
+          if (!this.active || !this.peers.has(uid) && uid !== this.me) return;
+          an.getByteFrequencyData(buf);
+          let s = 0;
+          for (let i = 0; i < buf.length; i++) s += buf[i];
+          const level = s / buf.length;
+          this.levels.set(uid, level);
+          const was = this.speaking.has(uid);
+          const now = level > 12;
+          if (now !== was) {
+            if (now) this.speaking.add(uid);
+            else this.speaking.delete(uid);
+            this.onChange();
+          }
+          if (this.active) setTimeout(tick, 220);
+        };
+        tick();
+      } catch (e) {
+      }
+    }
+  };
+
+  // js/app.js
+  var app = document.getElementById("app");
+  var net = new Net(CFG);
+  var me = { uid: null, name: LS.get("sohra.name") || "" };
+  var P = "party";
+  var R = { code: null, data: null, secret: null, unsubs: [], ui: {}, voice: null, sent: /* @__PURE__ */ new Map(), conn: "online" };
+  var esc3 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove("on"), 2600);
+  }
+  var CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function genCode(n = 8) {
+    const a = new Uint32Array(n);
+    crypto.getRandomValues(a);
+    let s = "";
+    for (let i = 0; i < n; i++) s += CODE_ALPHABET[a[i] % CODE_ALPHABET.length];
+    return s;
+  }
+  function playersList() {
+    const p = R.data && R.data.players || {};
+    return Object.entries(p).map(([uid, v]) => ({ uid, name: v && v.name || "\u0644\u0627\u0639\u0628", joinedAt: v && v.joinedAt || 0 })).sort((a, b) => a.joinedAt - b.joinedAt || (a.uid < b.uid ? -1 : 1));
+  }
+  function currentGameId() {
+    const acts = listActs(R.data);
+    for (let i = acts.length - 1; i >= 0; i--) if (acts[i].type === "deal" && acts[i].gameId) return acts[i].gameId;
+    return R.data && R.data.meta && R.data.meta.gameId || "";
+  }
+  function started() {
+    return listActs(R.data).some((a) => a.type === "deal");
+  }
+  function renderHome() {
+    const games = GAMES.map((g) => `<div class="gcard">
+      <div class="ico">${g.meta.emoji}</div>
+      <div><b>${esc3(g.meta.name)}</b><span>${esc3(g.meta.tagline)}</span>
+      <div class="muted" style="font-size:12px">${g.meta.min}\u2013${g.meta.max} \u0644\u0627\u0639\u0628\u064A\u0646</div></div>
+    </div>`).join("");
+    const soon = SOON.map((g) => `<div class="gcard soon"><div class="ico">${g.emoji}</div>
+      <div><b>${esc3(g.name)}</b><span>${esc3(g.tagline)}</span><div class="muted" style="font-size:12px">\u0642\u0631\u064A\u0628\u064B\u0627</div></div></div>`).join("");
+    app.innerHTML = `
+    <div class="brand"><div class="logo">\u{1F3B2}</div><div><h1>\u0633\u0647\u0631\u0629</h1><small>\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0635\u062D\u0627\u0628 \u2014 \u0643\u0648\u062F \u0648\u0627\u062D\u062F \u0648\u0643\u0644\u0646\u0627 \u0645\u0639 \u0628\u0639\u0636</small></div></div>
+    <div class="panel col">
+      <input id="name" maxlength="16" placeholder="\u0627\u0633\u0645\u0643" value="${esc3(me.name)}">
+      <button class="primary wide" id="create">\u0627\u0639\u0645\u0644 \u063A\u0631\u0641\u0629 \u062C\u062F\u064A\u062F\u0629</button>
+      <hr>
+      <div class="row">
+        <input id="code" maxlength="8" placeholder="\u0643\u0648\u062F \u0627\u0644\u063A\u0631\u0641\u0629" style="text-align:center;letter-spacing:4px;direction:ltr">
+        <button id="join">\u0627\u0646\u0636\u0645</button>
+      </div>
+    </div>
+    <div class="muted" style="margin:16px 4px 0">\u0627\u0644\u0623\u0644\u0639\u0627\u0628</div>
+    <div class="games">${games}${soon}</div>
+  `;
+    const nameEl = document.getElementById("name");
+    nameEl.oninput = () => {
+      me.name = nameEl.value.trim().slice(0, 16);
+      LS.set("sohra.name", me.name);
+    };
+    document.getElementById("create").onclick = async () => {
+      if (!me.name) {
+        nameEl.focus();
+        return toast("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0627\u0644\u0623\u0648\u0644");
+      }
+      await createRoom();
+    };
+    document.getElementById("join").onclick = async () => {
+      const c = document.getElementById("code").value.trim().toUpperCase();
+      if (!me.name) {
+        nameEl.focus();
+        return toast("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0627\u0644\u0623\u0648\u0644");
+      }
+      if (!c) return toast("\u0627\u0643\u062A\u0628 \u0643\u0648\u062F \u0627\u0644\u063A\u0631\u0641\u0629");
+      await joinRoom(c);
+    };
+  }
+  async function createRoom() {
+    try {
+      let code = genCode(8);
+      for (let i = 0; i < 4; i++) {
+        const exists = await net.get(`${P}/rooms/${code}/meta`);
+        if (!exists) break;
+        code = genCode(8);
+      }
+      await net.put(`${P}/rooms/${code}/meta`, { v: 1, host: me.uid, createdAt: { ".sv": "timestamp" }, status: "lobby", gameId: "" });
+      await net.put(`${P}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
+      history.replaceState(null, "", `?r=${code}`);
+      openRoom(code);
+    } catch (e) {
+      toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0639\u0645\u0644 \u063A\u0631\u0641\u0629");
+    }
+  }
+  async function joinRoom(code) {
+    try {
+      const meta3 = await net.get(`${P}/rooms/${code}/meta`);
+      if (!meta3) return toast("\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F");
+      const mine = await net.get(`${P}/rooms/${code}/players/${me.uid}`);
+      if (meta3.status !== "lobby" && !mine) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u062F\u0623\u062A \u062E\u0644\u0627\u0635");
+      const players = await net.get(`${P}/rooms/${code}/players`) || {};
+      if (!mine && Object.keys(players).length >= 8) return toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0643\u0627\u0645\u0644\u0629");
+      await net.put(`${P}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
+      history.replaceState(null, "", `?r=${code}`);
+      openRoom(code);
+    } catch (e) {
+      toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062F\u062E\u0644");
+    }
+  }
+  function openRoom(code) {
+    R.code = code;
+    R.unsubs.forEach((f) => f());
+    R.unsubs = [];
+    const offRoom = net.subscribe(`${P}/rooms/${code}`, (data) => {
+      if (!data) {
+        toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0627\u062A\u0642\u0641\u0644\u062A");
+        leave();
+        return;
+      }
+      R.data = data;
+      renderRoom();
+      tickAuto();
+    }, (s) => {
+      R.conn = s;
+      paintConn();
+    });
+    const offSecret = net.subscribe(`${P}/secret/${code}/${me.uid}`, (s) => {
+      R.secret = s;
+      renderRoom();
+    }, () => {
+    });
+    R.unsubs.push(offRoom, offSecret);
+    renderRoom();
+  }
+  function leave() {
+    R.unsubs.forEach((f) => f());
+    R.unsubs = [];
+    if (R.voice) {
+      R.voice.stop();
+      R.voice = null;
+    }
+    if (R.code && R.data && R.data.meta && R.data.meta.status === "lobby") {
+      net.remove(`${P}/rooms/${R.code}/players/${me.uid}`).catch(() => {
+      });
+    }
+    R.code = null;
+    R.data = null;
+    R.secret = null;
+    history.replaceState(null, "", location.pathname);
+    renderHome();
+  }
+  function paintConn() {
+    const el = document.getElementById("conn");
+    if (!el) return;
+    el.style.display = R.conn === "offline" ? "block" : "none";
+  }
+  async function sendAct(type, payload = {}) {
+    if (!R.code) return;
+    const seq = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    const body = Object.assign({ type, ts: { ".sv": "timestamp" } }, payload);
+    try {
+      await net.put(`${P}/rooms/${R.code}/acts/${me.uid}/${seq}`, body);
+    } catch (e) {
+      toast(e.message === "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D \u0628\u0627\u0644\u062D\u0631\u0643\u0629 \u062F\u064A" : e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u0639\u062A");
+    }
+  }
+  function renderRoom() {
+    if (!R.code || !R.data) return;
+    const code = R.code;
+    const players = playersList();
+    const isHost = R.data.meta.host === me.uid;
+    const gid = currentGameId();
+    const mod = gid ? gameById(gid) : null;
+    const inGame = started() && mod;
+    const voiceBtn = R.voice && R.voice.active ? `<button id="mic" class="${R.voice.muted ? "" : "primary"}">${R.voice.muted ? "\u{1F507} \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644" : "\u{1F3A4} \u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644"}</button>` : `<button id="mic" class="ghost">\u{1F3A4} \u0646\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0646\u062A\u0643\u0644\u0645</button>`;
+    const chips = players.map((p) => {
+      const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
+      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc3(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
+    }).join("");
+    app.innerHTML = `
+    <div class="net" id="conn" style="display:none">\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0636\u0639\u064A\u0641\u2026 \u0628\u062D\u0627\u0648\u0644 \u0623\u0631\u062C\u0639</div>
+    <div class="spread top">
+      <button class="ghost" id="leave">\u062E\u0631\u0648\u062C</button>
+      <div class="code">${esc3(code)}</div>
+      <button class="ghost" id="share">\u0645\u0634\u0627\u0631\u0643\u0629</button>
+    </div>
+    <div class="panel">
+      <div class="chips">${chips}</div>
+      <div class="actions" style="margin-top:10px"><div class="two">${voiceBtn}</div></div>
+    </div>
+    <div id="game"></div>
+  `;
+    document.getElementById("leave").onclick = () => {
+      if (confirm("\u062A\u062E\u0631\u062C \u0645\u0646 \u0627\u0644\u063A\u0631\u0641\u0629\u061F")) leave();
+    };
+    document.getElementById("share").onclick = async () => {
+      const url = `${location.origin}${location.pathname}?r=${code}`;
+      try {
+        if (navigator.share) await navigator.share({ title: "\u0633\u0647\u0631\u0629", text: `\u062A\u0639\u0627\u0644\u0649 \u0646\u0644\u0639\u0628 \u2014 \u0643\u0648\u062F ${code}`, url });
+        else {
+          await navigator.clipboard.writeText(url);
+          toast("\u0627\u0644\u0644\u064A\u0646\u0643 \u0627\u062A\u0646\u0633\u062E");
+        }
+      } catch (e) {
+        toast(url);
+      }
+    };
+    const micBtn = document.getElementById("mic");
+    if (micBtn) micBtn.onclick = () => toggleMic();
+    paintConn();
+    const gameEl = document.getElementById("game");
+    if (inGame) {
+      mod.render(gameEl, {
+        game: mod.derive(R.data, R.secret, me.uid),
+        me: me.uid,
+        players,
+        secret: R.secret,
+        act: (t, p) => sendAct(t, p),
+        ui: R.ui,
+        rerender: renderRoom,
+        toast,
+        onNewGame: () => newGame()
+      });
+    } else {
+      renderLobby(gameEl, isHost, players);
+    }
+  }
+  function renderLobby(el, isHost, players) {
+    const sel = R.data.meta.gameId || "";
+    const cards = GAMES.map((g) => {
+      const ok = players.length >= g.meta.min && players.length <= g.meta.max;
+      return `<div class="gcard ${sel === g.meta.id ? "sel" : ""}" data-pick="${g.meta.id}" ${isHost ? "" : 'style="cursor:default"'}>
+      <div class="ico">${g.meta.emoji}</div>
+      <div><b>${esc3(g.meta.name)}</b><span>${esc3(g.meta.tagline)}</span>
+      <div class="muted" style="font-size:12px">${g.meta.min}\u2013${g.meta.max} \u0644\u0627\u0639\u0628\u064A\u0646 ${ok ? "" : "\xB7 \u0627\u0644\u0639\u062F\u062F \u0645\u0634 \u0645\u0646\u0627\u0633\u0628"}</div></div>
+    </div>`;
+    }).join("");
+    const mod = gameById(sel);
+    const howto = mod ? `<div class="panel" style="margin-top:10px"><b>${esc3(mod.meta.name)} \u2014 \u0625\u0632\u0627\u064A \u0628\u0646\u0644\u0639\u0628</b><ol class="muted" style="padding-inline-start:18px;margin:8px 0 0">${mod.meta.howto.map((h) => `<li>${esc3(h)}</li>`).join("")}</ol></div>` : "";
+    el.innerHTML = `
+    <div class="muted" style="margin:16px 4px 6px">${isHost ? "\u0627\u062E\u062A\u0627\u0631 \u0644\u0639\u0628\u0629 \u0648\u0627\u0628\u062F\u0623" : "\u0627\u0644\u0647\u0648\u0633\u062A \u0628\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u0639\u0628\u0629"}</div>
+    <div class="games">${cards}</div>
+    ${howto}
+    <div class="actions">
+      ${isHost ? `<button class="primary wide" id="start" ${sel && players.length >= (mod ? mod.meta.min : 2) ? "" : "disabled"}>\u0627\u0628\u062F\u0623 \u0627\u0644\u0644\u0639\u0628\u0629</button>` : `<button class="wide" disabled>\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0647\u0648\u0633\u062A \u064A\u0628\u062F\u0623</button>`}
+    </div>`;
+    el.querySelectorAll("[data-pick]").forEach((n) => {
+      n.onclick = () => {
+        if (!isHost) return;
+        net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { gameId: n.getAttribute("data-pick") })).catch(() => {
+        });
+      };
+    });
+    const st = el.querySelector("#start");
+    if (st) st.onclick = () => startGame(sel);
+  }
+  async function startGame(gid) {
+    const mod = gameById(gid);
+    if (!mod) return toast("\u0627\u062E\u062A\u0627\u0631 \u0644\u0639\u0628\u0629");
+    const players = playersList();
+    if (players.length < mod.meta.min) return toast(`\u0645\u062D\u062A\u0627\u062C ${mod.meta.min} \u0644\u0627\u0639\u0628\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644`);
+    try {
+      await net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "dealing", gameId: gid }));
+      const { act, secrets, hostInfo } = mod.deal(players, me.uid);
+      for (const [uid, s] of Object.entries(secrets)) {
+        await net.put(`secret/${R.code}/${uid}`, Object.assign({ v: 1 }, s));
+      }
+      await sendAct(Object.assign({ gameId: gid }, act));
+      await net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "playing", gameId: gid }));
+      if (hostInfo) LS.set(`sohra.host.${R.code}`, hostInfo);
+    } catch (e) {
+      toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u062F\u0623");
+    }
+  }
+  async function newGame() {
+    await sendAct("newGame", {});
+    try {
+      await net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "lobby", gameId: "" }));
+    } catch (e) {
+    }
+  }
+  function tickAuto() {
+    const gid = currentGameId();
+    const mod = gid ? gameById(gid) : null;
+    if (!mod || !mod.auto || !started()) return;
+    const st = mod.derive(R.data, R.secret, me.uid);
+    const hostInfo = LS.get(`sohra.host.${R.code}`) || null;
+    const next = mod.auto(st, { me: me.uid, isHost: R.data.meta.host === me.uid, hostInfo, secret: R.secret });
+    if (!next) return;
+    const key = `${R.code}:${next.type}:${st.phase}`;
+    const last = R.sent.get(key) || 0;
+    if (Date.now() - last < 2500) return;
+    R.sent.set(key, Date.now());
+    sendAct(next.type, next.payload || {});
+  }
+  async function toggleMic() {
+    if (!R.voice) R.voice = new Voice({ net, code: R.code, me: me.uid, players: () => playersList(), onChange: () => renderRoom(), toast });
+    try {
+      await R.voice.toggle();
+    } catch (e) {
+      toast(e && e.name === "NotAllowedError" ? "\u0644\u0627\u0632\u0645 \u062A\u0633\u0645\u062D \u0628\u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D" : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643");
+    }
+    renderRoom();
+  }
+  (async function boot() {
+    try {
+      me.uid = await net.uid();
+    } catch (e) {
+      app.innerHTML = `<div class="panel" style="margin-top:40px;text-align:center"><b>\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062A\u0635\u0644</b><div class="muted" style="margin-top:8px">${esc3(e.message || "")}</div></div>`;
+      return;
+    }
+    const code = (new URLSearchParams(location.search).get("r") || "").toUpperCase();
+    if (code) {
+      if (!me.name) {
+        renderHome();
+        toast("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u0646\u0636\u0645");
+        document.getElementById("code").value = code;
+        return;
+      }
+      joinRoom(code);
+    } else {
+      renderHome();
+    }
+  })();
+})();
+
+</script>
+</body>
+</html>

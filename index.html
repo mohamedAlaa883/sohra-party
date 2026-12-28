@@ -121,7 +121,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .chdot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(62,207,142,.85)}
 /* Gravity Runner */
 .grhost{margin:10px 0}
-.grcanvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);touch-action:manipulation}
+.grcanvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);touch-action:none;-webkit-user-select:none;user-select:none}
 .grcanvas.dead{opacity:.85}
 .grrow{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:15px}
 .grrow:last-child{border:0}
@@ -1918,8 +1918,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       raf = requestAnimationFrame(step);
     };
-    cv.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
+    let lastPress = 0;
+    const press = (e) => {
+      const now = performance.now();
+      if (now - lastPress < 280) return;
+      lastPress = now;
+      if (e && e.cancelable) e.preventDefault();
       if (dead) {
         reset();
         return;
@@ -1934,10 +1938,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       gdir *= -1;
       box.vy = gdir * 2.2;
       flash = 18;
-    });
+    };
+    cv.addEventListener("pointerdown", press);
+    cv.addEventListener("touchstart", press, { passive: false });
+    cv.addEventListener("mousedown", press);
     reset();
     raf = requestAnimationFrame(step);
-    return { cv };
+    return { cv, reset };
   }
   function render5(el, ctx) {
     const { game, me: me2, players, act } = ctx;
@@ -1953,6 +1960,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (host) {
       if (!RUNNER) RUNNER = makeRunner(act, ctx.toast || (() => {
       }));
+      if (game.phase === "ended" && !RUNNER.ended) {
+        RUNNER.ended = true;
+        RUNNER.reset();
+      }
+      if (game.phase === "play") RUNNER.ended = false;
       host.appendChild(RUNNER.cv);
     }
     const again = el.querySelector("#gr-again");

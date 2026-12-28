@@ -210,8 +210,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           if (r2.ok) {
             const j2 = await r2.json();
             const a2 = { idToken: j2.id_token, refreshToken: j2.refresh_token, uid: j2.user_id, exp: Date.now() + Number(j2.expires_in || 3600) * 1e3 };
+            const prev2 = this.knownUid;
             LS.set("sohra.auth", a2);
             this.auth = a2;
+            if (!this.knownUid) this.knownUid = a2.uid;
+            else if (prev2 && prev2 !== a2.uid) {
+              setTimeout(() => location.reload(), 50);
+            }
             return a2.idToken;
           }
         } catch (e) {
@@ -228,8 +233,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       const j = await r.json();
       const a = { idToken: j.idToken, refreshToken: j.refreshToken, uid: j.localId, exp: Date.now() + Number(j.expiresIn || 3600) * 1e3 };
+      const prev = this.knownUid;
       LS.set("sohra.auth", a);
       this.auth = a;
+      if (!this.knownUid) this.knownUid = a.uid;
+      else if (prev && prev !== a.uid) {
+        setTimeout(() => location.reload(), 50);
+      }
       return a.idToken;
     }
     async uid() {

@@ -7291,6 +7291,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       presenceSetRoom("");
     } catch (e) {
     }
+    try {
+      HOME3D && HOME3D.pause && HOME3D.pause();
+    } catch (e) {
+    }
     if (location.hash !== "#solo/" + gameId) history.replaceState(null, "", "#solo/" + gameId);
     app.innerHTML = `
     <div class="spread top">

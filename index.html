@@ -897,6 +897,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       armR += (targetR - armR) * Math.min(1, dt * 14);
       left.userData.arm.rotation.x = armL;
       right.userData.arm.rotation.x = armR;
+      if (!canvas.isConnected) {
+        raf = 0;
+        setTimeout(() => {
+          if (!disposed) raf = requestAnimationFrame(frame);
+        }, 400);
+        return;
+      }
       if (refl) refl.update();
       if (bl) bl.render();
       else renderer.render(scene, cam);
@@ -5609,6 +5616,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (b) b.onclick = () => act("throw", {});
     }
   };
+  var DUEL3D = null;
   var duelGame = {
     meta: {
       id: "duel",
@@ -5726,6 +5734,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <div class="log">${(game.log || []).slice(0, 3).map((l) => `<div>${esc14(l.x)}</div>`).join("")}</div>`;
       const host = el.querySelector("#dl3d");
       if (!host) return;
+      if (DUEL3D && DUEL3D.el !== el) {
+        try {
+          DUEL3D.inst && DUEL3D.inst.dispose && DUEL3D.inst.dispose();
+        } catch (e) {
+        }
+        DUEL3D = null;
+      }
       const view = {
         phase: game.phase,
         signal: !!game.signalAt,
@@ -5743,6 +5758,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           if (el.__dl3dTap) el.__dl3dTap();
         } })).then((inst) => {
           el.__dl3d = inst;
+          DUEL3D = { el, inst };
           inst.setState(view);
         }).catch((err) => {
           el.__dl3d = null;

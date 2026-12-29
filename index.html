@@ -7056,7 +7056,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function wireInviteBox() {
     const box = document.getElementById("invlist");
     if (!box) return;
-    const rows = listFriends().filter((f) => f.uid !== me.uid && isOnline(f.uid) && roomOf(f.uid) !== R.code);
+    const inRoom = new Set(R.data && R.data.players ? Object.keys(R.data.players) : []);
+    const rows = listFriends().filter((f) => f.uid !== me.uid && isOnline(f.uid) && roomOf(f.uid) !== R.code && !inRoom.has(f.uid));
     box.innerHTML = rows.length ? rows.map((f) => `<div class="frow"><span class="fdot on"></span><b>${esc17(f.name)}</b><button class="finvite" data-inv="${esc17(f.uid)}">\u062F\u0639\u0648\u0629</button></div>`).join("") : '<div class="muted" style="font-size:12px">\u0645\u0641\u064A\u0634 \u0635\u0627\u062D\u0628 \u0623\u0648\u0646\u0644\u0627\u064A\u0646 \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u0623\u0648\u0644 \u0645\u0627 \u064A\u062F\u062E\u0644 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627</div>';
     box.querySelectorAll("[data-inv]").forEach((b) => {
       b.onclick = () => {
@@ -7424,14 +7425,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     };
     document.getElementById("share").onclick = async () => {
       const url = `${location.origin}${location.pathname}?r=${code}`;
-      try {
-        if (navigator.share) await navigator.share({ title: "\u0633\u0647\u0631\u0629", text: `\u062A\u0639\u0627\u0644\u0649 \u0646\u0644\u0639\u0628 \u2014 \u0643\u0648\u062F ${code}`, url });
-        else {
-          await navigator.clipboard.writeText(url);
-          toast("\u0627\u0644\u0644\u064A\u0646\u0643 \u0627\u062A\u0646\u0633\u062E");
+      const show = () => {
+        try {
+          prompt("\u0627\u0646\u0633\u062E \u0627\u0644\u0644\u064A\u0646\u0643:", url);
+        } catch (e) {
         }
-      } catch (e) {
         toast(url);
+      };
+      try {
+        if (navigator.share) {
+          await Promise.race([navigator.share({ title: "\u0633\u0647\u0631\u0629", text: `\u062A\u0639\u0627\u0644\u0649 \u0646\u0644\u0639\u0628 \u2014 \u0643\u0648\u062F ${code}`, url }), new Promise((r) => setTimeout(r, 1500))]);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          await Promise.race([navigator.clipboard.writeText(url), new Promise((r) => setTimeout(r, 1200))]);
+          toast("\u0627\u0644\u0644\u064A\u0646\u0643 \u0627\u062A\u0646\u0633\u062E");
+        } else show();
+      } catch (e) {
+        show();
       }
     };
     const micBtn = document.getElementById("mic");

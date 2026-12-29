@@ -404,7 +404,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   }
-  function envMap2(THREE, renderer) {
+  function envMap(THREE, renderer) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const s = new THREE.Scene();
     const geo = new THREE.SphereGeometry(50, 16, 12);
@@ -427,7 +427,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   });
 
   // js/three/kit.js
-  function qualityLevel2() {
+  function qualityLevel() {
     const c = typeof navigator !== "undefined" && navigator.hardwareConcurrency || 4;
     const mem = typeof navigator !== "undefined" && navigator.deviceMemory || 4;
     if (c <= 4 || mem <= 2) return "low";
@@ -437,7 +437,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(bg);
-    scene.environment = envMap2(THREE, renderer);
+    scene.environment = envMap(THREE, renderer);
     if (fog) scene.fog = new THREE.Fog(bg, fog[0], fog[1]);
     const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
     const ENV = scene.environment;
@@ -501,7 +501,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var init_kit = __esm({
     "js/three/kit.js"() {
       init_mats();
-      Q = () => qualityLevel2();
+      Q = () => qualityLevel();
       texSize = () => Q() === "low" ? 128 : Q() === "mid" ? 256 : 512;
     }
   });
@@ -556,19 +556,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     host.appendChild(canvas);
     const w = Math.max(280, host.clientWidth || 340);
     const h = Math.round(w * 0.72);
+    const QL = Q();
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
-    const Q2 = qualityLevel();
-    const TEX = Q2 === "low" ? 128 : Q2 === "mid" ? 256 : 512;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.85;
     renderer.shadowMap.enabled = QL !== "low";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    const ENV = envMap(THREE, renderer);
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     const { scene, cam, M } = base2(THREE, renderer, { w, h, bg: 1186347, fog: [5.5, 13] });
-    const QL = Q2();
     const MAT = {
       cloth: M.cloth("#b83a47"),
       cloth2: M.cloth("#c99a34"),

@@ -494,12 +494,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       texMatrix.multiply(mirrorCam.projectionMatrix);
       texMatrix.multiply(mirrorCam.matrixWorldInverse);
       const bg = scene.background;
-      mesh.visible = false;
+      const hidden = [mesh].concat(opts.hide || []);
+      hidden.forEach((o) => {
+        if (o) o.visible = false;
+      });
       renderer.setRenderTarget(rt);
       renderer.clear();
       renderer.render(scene, mirrorCam);
       renderer.setRenderTarget(null);
-      mesh.visible = true;
+      hidden.forEach((o) => {
+        if (o) o.visible = true;
+      });
       scene.background = bg;
     }
     return { mesh, update, dispose() {
@@ -636,7 +641,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     right.rotation.y = -0.45;
     right.scale.setScalar(1.15);
     scene.add(right);
-    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { radius: 2.5, y: 0.05, tint: 2761267, strength: 0.42, scale: 0.45 });
+    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { radius: 2.5, y: 0.05, tint: 2761267, strength: 0.42, scale: 0.45, hide: [ground, arena] });
     let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
     let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
     let lowFps = 0, last = t0;
@@ -818,7 +823,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
-    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { size: 34, y: 0.012, tint: 659492, strength: 0.5, scale: 0.45 });
+    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { size: 34, y: 0.012, tint: 659492, strength: 0.5, scale: 0.45, hide: [floor] });
     const stand = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 2.4), M.wood("#8a6236"));
     stand.position.set(0, 0.55, -4.2);
     scene.add(stand);

@@ -5091,9 +5091,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         } })).then((inst) => {
           el.__dl3d = inst;
           inst.setState(view);
-        }).catch(() => {
+        }).catch((err) => {
           el.__dl3d = null;
-          host.innerHTML = '<div class="muted center" style="padding:18px">\u0627\u0644\u0645\u0634\u0647\u062F 3D \u0645\u0634 \u0628\u064A\u062A\u062D\u0645\u0651\u0644 \u062F\u0644\u0648\u0642\u062A\u064A</div><div class="actions"><button class="ghost wide" id="dl-again">\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</button></div>';
+          try {
+            console.warn("3d fail", err);
+          } catch (e) {
+          }
+          host.innerHTML = '<div class="muted center" style="padding:18px">\u0627\u0644\u0645\u0634\u0647\u062F 3D \u0645\u0634 \u0628\u064A\u062A\u062D\u0645\u0651\u0644 \u062F\u0644\u0648\u0642\u062A\u064A<br><small style="opacity:.6">' + String(err && err.message || err).slice(0, 90) + '</small></div><div class="actions"><button class="ghost wide" id="dl-again">\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</button></div>';
           const b2 = host.querySelector("#dl-again");
           if (b2) b2.onclick = () => {
             el.__dl3d = null;

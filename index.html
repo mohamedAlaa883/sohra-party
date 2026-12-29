@@ -251,6 +251,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .fjoin{margin-inline-start:auto;padding:6px 10px;border-radius:10px;border:0;background:var(--gold);color:#1a1205;font-weight:800;font-size:12px}
 .fdel{margin-inline-start:auto;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:12px}
 .fjoin + .fdel{margin-inline-start:6px}
+.finvite{margin-inline-start:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:12px}
+.finvite:disabled{opacity:.6;border-color:var(--line);color:var(--dim)}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
@@ -6878,6 +6880,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var beat = null;
   var myId = null;
   var myRoom = "";
+  var myInv = {};
+  var flush = null;
   var cbRef = null;
   function presenceStart(net2, identity, cb) {
     presenceStop();
@@ -6888,11 +6892,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (cbRef) cbRef(PRES);
     }, () => {
     });
+    const now = Date.now();
+    Object.keys(myInv).forEach((k) => {
+      if (!myInv[k] || now - myInv[k].t > 18e4) delete myInv[k];
+    });
+    const payload = () => {
+      const o = { id: myId, name: identity.name, room: myRoom || "", t: { ".sv": "timestamp" } };
+      if (Object.keys(myInv).length) o.inv = myInv;
+      return o;
+    };
     const write = () => {
       if (!myId) return;
-      net2.put(`/players/${myId}`, { id: myId, name: identity.name, room: myRoom || "", t: { ".sv": "timestamp" } }).catch(() => {
+      net2.put(`/players/${myId}`, payload()).catch(() => {
       });
     };
+    flush = write;
     write();
     beat = setInterval(write, 2e4);
     try {
@@ -6927,6 +6941,27 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   function presenceSetRoom(code) {
     myRoom = code || "";
+    try {
+      flush && flush();
+    } catch (e) {
+    }
+  }
+  function inviteFriend(fid, code) {
+    if (!fid || !code) return false;
+    myInv[fid] = { code: String(code), t: Date.now() };
+    try {
+      flush && flush();
+    } catch (e) {
+    }
+    return true;
+  }
+  function inviteFrom(fid) {
+    const p = PRES[fid];
+    if (!p || !p.inv || !myId) return "";
+    const it = p.inv[myId];
+    if (!it || !it.code || !it.t) return "";
+    if (Date.now() - Number(it.t) > 18e4) return "";
+    return String(it.code);
   }
   function isOnline(id) {
     const p = PRES[id];
@@ -7003,8 +7038,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const rows = L.length ? L.map((f) => {
       const online = isOnline(f.uid);
       const room = roomOf(f.uid);
-      const act = online && room ? `<button class="fjoin" data-join="${esc17(room)}">\u0627\u0646\u0636\u0645 \u0644\u063A\u0631\u0641\u062A\u0647</button>` : online ? '<span class="muted" style="font-size:12px">\u0645\u062A\u0635\u0644 \u2014 \u0645\u0646 \u063A\u064A\u0631 \u063A\u0631\u0641\u0629</span>' : `<span class="muted" style="font-size:12px">${esc17(lastSeen(f.uid) || "\u0623\u0648\u0641\u0644\u0627\u064A\u0646")}</span>`;
-      return `<div class="frow"><span class="fdot ${online ? "on" : ""}"></span><b>${esc17(f.name)}</b>${act}<button class="fdel" data-del="${esc17(f.uid)}" title="\u0634\u064A\u0644\u0647">\u2715</button></div>`;
+      const inv = inviteFrom(f.uid);
+      let act;
+      if (inv) act = `<button class="fjoin" data-joininv="${esc17(inv)}">\u062F\u0639\u0627\u0643 \u2014 \u0627\u0646\u0636\u0645</button>`;
+      else if (online && room) act = `<button class="fjoin" data-join="${esc17(room)}">\u0627\u0646\u0636\u0645 \u0644\u063A\u0631\u0641\u062A\u0647</button>`;
+      else if (online) act = '<span class="muted" style="font-size:12px">\u0645\u062A\u0635\u0644 \u2014 \u0645\u0646 \u063A\u064A\u0631 \u063A\u0631\u0641\u0629</span>';
+      else act = `<span class="muted" style="font-size:12px">${esc17(lastSeen(f.uid) || "\u0623\u0648\u0641\u0644\u0627\u064A\u0646")}</span>`;
+      const canInv = !!(R.code && online && room !== R.code && !inv);
+      const invBtn = canInv ? `<button class="finvite" data-inv="${esc17(f.uid)}" title="\u062F\u0639\u0648\u0629 \u0644\u063A\u0631\u0641\u062A\u0649">\u062F\u0639\u0648\u0629</button>` : "";
+      return `<div class="frow"><span class="fdot ${online ? "on" : ""}"></span><b>${esc17(f.name)}</b>${act}${invBtn}<button class="fdel" data-del="${esc17(f.uid)}" title="\u0634\u064A\u0644\u0647">\u2715</button></div>`;
     }).join("") : '<div class="muted" style="font-size:13px">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0635\u062F\u0642\u0627\u0621 \u2014 \u0623\u0649 \u062D\u062F \u062A\u0644\u0639\u0628 \u0645\u0639\u0627\u0647 \u0628\u064A\u062A\u0636\u0627\u0641 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647</div>';
     return `<div class="panel fcard">
     <div class="sorow"><b>\u0623\u0635\u062F\u0642\u0627\u0626\u0649</b><span class="muted">${on} \u0645\u062A\u0635\u0644 \u062F\u0644\u0648\u0642\u062A\u0649</span></div>
@@ -7024,6 +7066,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       b.onclick = () => {
         const c = b.getAttribute("data-join");
         if (c) joinRoom(c);
+      };
+    });
+    box.querySelectorAll("[data-joininv]").forEach((b) => {
+      b.onclick = () => {
+        const c = b.getAttribute("data-joininv");
+        if (c) joinRoom(c);
+      };
+    });
+    box.querySelectorAll("[data-inv]").forEach((b) => {
+      b.onclick = () => {
+        if (!R.code) return toast("\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643");
+        inviteFriend(b.getAttribute("data-inv"), R.code);
+        b.textContent = "\u0627\u062A\u0628\u0639\u062A\u062A \u2713";
+        b.disabled = true;
+        toast("\u0628\u0639\u062A\u0646\u0627\u0644\u0647 \u062F\u0639\u0648\u0629 \u0644\u0644\u063A\u0631\u0641\u0629");
       };
     });
   }

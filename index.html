@@ -213,6 +213,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .dl3d{margin:10px 0;border-radius:18px;overflow:hidden;background:#121a2b;line-height:0;touch-action:manipulation}
 .dl3d-canvas{display:block;width:100%;height:auto;touch-action:manipulation}
 .turnbar .big.hot{color:#ff6b6b;letter-spacing:2px}
+.home3d{margin:6px 0 10px;border-radius:20px;overflow:hidden;background:#0d1220;line-height:0}
+.home3d-canvas{display:block;width:100%;height:auto}
 
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
@@ -286,9 +288,34 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (rep) t.repeat.set(rep[0], rep[1]);
     return t;
   }
-  function clothTex(THREE, size = 256, base2 = "#d94f5c") {
+  function woodTex(THREE, size = 256, base3 = "#7a4f2a") {
     return mkTex(THREE, size, (g, s) => {
-      g.fillStyle = base2;
+      g.fillStyle = base3;
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 220; i++) {
+        const y = Math.random() * s;
+        g.strokeStyle = `rgba(${rnd(40, 90) | 0},${rnd(25, 55) | 0},${rnd(10, 30) | 0},${rnd(0.05, 0.22)})`;
+        g.lineWidth = rnd(0.6, 2.4);
+        g.beginPath();
+        g.moveTo(0, y);
+        for (let x = 0; x <= s; x += 12) g.lineTo(x, y + Math.sin(x / s * 6 + i) * rnd(0.5, 3));
+        g.stroke();
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = Math.random() * s, y = Math.random() * s, r = rnd(3, 8);
+        const grd = g.createRadialGradient(x, y, 0, x, y, r);
+        grd.addColorStop(0, "rgba(35,20,8,0.55)");
+        grd.addColorStop(1, "rgba(35,20,8,0)");
+        g.fillStyle = grd;
+        g.beginPath();
+        g.arc(x, y, r, 0, 7);
+        g.fill();
+      }
+    }, [2, 2]);
+  }
+  function clothTex(THREE, size = 256, base3 = "#d94f5c") {
+    return mkTex(THREE, size, (g, s) => {
+      g.fillStyle = base3;
       g.fillRect(0, 0, s, s);
       for (let y = 0; y < s; y += 4) {
         g.fillStyle = `rgba(0,0,0,${y % 8 ? 0.06 : 0.13})`;
@@ -304,9 +331,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     }, [3, 3]);
   }
-  function leatherTex(THREE, size = 256, base2 = "#3a2b22") {
+  function leatherTex(THREE, size = 256, base3 = "#3a2b22") {
     return mkTex(THREE, size, (g, s) => {
-      g.fillStyle = base2;
+      g.fillStyle = base3;
       g.fillRect(0, 0, s, s);
       for (let i = 0; i < 2600; i++) {
         g.fillStyle = `rgba(${rnd(0, 40) | 0},${rnd(0, 30) | 0},${rnd(0, 20) | 0},${rnd(0.02, 0.14)})`;
@@ -325,9 +352,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     }, [2, 2]);
   }
-  function metalTex(THREE, size = 256, base2 = "#8a8f99") {
+  function metalTex(THREE, size = 256, base3 = "#8a8f99") {
     return mkTex(THREE, size, (g, s) => {
-      g.fillStyle = base2;
+      g.fillStyle = base3;
       g.fillRect(0, 0, s, s);
       for (let i = 0; i < 700; i++) {
         g.strokeStyle = `rgba(255,255,255,${rnd(0.02, 0.12)})`;
@@ -358,7 +385,26 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     }, [4, 4]);
   }
-  function envMap(THREE, renderer) {
+  function netTex(THREE, size = 256) {
+    const t = mkTex(THREE, size, (g, s) => {
+      g.clearRect(0, 0, s, s);
+      g.strokeStyle = "rgba(255,255,255,0.85)";
+      g.lineWidth = 1.2;
+      for (let i = 0; i <= s; i += 12) {
+        g.beginPath();
+        g.moveTo(i, 0);
+        g.lineTo(i, s);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(0, i);
+        g.lineTo(s, i);
+        g.stroke();
+      }
+    }, [4, 3]);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  function envMap2(THREE, renderer) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const s = new THREE.Scene();
     const geo = new THREE.SphereGeometry(50, 16, 12);
@@ -373,7 +419,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     pmrem.dispose();
     return rt.texture;
   }
-  function qualityLevel() {
+  function qualityLevel2() {
     const c = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 4;
     if (c <= 4 || mem <= 2) return "low";
@@ -384,6 +430,65 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var init_mats = __esm({
     "js/three/mats.js"() {
       rnd = (a, b) => a + Math.random() * (b - a);
+    }
+  });
+
+  // js/three/kit.js
+  function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(bg);
+    scene.environment = envMap2(THREE, renderer);
+    if (fog) scene.fog = new THREE.Fog(bg, fog[0], fog[1]);
+    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
+    const ENV = scene.environment;
+    const T = texSize();
+    const M = {
+      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, T, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      leather: (c) => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, T, c || "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
+      metal: (c) => new THREE.MeshStandardMaterial({ map: metalTex(THREE, T, c || "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
+      wood: (c) => new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, T, c || "#7a4f2a"), roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.6 }),
+      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, T), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 }),
+      net: () => new THREE.MeshStandardMaterial({ map: netTex(THREE, T), transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 }),
+      skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
+      glow: (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: 0.4, metalness: 0, envMap: ENV, envMapIntensity: 0.5 })
+    };
+    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
+    const key = new THREE.DirectionalLight(16773328, 1.35);
+    key.position.set(3.5, 7, 4.5);
+    key.castShadow = Q() !== "low";
+    const sm = Q() === "high" ? 1024 : 512;
+    key.shadow.mapSize.set(sm, sm);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 20;
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
+    key.shadow.camera.top = 6;
+    key.shadow.camera.bottom = -6;
+    key.shadow.bias = -7e-4;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(10470655, 0.3);
+    fill.position.set(-4, 3, 2);
+    scene.add(fill);
+    return { scene, cam, ENV, M, key };
+  }
+  function instanced(THREE, geo, mat, count, place) {
+    const m = new THREE.InstancedMesh(geo, mat, count);
+    const d = new THREE.Object3D();
+    for (let i = 0; i < count; i++) {
+      place(d, i);
+      d.updateMatrix();
+      m.setMatrixAt(i, d.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+    m.frustumCulled = false;
+    return m;
+  }
+  var Q, texSize;
+  var init_kit = __esm({
+    "js/three/kit.js"() {
+      init_mats();
+      Q = () => qualityLevel2();
+      texSize = () => Q() === "low" ? 128 : Q() === "mid" ? 256 : 512;
     }
   });
 
@@ -439,58 +544,37 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const h = Math.round(w * 0.72);
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
-    const Q = qualityLevel();
-    const TEX = Q === "low" ? 128 : Q === "mid" ? 256 : 512;
+    const Q2 = qualityLevel();
+    const TEX = Q2 === "low" ? 128 : Q2 === "mid" ? 256 : 512;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.85;
-    renderer.shadowMap.enabled = Q !== "low";
+    renderer.shadowMap.enabled = QL !== "low";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const ENV = envMap(THREE, renderer);
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(1186347);
-    scene.environment = ENV;
-    scene.fog = new THREE.Fog(1186347, 5.5, 13);
-    const M = {
-      cloth: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#b83a47"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
-      cloth2: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#c99a34"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
-      leather: new THREE.MeshStandardMaterial({ map: leatherTex(THREE, TEX, "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
-      metal: new THREE.MeshStandardMaterial({ map: metalTex(THREE, TEX, "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
-      skin: new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 })
+    const { scene, cam, M } = base2(THREE, renderer, { w, h, bg: 1186347, fog: [5.5, 13] });
+    const QL = Q2();
+    const MAT = {
+      cloth: M.cloth("#b83a47"),
+      cloth2: M.cloth("#c99a34"),
+      leather: M.leather(),
+      metal: M.metal(),
+      skin: M.skin()
     };
-    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
-    cam.position.set(0, 1.55, 4.4);
-    cam.lookAt(0, 0.95, 0);
-    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
-    const key = new THREE.DirectionalLight(16773328, 1.35);
-    key.position.set(3.5, 7, 4.5);
-    key.castShadow = Q !== "low";
-    key.shadow.mapSize.set(Q === "high" ? 1024 : 512, Q === "high" ? 1024 : 512);
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 20;
-    key.shadow.camera.left = -5;
-    key.shadow.camera.right = 5;
-    key.shadow.camera.top = 5;
-    key.shadow.camera.bottom = -5;
-    key.shadow.bias = -7e-4;
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(10470655, 0.3);
-    fill.position.set(-4, 3, 2);
-    scene.add(fill);
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 })
+      M.pitch()
     );
     ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = Q !== "low";
+    ground.receiveShadow = QL !== "low";
     scene.add(ground);
-    const left = cowboy(THREE, M);
+    const left = cowboy(THREE, MAT);
     left.position.set(-1.05, 0, 0);
     left.rotation.y = 0.45;
     left.scale.setScalar(1.15);
     scene.add(left);
-    const right = cowboy(THREE, Object.assign({}, M, { cloth: M.cloth2 }));
+    const right = cowboy(THREE, Object.assign({}, MAT, { cloth: MAT.cloth2 }));
     right.position.set(1.05, 0, 0);
     right.rotation.y = -0.45;
     right.scale.setScalar(1.15);
@@ -571,7 +655,86 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var init_duel3d = __esm({
     "js/three/duel3d.js"() {
       init_three_loader();
-      init_mats();
+      init_kit();
+    }
+  });
+
+  // js/three/home3d.js
+  var home3d_exports = {};
+  __export(home3d_exports, {
+    mountHome: () => mountHome
+  });
+  async function mountHome(host) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "home3d-canvas";
+    host.appendChild(canvas);
+    const w = Math.max(280, host.clientWidth || 340);
+    const h = 180;
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.85;
+    renderer.shadowMap.enabled = false;
+    const { scene, cam, M } = base2(THREE, renderer, { w, h, bg: 856608, fog: [6, 16] });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), M.pitch());
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 2.4), M.leather("#241a14"));
+    stand.position.set(0, 0.55, -4.2);
+    scene.add(stand);
+    const bodyGeo = new THREE.CapsuleGeometry(0.12, 0.22, 3, 8);
+    const crowd = instanced(THREE, bodyGeo, M.cloth("#4a5568"), 78, (d, i) => {
+      const row = Math.floor(i / 26), col = i % 26;
+      d.position.set(-6 + col * 0.48 + row % 2 * 0.12, 1.15 + row * 0.34, -4.2 - row * 0.5);
+      d.rotation.set(0, 0, 0);
+      d.scale.setScalar(0.9 + i * 37 % 20 / 100);
+    });
+    scene.add(crowd);
+    const tuft = new THREE.ConeGeometry(0.035, 0.16, 4);
+    const grass = instanced(THREE, tuft, M.pitch(), 240, (d, i) => {
+      d.position.set(-7 + i * 71 % 140 / 10, 0.08, -3 + i * 53 % 90 / 10);
+      d.rotation.set(0, i * 1.7 % 6.28, 0);
+      d.scale.setScalar(0.7 + i * 29 % 60 / 100);
+    });
+    scene.add(grass);
+    const orbs = [];
+    const orbCols = [16739179, 15975003, 5231045, 9133302, 3718648];
+    orbCols.forEach((c, i) => {
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), M.glow(c));
+      o.position.set(-2.6 + i * 1.3, 1.5 + i % 2 * 0.35, -0.6 - i % 3 * 0.6);
+      o.userData.base = o.position.y;
+      o.userData.ph = i * 1.1;
+      scene.add(o);
+      orbs.push(o);
+    });
+    cam.position.set(0, 2, 5.2);
+    cam.lookAt(0, 1.1, -1.5);
+    let raf = 0, t0 = performance.now(), disposed = false;
+    function frame(now) {
+      if (disposed) return;
+      const t = (now - t0) / 1e3;
+      cam.position.x = Math.sin(t * 0.25) * 0.5;
+      cam.lookAt(0, 1.1, -1.5);
+      orbs.forEach((o) => {
+        o.position.y = o.userData.base + Math.sin(t * 1.3 + o.userData.ph) * 0.12;
+      });
+      renderer.render(scene, cam);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return { canvas, dispose() {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      renderer.dispose();
+    } };
+  }
+  var init_home3d = __esm({
+    "js/three/home3d.js"() {
+      init_three_loader();
+      init_kit();
     }
   });
 
@@ -5971,6 +6134,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function started() {
     return listActs(R.data).some((a) => a.type === "deal");
   }
+  var HOME3D = null;
+  function mountHome3d() {
+    const host = document.getElementById("home3d");
+    if (!host) return;
+    if (HOME3D) {
+      if (HOME3D.canvas) host.appendChild(HOME3D.canvas);
+      return;
+    }
+    Promise.resolve().then(() => (init_home3d(), home3d_exports)).then((m) => m.mountHome(host)).then((inst) => {
+      HOME3D = inst;
+    }).catch(() => {
+      host.style.display = "none";
+    });
+  }
   function renderHome() {
     const games = GAMES.map((g) => `<div class="gcard">
       <div class="ico">${g.meta.emoji}</div>
@@ -5982,6 +6159,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <div class="grow"><b>${esc16(g.name)}</b><span>${esc16(g.tagline)}</span><div class="muted" style="font-size:12px">\u0642\u0631\u064A\u0628\u064B\u0627</div></div></div>`).join("");
     app.innerHTML = `
     <div class="brand"><div class="logo">\u{1F3B2}</div><div><h1>\u0633\u0647\u0631\u0629</h1><small>\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0635\u062D\u0627\u0628 \u2014 \u0643\u0648\u062F \u0648\u0627\u062D\u062F \u0648\u0643\u0644\u0646\u0627 \u0645\u0639 \u0628\u0639\u0636</small></div></div>
+    <div id="home3d" class="home3d"></div>
     <div class="panel col">
       <input id="name" maxlength="16" placeholder="\u0627\u0633\u0645\u0643" value="${esc16(me.name)}">
       <button class="primary wide" id="create">\u0627\u0639\u0645\u0644 \u063A\u0631\u0641\u0629 \u062C\u062F\u064A\u062F\u0629</button>
@@ -6021,6 +6199,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         openSolo(n.getAttribute("data-solo"));
       };
     });
+    mountHome3d();
   }
   var SOLO = null;
   async function openSolo(gameId) {

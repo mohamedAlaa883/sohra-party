@@ -7053,6 +7053,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div id="flist">${rows}</div>
   </div>`;
   }
+  function wireInviteBox() {
+    const box = document.getElementById("invlist");
+    if (!box) return;
+    box.querySelectorAll("[data-inv]").forEach((b) => {
+      b.onclick = () => {
+        if (!R.code) return toast("\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0623\u0648\u0644");
+        inviteFriend(b.getAttribute("data-inv"), R.code);
+        b.textContent = "\u0627\u062A\u0628\u0639\u062A\u062A \u2713";
+        b.disabled = true;
+        toast("\u0628\u0639\u062A\u0646\u0627\u0644\u0647 \u062F\u0639\u0648\u0629 \u0644\u0644\u063A\u0631\u0641\u0629");
+      };
+    });
+  }
   function wireFriends() {
     const box = document.getElementById("flist");
     if (!box) return;
@@ -7382,6 +7395,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
       return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc17(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
     }).join("");
+    const invRows = listFriends().filter((f) => f.uid !== me.uid && isOnline(f.uid) && roomOf(f.uid) !== code).map((f) => `<div class="frow"><span class="fdot on"></span><b>${esc17(f.name)}</b><button class="finvite" data-inv="${esc17(f.uid)}">\u062F\u0639\u0648\u0629</button></div>`).join("");
+    const invBox = invRows ? `<div class="panel fcard" style="margin-top:8px"><div class="sorow"><b>\u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643</b><span class="muted">${esc17(code)}</span></div><div id="invlist">${invRows}</div></div>` : "";
     app.innerHTML = `
     <div class="net" id="conn" style="display:none">\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0636\u0639\u064A\u0641\u2026 \u0628\u062D\u0627\u0648\u0644 \u0623\u0631\u062C\u0639</div>
     <div class="spread top">
@@ -7393,6 +7408,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <div class="chips">${chips}</div>
       <div class="actions" style="margin-top:10px"><div class="two">${voiceBtn}</div></div>
     </div>
+    ${invBox}
     <div id="game"></div>
     <div class="panel chatpanel">
       <div class="chatlist" id="chatlist">${chatMessages().map((m) => `<div class="chatmsg ${m.uid === me.uid ? "me" : ""}"><b>${esc17(m.name)}</b>${esc17(m.text)}</div>`).join("") || '<div class="muted">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645 \u2014 \u0627\u0628\u062F\u0623 \u0625\u0646\u062A</div>'}</div>
@@ -7419,6 +7435,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     };
     const micBtn = document.getElementById("mic");
     if (micBtn) micBtn.onclick = () => toggleMic();
+    wireInviteBox();
     paintConn();
     const chIn = document.getElementById("chatin");
     const chSend = document.getElementById("chatsend");

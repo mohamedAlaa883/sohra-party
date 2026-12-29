@@ -4532,11 +4532,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       clearInterval(el.__trTimer);
       el.__trTimer = null;
     }
-    if (playing && game.deadline && !betted) {
+    const roundKey = `${game.round}:${game.qStart}`;
+    if (el.__trKey !== roundKey) {
+      el.__trKey = roundKey;
+      el.__trStart = Date.now();
+    }
+    const roundEnd = (el.__trStart || Date.now()) + game.roundMs;
+    if (playing && !betted) {
       const bar = el.querySelector("#tr-bar");
       const num = el.querySelector("#tr-num");
       const tick = () => {
-        const left = Math.max(0, game.deadline - Date.now());
+        const left = Math.max(0, roundEnd - Date.now());
         const pct = Math.max(0, Math.min(1, left / game.roundMs));
         if (bar) bar.style.width = (pct * 100).toFixed(1) + "%";
         if (num) num.textContent = String(Math.ceil(left / 1e3));

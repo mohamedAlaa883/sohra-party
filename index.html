@@ -419,13 +419,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     pmrem.dispose();
     return rt.texture;
   }
-  function qualityLevel2() {
-    const c = navigator.hardwareConcurrency || 4;
-    const mem = navigator.deviceMemory || 4;
-    if (c <= 4 || mem <= 2) return "low";
-    if (c <= 6) return "mid";
-    return "high";
-  }
   var rnd;
   var init_mats = __esm({
     "js/three/mats.js"() {
@@ -434,6 +427,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   });
 
   // js/three/kit.js
+  function qualityLevel2() {
+    const c = typeof navigator !== "undefined" && navigator.hardwareConcurrency || 4;
+    const mem = typeof navigator !== "undefined" && navigator.deviceMemory || 4;
+    if (c <= 4 || mem <= 2) return "low";
+    if (c <= 6) return "mid";
+    return "high";
+  }
   function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(bg);

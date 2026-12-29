@@ -5344,7 +5344,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       this.dead = false;
       this.seq = 0;
       this.botActs = 0;
-      this.streak = { uid: null, n: 0 };
+      this.stall = 0;
+      this.stuck = false;
       this.ui = {};
       this.clock = Date.now();
       this.dealNow();
@@ -5413,8 +5414,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         toast: (m) => this.onToast(m),
         onNewGame: () => this.newGame()
       });
+      if (this.stuck) {
+        const bar = document.createElement("div");
+        bar.className = "actions";
+        bar.innerHTML = '<button class="primary wide" id="solo-stuck-new">\u0645\u0641\u064A\u0634 \u062D\u0631\u0643\u0629 \u2014 \u0627\u0628\u062F\u0623 \u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button>';
+        host.appendChild(bar);
+        const b = bar.querySelector("#solo-stuck-new");
+        if (b) b.onclick = () => this.newGame();
+      }
     }
     act(type, payload) {
+      this.stall = 0;
+      this.stuck = false;
       this.pushAct(ME, Object.assign({ type }, payload || {}));
       this.paint();
       this.schedule();
@@ -5437,6 +5448,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (this.dead) return;
       const st = this.view(ME);
       if (st.phase === "ended" || this.botActs > 260) {
+        this.stuck = false;
         this.paint();
         return;
       }
@@ -5454,15 +5466,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const bv = this.view(bot14.uid);
         const a = this.mod.bot(bv, { uid: bot14.uid, rng: this.rng, iAmSpy: bv.myRole === "spy" });
         if (!a) continue;
-        if (this.streak.uid === bot14.uid) this.streak.n += 1;
-        else this.streak = { uid: bot14.uid, n: 1 };
-        if (this.streak.n > 12) {
-          this.paint();
-          return;
-        }
+        const before = JSON.stringify(st);
         this.pushAct(bot14.uid, Object.assign({ type: a.type }, a.payload || {}));
         this.botActs += 1;
+        const after = JSON.stringify(this.view(ME));
+        this.stall = before === after ? this.stall + 1 : 0;
+        this.stuck = this.stall > 6;
         this.paint();
+        if (this.stuck) return;
         this.schedule();
         return;
       }
@@ -5471,7 +5482,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     newGame() {
       this.clearTimers();
       this.botActs = 0;
-      this.streak = { uid: null, n: 0 };
+      this.stall = 0;
+      this.stuck = false;
       this.seq = 0;
       this.dealNow();
       this.paint();

@@ -273,16 +273,129 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
+  // js/three/mats.js
+  function mkTex(THREE, size, draw, rep) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    draw(g, size);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    if (rep) t.repeat.set(rep[0], rep[1]);
+    return t;
+  }
+  function clothTex(THREE, size = 256, base2 = "#d94f5c") {
+    return mkTex(THREE, size, (g, s) => {
+      g.fillStyle = base2;
+      g.fillRect(0, 0, s, s);
+      for (let y = 0; y < s; y += 4) {
+        g.fillStyle = `rgba(0,0,0,${y % 8 ? 0.06 : 0.13})`;
+        g.fillRect(0, y, s, 2);
+      }
+      for (let x = 0; x < s; x += 4) {
+        g.fillStyle = `rgba(255,255,255,${x % 8 ? 0.04 : 0.09})`;
+        g.fillRect(x, 0, 2, s);
+      }
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = `rgba(0,0,0,${Math.random() * 0.07})`;
+        g.fillRect(Math.random() * s, Math.random() * s, 1, 1);
+      }
+    }, [3, 3]);
+  }
+  function leatherTex(THREE, size = 256, base2 = "#3a2b22") {
+    return mkTex(THREE, size, (g, s) => {
+      g.fillStyle = base2;
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 2600; i++) {
+        g.fillStyle = `rgba(${rnd(0, 40) | 0},${rnd(0, 30) | 0},${rnd(0, 20) | 0},${rnd(0.02, 0.14)})`;
+        g.beginPath();
+        g.arc(Math.random() * s, Math.random() * s, rnd(0.5, 2.4), 0, 7);
+        g.fill();
+      }
+      for (let i = 0; i < 60; i++) {
+        g.strokeStyle = `rgba(255,235,210,${rnd(0.02, 0.06)})`;
+        g.lineWidth = 1;
+        const x = Math.random() * s, y = Math.random() * s;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + rnd(-14, 14), y + rnd(-14, 14));
+        g.stroke();
+      }
+    }, [2, 2]);
+  }
+  function metalTex(THREE, size = 256, base2 = "#8a8f99") {
+    return mkTex(THREE, size, (g, s) => {
+      g.fillStyle = base2;
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 700; i++) {
+        g.strokeStyle = `rgba(255,255,255,${rnd(0.02, 0.12)})`;
+        g.lineWidth = rnd(0.4, 1.2);
+        const y = Math.random() * s;
+        g.beginPath();
+        g.moveTo(Math.random() * s, y);
+        g.lineTo(Math.random() * s, y + rnd(-2, 2));
+        g.stroke();
+      }
+      for (let i = 0; i < 300; i++) {
+        g.fillStyle = `rgba(0,0,0,${rnd(0.03, 0.16)})`;
+        g.fillRect(Math.random() * s, Math.random() * s, rnd(1, 3), rnd(1, 3));
+      }
+    }, [1, 1]);
+  }
+  function pitchTex(THREE, size = 256) {
+    return mkTex(THREE, size, (g, s) => {
+      g.fillStyle = "#2f6b34";
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 5; i++) {
+        g.fillStyle = i % 2 ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.06)";
+        g.fillRect(0, i * s / 5, s, s / 10);
+      }
+      for (let i = 0; i < 9e3; i++) {
+        g.fillStyle = `rgba(${rnd(20, 90) | 0},${rnd(80, 160) | 0},${rnd(30, 80) | 0},${rnd(0.05, 0.3)})`;
+        g.fillRect(Math.random() * s, Math.random() * s, 1, rnd(1, 3));
+      }
+    }, [4, 4]);
+  }
+  function envMap(THREE, renderer) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const s = new THREE.Scene();
+    const geo = new THREE.SphereGeometry(50, 16, 12);
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: { top: { value: new THREE.Color(10470655) }, bot: { value: new THREE.Color(1712438) } },
+      vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: "varying vec3 vP; uniform vec3 top; uniform vec3 bot; void main(){ float h = clamp(vP.y/50.0*0.5+0.5,0.0,1.0); gl_FragColor = vec4(mix(bot,top,h),1.0); }"
+    });
+    s.add(new THREE.Mesh(geo, mat));
+    const rt = pmrem.fromScene(s, 0.04);
+    pmrem.dispose();
+    return rt.texture;
+  }
+  function qualityLevel() {
+    const c = navigator.hardwareConcurrency || 4;
+    const mem = navigator.deviceMemory || 4;
+    if (c <= 4 || mem <= 2) return "low";
+    if (c <= 6) return "mid";
+    return "high";
+  }
+  var rnd;
+  var init_mats = __esm({
+    "js/three/mats.js"() {
+      rnd = (a, b) => a + Math.random() * (b - a);
+    }
+  });
+
   // js/three/duel3d.js
   var duel3d_exports = {};
   __export(duel3d_exports, {
     mountDuel: () => mountDuel
   });
-  function cowboy(THREE, color) {
+  function cowboy(THREE, M) {
     const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05 });
-    const skin = new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.8 });
-    const dark = new THREE.MeshStandardMaterial({ color: 2830138, roughness: 0.9 });
+    const mat = M.cloth;
+    const skin = M.skin;
+    const dark = M.leather;
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.55, 4, 10), mat);
     body.position.y = 0.75;
     g.add(body);
@@ -305,7 +418,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.3, 3, 8), mat);
     upper.position.y = -0.16;
     arm.add(upper);
-    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.26), dark);
+    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.26), M.metal);
     gun.position.set(0, -0.34, 0.12);
     arm.add(gun);
     const flash = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 16765286 }));
@@ -325,30 +438,58 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const h = Math.round(w * 0.72);
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
+    const Q = qualityLevel();
+    const TEX = Q === "low" ? 128 : Q === "mid" ? 256 : 512;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = Q !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const ENV = envMap(THREE, renderer);
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(1186347);
-    scene.fog = new THREE.Fog(1186347, 8, 20);
+    scene.environment = ENV;
+    scene.fog = new THREE.Fog(1186347, 9, 22);
+    const M = {
+      cloth: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#d94f5c"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      cloth2: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#f3c25b"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      leather: new THREE.MeshStandardMaterial({ map: leatherTex(THREE, TEX, "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
+      metal: new THREE.MeshStandardMaterial({ map: metalTex(THREE, TEX, "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
+      skin: new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 })
+    };
     const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
     cam.position.set(0, 1.55, 4.4);
     cam.lookAt(0, 0.95, 0);
-    scene.add(new THREE.HemisphereLight(12571903, 2761267, 1.15));
-    const sun = new THREE.DirectionalLight(16773328, 1.1);
-    sun.position.set(3, 6, 4);
-    scene.add(sun);
+    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.9));
+    const key = new THREE.DirectionalLight(16773328, 2.1);
+    key.position.set(3.5, 7, 4.5);
+    key.castShadow = Q !== "low";
+    key.shadow.mapSize.set(Q === "high" ? 1024 : 512, Q === "high" ? 1024 : 512);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 20;
+    key.shadow.camera.left = -5;
+    key.shadow.camera.right = 5;
+    key.shadow.camera.top = 5;
+    key.shadow.camera.bottom = -5;
+    key.shadow.bias = -7e-4;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(10470655, 0.45);
+    fill.position.set(-4, 3, 2);
+    scene.add(fill);
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshStandardMaterial({ color: 1778744, roughness: 1 })
+      new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 9411507, roughness: 0.95, metalness: 0, envMap: ENV, envMapIntensity: 0.25 })
     );
     ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = Q !== "low";
     scene.add(ground);
-    const left = cowboy(THREE, 14241628);
+    const left = cowboy(THREE, M);
     left.position.set(-1.05, 0, 0);
     left.rotation.y = 0.45;
     left.scale.setScalar(1.15);
     scene.add(left);
-    const right = cowboy(THREE, 15975003);
+    const right = cowboy(THREE, Object.assign({}, M, { cloth: M.cloth2 }));
     right.position.set(1.05, 0, 0);
     right.rotation.y = -0.45;
     right.scale.setScalar(1.15);
@@ -429,6 +570,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var init_duel3d = __esm({
     "js/three/duel3d.js"() {
       init_three_loader();
+      init_mats();
     }
   });
 
@@ -3164,7 +3306,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const n = (q.a || []).length;
       if (n < 2) return q;
       let s = hash(q.q + "|" + n);
-      const rnd = () => {
+      const rnd2 = () => {
         s = s + 1831565813 >>> 0;
         let t = s;
         t = Math.imul(t ^ t >>> 15, t | 1);
@@ -3173,7 +3315,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       };
       const order = Array.from({ length: n }, (_, i) => i);
       for (let i = n - 1; i > 0; i--) {
-        const j = Math.floor(rnd() * (i + 1));
+        const j = Math.floor(rnd2() * (i + 1));
         const x = order[i];
         order[i] = order[j];
         order[j] = x;
@@ -3187,7 +3329,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function seededDeck(list, seed) {
     const deck = list.map((_, i) => i);
     let s = seed >>> 0 || 1;
-    const rnd = () => {
+    const rnd2 = () => {
       s = s + 1831565813 >>> 0;
       let t = s;
       t = Math.imul(t ^ t >>> 15, t | 1);
@@ -3195,7 +3337,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
     for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
+      const j = Math.floor(rnd2() * (i + 1));
       const x = deck[i];
       deck[i] = deck[j];
       deck[j] = x;
@@ -3446,7 +3588,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var shuffled = (list, seed) => {
     const deck = list.map(indexOf);
     let s = seed || 1;
-    const rnd = () => {
+    const rnd2 = () => {
       s = s + 1831565813 >>> 0;
       let t = s;
       t = Math.imul(t ^ t >>> 15, t | 1);
@@ -3454,7 +3596,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
     for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
+      const j = Math.floor(rnd2() * (i + 1));
       const x = deck[i];
       deck[i] = deck[j];
       deck[j] = x;

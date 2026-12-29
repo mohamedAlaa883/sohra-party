@@ -221,6 +221,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .timerbar{position:absolute;inset-inline-start:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#4fd1c5,#f3c25b 65%,#ef5b6b);transition:width .25s linear}
 .timernum{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0b1020}
 
+/* دردشة الغرفة */
+.chatpanel{margin-top:12px;padding:10px}
+.chatlist{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;text-align:start}
+.chatmsg{font-size:13px;line-height:1.45;color:var(--txt);background:var(--card2);border-radius:12px;padding:6px 10px;max-width:88%;align-self:flex-start;word-break:break-word}
+.chatmsg b{color:var(--gold);margin-inline-end:6px;font-size:12px}
+.chatmsg.me{align-self:flex-end;background:#2a2414;border:1px solid var(--gold)}
+.chatrow{display:flex;gap:8px}
+.chatrow input{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt)}
+.chatrow button{padding:10px 16px;border-radius:12px;border:0;background:var(--gold);color:#1a1205;font-weight:800}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -6966,6 +6976,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       toast(e.message === "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D \u0628\u0627\u0644\u062D\u0631\u0643\u0629 \u062F\u064A" : e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u0639\u062A");
     }
   }
+  function chatMessages() {
+    const out = [];
+    const A = R.data && R.data.acts || {};
+    const names = {};
+    for (const [uid, p] of Object.entries(R.data && R.data.players || {})) names[uid] = p && p.name || "\u0644\u0627\u0639\u0628";
+    for (const uid of Object.keys(A)) {
+      const m = A[uid] || {};
+      for (const seq of Object.keys(m)) {
+        const a = m[seq];
+        if (a && a.type === "chat" && a.text) out.push({ uid, text: String(a.text).slice(0, 200), ts: Number(a.ts) || 0, name: names[uid] || "\u0644\u0627\u0639\u0628" });
+      }
+    }
+    out.sort((x, y) => x.ts - y.ts);
+    return out.slice(-30);
+  }
   function renderRoom() {
     if (!R.code || !R.data) return;
     const code = R.code;
@@ -6994,6 +7019,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <div class="actions" style="margin-top:10px"><div class="two">${voiceBtn}</div></div>
     </div>
     <div id="game"></div>
+    <div class="panel chatpanel">
+      <div class="chatlist" id="chatlist">${chatMessages().map((m) => `<div class="chatmsg ${m.uid === me.uid ? "me" : ""}"><b>${esc17(m.name)}</b>${esc17(m.text)}</div>`).join("") || '<div class="muted">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645 \u2014 \u0627\u0628\u062F\u0623 \u0625\u0646\u062A</div>'}</div>
+      <div class="chatrow">
+        <input id="chatin" maxlength="200" placeholder="\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u0629\u2026" value="${esc17(R.ui.chatDraft || "")}">
+        <button id="chatsend">\u0625\u0631\u0633\u0627\u0644</button>
+      </div>
+    </div>
   `;
     document.getElementById("leave").onclick = () => {
       if (confirm("\u062A\u062E\u0631\u062C \u0645\u0646 \u0627\u0644\u063A\u0631\u0641\u0629\u061F")) leave();
@@ -7013,6 +7045,30 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const micBtn = document.getElementById("mic");
     if (micBtn) micBtn.onclick = () => toggleMic();
     paintConn();
+    const chIn = document.getElementById("chatin");
+    const chSend = document.getElementById("chatsend");
+    const chList = document.getElementById("chatlist");
+    if (chList) chList.scrollTop = chList.scrollHeight;
+    if (chIn) {
+      chIn.oninput = () => {
+        R.ui.chatDraft = chIn.value;
+      };
+      chIn.onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (chSend) chSend.click();
+        }
+      };
+    }
+    if (chSend && chIn) {
+      chSend.onclick = () => {
+        const t = chIn.value.trim();
+        if (!t) return;
+        chIn.value = "";
+        R.ui.chatDraft = "";
+        sendAct("chat", { text: t });
+      };
+    }
     const gameEl = document.getElementById("game");
     if (inGame) {
       mod.render(gameEl, {

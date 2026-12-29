@@ -483,6 +483,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     m.frustumCulled = false;
     return m;
   }
+  function mirrorInto(THREE, scene, obj, { y = 0, opacity = 0.32 } = {}) {
+    const g = obj.clone(true);
+    g.scale.y *= -1;
+    g.position.y = 2 * y - obj.position.y;
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      o.material.transparent = true;
+      o.material.opacity = opacity;
+      o.material.depthWrite = false;
+    });
+    scene.add(g);
+    return g;
+  }
   var Q, texSize;
   var init_kit = __esm({
     "js/three/kit.js"() {
@@ -562,10 +576,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       metal: M.metal(),
       skin: M.skin()
     };
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 40),
-      M.pitch()
-    );
+    const groundMat = M.pitch();
+    groundMat.transparent = true;
+    groundMat.opacity = 0.92;
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = QL !== "low";
     scene.add(ground);
@@ -579,6 +593,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     right.rotation.y = -0.45;
     right.scale.setScalar(1.15);
     scene.add(right);
+    if (QL !== "low") {
+      mirrorInto(THREE, scene, left, { y: 0, opacity: 0.26 });
+      mirrorInto(THREE, scene, right, { y: 0, opacity: 0.26 });
+    }
     let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
     let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
     let lowFps = 0, last = t0;
@@ -670,7 +688,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.className = "home3d-canvas";
     host.appendChild(canvas);
     const w = Math.max(280, host.clientWidth || 340);
-    const h = 190;
+    const h = Math.round(Math.min(340, Math.max(230, w * 0.62)));
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     canvas.style.width = w + "px";
@@ -678,21 +696,36 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.85;
     renderer.shadowMap.enabled = false;
-    const { scene, cam, M } = base2(THREE, renderer, { w, h, bg: 856608, fog: [6, 16] });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), M.pitch());
+    const { scene, cam, M } = base2(THREE, renderer, { w, h, bg: 856608, fog: [9, 26] });
+    scene.add(new THREE.HemisphereLight(13623551, 2831176, 1.5));
+    const top = new THREE.SpotLight(16777215, 90, 24, 0.85, 0.45, 1.6);
+    top.position.set(0, 7.5, 1.5);
+    top.target.position.set(0, 1, -4);
+    scene.add(top);
+    scene.add(top.target);
+    const warm = new THREE.PointLight(16767392, 22, 14, 2);
+    warm.position.set(-3, 3.4, 1.5);
+    scene.add(warm);
+    const floorMat = M.pitch();
+    floorMat.color = new THREE.Color(16777215);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 2.4), M.leather("#241a14"));
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 2.4), M.wood("#8a6236"));
     stand.position.set(0, 0.55, -4.2);
     scene.add(stand);
     const bodyGeo = new THREE.CapsuleGeometry(0.12, 0.22, 3, 8);
-    const crowd = instanced(THREE, bodyGeo, M.cloth("#4a5568"), 78, (d, i) => {
-      const row = Math.floor(i / 26), col = i % 26;
-      d.position.set(-6 + col * 0.48 + row % 2 * 0.12, 1.15 + row * 0.34, -4.2 - row * 0.5);
-      d.rotation.set(0, 0, 0);
-      d.scale.setScalar(1.35 + i * 37 % 20 / 100);
+    const shirtCols = ["#e05a63", "#f0b93f", "#49b8a6", "#7b6cf6", "#4aa3e8", "#e08a3c"];
+    shirtCols.forEach((col, ci) => {
+      const c = instanced(THREE, bodyGeo, M.cloth(col), 13, (d, i) => {
+        const n = ci * 13 + i;
+        const row = Math.floor(n / 26), colI = n % 26;
+        d.position.set(-6 + colI * 0.48 + row % 2 * 0.12, 1.2 + row * 0.34, -4.15 - row * 0.5);
+        d.rotation.set(0, 0, 0);
+        d.scale.setScalar(1.4 + n * 37 % 20 / 100);
+      });
+      scene.add(c);
     });
-    scene.add(crowd);
     const tuft = new THREE.ConeGeometry(0.035, 0.16, 4);
     const grass = instanced(THREE, tuft, M.pitch(), 240, (d, i) => {
       d.position.set(-7 + i * 71 % 140 / 10, 0.08, -3 + i * 53 % 90 / 10);
@@ -703,7 +736,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const orbs = [];
     const orbCols = [16739179, 15975003, 5231045, 9133302, 3718648];
     orbCols.forEach((c, i) => {
-      const o = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), M.glow(c));
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), M.glow(c));
       o.position.set(-2.2 + i * 1.1, 1.75 + i % 2 * 0.3, -0.9 - i % 3 * 0.5);
       o.userData.base = o.position.y;
       o.userData.ph = i * 1.1;

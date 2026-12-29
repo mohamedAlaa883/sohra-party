@@ -736,21 +736,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const orbs = [];
     const orbCols = [16739179, 15975003, 5231045, 9133302, 3718648];
     orbCols.forEach((c, i) => {
-      const o = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), M.glow(c));
-      o.position.set(-2.2 + i * 1.1, 1.75 + i % 2 * 0.3, -0.9 - i % 3 * 0.5);
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), M.glow(c));
+      o.position.set(-2.2 + i * 1.1, 2.55 + i % 2 * 0.35, -2.2 - i % 3 * 0.5);
       o.userData.base = o.position.y;
       o.userData.ph = i * 1.1;
       scene.add(o);
       orbs.push(o);
     });
-    cam.position.set(0, 1.9, 4.4);
-    cam.lookAt(0, 1.25, -1.8);
+    cam.position.set(0, 2.7, 6.2);
+    cam.lookAt(0, 1.45, -3);
     let raf = 0, t0 = performance.now(), disposed = false;
     function frame(now) {
       if (disposed) return;
       const t = (now - t0) / 1e3;
-      cam.position.x = Math.sin(t * 0.25) * 0.5;
-      cam.lookAt(0, 1.1, -1.5);
+      cam.position.x = Math.sin(t * 0.25) * 0.55;
+      cam.lookAt(0, 1.45, -3);
       orbs.forEach((o) => {
         o.position.y = o.userData.base + Math.sin(t * 1.3 + o.userData.ph) * 0.12;
       });

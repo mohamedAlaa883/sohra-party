@@ -532,8 +532,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = QL !== "low";
     scene.add(ground);
-    const arenaMat = M.pitch();
-    arenaMat.color = new THREE.Color(10135229);
+    const arenaMat = new THREE.MeshStandardMaterial({ color: 11569758, roughness: 0.9, metalness: 0, envMap: ENV, envMapIntensity: 0.25 });
     const arena = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.05, 40), arenaMat);
     arena.position.y = 0.02;
     arena.receiveShadow = QL !== "low";

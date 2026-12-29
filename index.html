@@ -426,86 +426,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
-  // js/three/kit.js
-  function qualityLevel() {
-    const c = typeof navigator !== "undefined" && navigator.hardwareConcurrency || 4;
-    const mem = typeof navigator !== "undefined" && navigator.deviceMemory || 4;
-    if (c <= 4 || mem <= 2) return "low";
-    if (c <= 6) return "mid";
-    return "high";
-  }
-  function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(bg);
-    scene.environment = envMap(THREE, renderer);
-    if (fog) scene.fog = new THREE.Fog(bg, fog[0], fog[1]);
-    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
-    const ENV = scene.environment;
-    const T = texSize();
-    const M = {
-      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, T, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
-      leather: (c) => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, T, c || "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
-      metal: (c) => new THREE.MeshStandardMaterial({ map: metalTex(THREE, T, c || "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
-      wood: (c) => new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, T, c || "#7a4f2a"), roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.6 }),
-      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, T), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 }),
-      net: () => new THREE.MeshStandardMaterial({ map: netTex(THREE, T), transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 }),
-      skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
-      glow: (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: 0.4, metalness: 0, envMap: ENV, envMapIntensity: 0.5 })
-    };
-    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
-    const key = new THREE.DirectionalLight(16773328, 1.35);
-    key.position.set(3.5, 7, 4.5);
-    key.castShadow = Q() !== "low";
-    const sm = Q() === "high" ? 1024 : 512;
-    key.shadow.mapSize.set(sm, sm);
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 20;
-    key.shadow.camera.left = -6;
-    key.shadow.camera.right = 6;
-    key.shadow.camera.top = 6;
-    key.shadow.camera.bottom = -6;
-    key.shadow.bias = -7e-4;
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(10470655, 0.3);
-    fill.position.set(-4, 3, 2);
-    scene.add(fill);
-    return { scene, cam, ENV, M, key };
-  }
-  function instanced(THREE, geo, mat, count, place) {
-    const m = new THREE.InstancedMesh(geo, mat, count);
-    const d = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      place(d, i);
-      d.updateMatrix();
-      m.setMatrixAt(i, d.matrix);
-    }
-    m.instanceMatrix.needsUpdate = true;
-    m.frustumCulled = false;
-    return m;
-  }
-  function mirrorInto(THREE, scene, obj, { y = 0, opacity = 0.32 } = {}) {
-    const g = obj.clone(true);
-    g.scale.y *= -1;
-    g.position.y = 2 * y - obj.position.y;
-    g.traverse((o) => {
-      if (!o.isMesh) return;
-      o.material = o.material.clone();
-      o.material.transparent = true;
-      o.material.opacity = opacity;
-      o.material.depthWrite = false;
-    });
-    scene.add(g);
-    return g;
-  }
-  var Q, texSize;
-  var init_kit = __esm({
-    "js/three/kit.js"() {
-      init_mats();
-      Q = () => qualityLevel();
-      texSize = () => Q() === "low" ? 128 : Q() === "mid" ? 256 : 512;
-    }
-  });
-
   // js/three/duel3d.js
   var duel3d_exports = {};
   __export(duel3d_exports, {
@@ -556,7 +476,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     host.appendChild(canvas);
     const w = Math.max(280, host.clientWidth || 340);
     const h = Math.round(w * 0.72);
-    const QL = Q();
+    const cores = navigator.hardwareConcurrency || 4;
+    const QL = cores <= 4 ? "low" : cores <= 6 ? "mid" : "high";
+    const TEX = QL === "low" ? 128 : QL === "mid" ? 256 : 512;
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -565,7 +487,29 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
-    const { scene, cam, M } = base2(THREE, renderer, { w, h, bg: 1186347, fog: [5.5, 13] });
+    const ENV = envMap(THREE, renderer);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(1186347);
+    scene.environment = ENV;
+    scene.fog = new THREE.Fog(1186347, 5.5, 13);
+    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
+    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
+    const key = new THREE.DirectionalLight(16773328, 1.35);
+    key.position.set(3.5, 7, 4.5);
+    key.castShadow = QL !== "low";
+    key.shadow.mapSize.set(QL === "high" ? 1024 : 512, QL === "high" ? 1024 : 512);
+    key.shadow.bias = -7e-4;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(10470655, 0.3);
+    fill.position.set(-4, 3, 2);
+    scene.add(fill);
+    const M = {
+      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      leather: () => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, TEX, "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
+      metal: () => new THREE.MeshStandardMaterial({ map: metalTex(THREE, TEX, "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
+      skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
+      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 })
+    };
     const MAT = {
       cloth: M.cloth("#b83a47"),
       cloth2: M.cloth("#c99a34"),
@@ -591,8 +535,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     right.scale.setScalar(1.15);
     scene.add(right);
     if (QL !== "low") {
-      mirrorInto(THREE, scene, left, { y: 0, opacity: 0.26 });
-      mirrorInto(THREE, scene, right, { y: 0, opacity: 0.26 });
+      for (const src of [left, right]) {
+        const g2 = src.clone(true);
+        g2.scale.y *= -1;
+        g2.position.y = -src.position.y;
+        g2.traverse((o) => {
+          if (!o.isMesh) return;
+          o.material = o.material.clone();
+          o.material.transparent = true;
+          o.material.opacity = 0.26;
+          o.material.depthWrite = false;
+        });
+        scene.add(g2);
+      }
     }
     let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
     let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
@@ -670,7 +625,73 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var init_duel3d = __esm({
     "js/three/duel3d.js"() {
       init_three_loader();
-      init_kit();
+      init_mats();
+    }
+  });
+
+  // js/three/kit.js
+  function qualityLevel() {
+    const c = typeof navigator !== "undefined" && navigator.hardwareConcurrency || 4;
+    const mem = typeof navigator !== "undefined" && navigator.deviceMemory || 4;
+    if (c <= 4 || mem <= 2) return "low";
+    if (c <= 6) return "mid";
+    return "high";
+  }
+  function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(bg);
+    scene.environment = envMap(THREE, renderer);
+    if (fog) scene.fog = new THREE.Fog(bg, fog[0], fog[1]);
+    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
+    const ENV = scene.environment;
+    const T = texSize();
+    const M = {
+      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, T, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      leather: (c) => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, T, c || "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
+      metal: (c) => new THREE.MeshStandardMaterial({ map: metalTex(THREE, T, c || "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
+      wood: (c) => new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, T, c || "#7a4f2a"), roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.6 }),
+      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, T), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 }),
+      net: () => new THREE.MeshStandardMaterial({ map: netTex(THREE, T), transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 }),
+      skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
+      glow: (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: 0.4, metalness: 0, envMap: ENV, envMapIntensity: 0.5 })
+    };
+    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
+    const key = new THREE.DirectionalLight(16773328, 1.35);
+    key.position.set(3.5, 7, 4.5);
+    key.castShadow = Q() !== "low";
+    const sm = Q() === "high" ? 1024 : 512;
+    key.shadow.mapSize.set(sm, sm);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 20;
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
+    key.shadow.camera.top = 6;
+    key.shadow.camera.bottom = -6;
+    key.shadow.bias = -7e-4;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(10470655, 0.3);
+    fill.position.set(-4, 3, 2);
+    scene.add(fill);
+    return { scene, cam, ENV, M, key };
+  }
+  function instanced(THREE, geo, mat, count, place) {
+    const m = new THREE.InstancedMesh(geo, mat, count);
+    const d = new THREE.Object3D();
+    for (let i = 0; i < count; i++) {
+      place(d, i);
+      d.updateMatrix();
+      m.setMatrixAt(i, d.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+    m.frustumCulled = false;
+    return m;
+  }
+  var Q, texSize;
+  var init_kit = __esm({
+    "js/three/kit.js"() {
+      init_mats();
+      Q = () => qualityLevel();
+      texSize = () => Q() === "low" ? 128 : Q() === "mid" ? 256 : 512;
     }
   });
 

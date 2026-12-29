@@ -209,6 +209,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .snkcell.sn{background:#3a1c22;border-color:#7a2f3a}
 .snkcell.ld{background:#1e3326;border-color:#2f6b45}
 
+/* ---------- مشاهد 3D ---------- */
+.dl3d{margin:10px 0;border-radius:18px;overflow:hidden;background:#121a2b;line-height:0;touch-action:manipulation}
+.dl3d-canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.turnbar .big.hot{color:#ff6b6b;letter-spacing:2px}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -220,10 +225,210 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <script>
 (() => {
   var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __esm = (fn, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
+  };
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
   };
+
+  // js/three/three-loader.js
+  function loadThree() {
+    if (!P) {
+      P = (async () => {
+        let err = null;
+        for (const u of URLS) {
+          try {
+            return await import(u);
+          } catch (e) {
+            err = e;
+          }
+        }
+        P = null;
+        throw err || new Error("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062D\u0645\u0651\u0644 \u0645\u062D\u0631\u0643 \u0627\u0644\u06403D");
+      })();
+    }
+    return P;
+  }
+  function makeRenderer(THREE, canvas) {
+    const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    return r;
+  }
+  var P, URLS;
+  var init_three_loader = __esm({
+    "js/three/three-loader.js"() {
+      P = null;
+      URLS = [
+        "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+        "https://unpkg.com/three@0.160.1/build/three.module.js"
+      ];
+    }
+  });
+
+  // js/three/duel3d.js
+  var duel3d_exports = {};
+  __export(duel3d_exports, {
+    mountDuel: () => mountDuel
+  });
+  function cowboy(THREE, color) {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05 });
+    const skin = new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.8 });
+    const dark = new THREE.MeshStandardMaterial({ color: 2830138, roughness: 0.9 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.55, 4, 10), mat);
+    body.position.y = 0.75;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), skin);
+    head.position.y = 1.32;
+    g.add(head);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 16), dark);
+    brim.position.y = 1.45;
+    g.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.16, 14), dark);
+    crown.position.y = 1.54;
+    g.add(crown);
+    for (const dx of [-0.11, 0.11]) {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.4, 3, 8), dark);
+      leg.position.set(dx, 0.32, 0);
+      g.add(leg);
+    }
+    const arm = new THREE.Group();
+    arm.position.set(0.24, 1.05, 0);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.3, 3, 8), mat);
+    upper.position.y = -0.16;
+    arm.add(upper);
+    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.26), dark);
+    gun.position.set(0, -0.34, 0.12);
+    arm.add(gun);
+    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 16765286 }));
+    flash.position.set(0, -0.34, 0.28);
+    flash.visible = false;
+    arm.add(flash);
+    g.add(arm);
+    g.userData = { arm, flash, baseY: 0 };
+    return g;
+  }
+  async function mountDuel(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "dl3d-canvas";
+    host.appendChild(canvas);
+    const w = Math.max(280, host.clientWidth || 340);
+    const h = Math.round(w * 0.72);
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(1186347);
+    scene.fog = new THREE.Fog(1186347, 8, 20);
+    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
+    cam.position.set(0, 2.1, 6.4);
+    cam.lookAt(0, 1.1, 0);
+    scene.add(new THREE.HemisphereLight(12571903, 2761267, 1.15));
+    const sun = new THREE.DirectionalLight(16773328, 1.1);
+    sun.position.set(3, 6, 4);
+    scene.add(sun);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color: 1778744, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+    const left = cowboy(THREE, 14241628);
+    left.position.set(-1.5, 0, 0);
+    left.rotation.y = 0.35;
+    scene.add(left);
+    const right = cowboy(THREE, 15975003);
+    right.position.set(1.5, 0, 0);
+    right.rotation.y = -0.35;
+    scene.add(right);
+    let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
+    let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
+    let lowFps = 0, last = t0;
+    function setState(s) {
+      const prev = state;
+      state = Object.assign({}, state, s);
+      if (state.drawn && !prev.drawn) {
+        flashBurst(state.drawn === "left" ? left : right);
+        beep(state.drawn === "left" ? 880 : 660);
+      }
+    }
+    function flashBurst(g) {
+      const f = g.userData.flash;
+      f.visible = true;
+      setTimeout(() => {
+        f.visible = false;
+      }, 110);
+    }
+    let ac = null;
+    function beep(freq) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "square";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.06, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(1e-3, ac.currentTime + 0.14);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start();
+        o.stop(ac.currentTime + 0.15);
+      } catch (e) {
+      }
+    }
+    function frame(now) {
+      if (disposed) return;
+      const dt = Math.min(0.05, (now - last) / 1e3);
+      last = now;
+      const t = (now - t0) / 1e3;
+      left.position.y = Math.sin(t * 1.6) * 0.012;
+      right.position.y = Math.sin(t * 1.6 + 1.2) * 0.012;
+      const targetL = state.drawn === "left" ? -1.9 : state.signal ? -0.15 : 0.05;
+      const targetR = state.drawn === "right" ? -1.9 : state.signal ? -0.15 : 0.05;
+      armL += (targetL - armL) * Math.min(1, dt * 14);
+      armR += (targetR - armR) * Math.min(1, dt * 14);
+      left.userData.arm.rotation.x = armL;
+      right.userData.arm.rotation.x = armR;
+      renderer.render(scene, cam);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    setTimeout(() => {
+      if (disposed) return;
+      if (lowFps > 0) renderer.setPixelRatio(1);
+    }, 2500);
+    function tap() {
+      if (opts.onTap) opts.onTap();
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      tap();
+    }, { passive: false });
+    return {
+      canvas,
+      setState,
+      dispose() {
+        disposed = true;
+        cancelAnimationFrame(raf);
+        renderer.dispose();
+      }
+    };
+  }
+  var init_duel3d = __esm({
+    "js/three/duel3d.js"() {
+      init_three_loader();
+    }
+  });
 
   // js/net.js
   var LS = {
@@ -4457,6 +4662,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           pushLog(st, "\u0627\u0633\u062D\u0628! \u{1F920}");
           continue;
         }
+        if (a.type === "early" && !st.signalAt && !st.drawn && st.order.includes(a.by)) {
+          const opp = other(st, a.by);
+          st.scores[opp] = (st.scores[opp] || 0) + 1;
+          st.last = { round: st.round, by: opp, early: a.by };
+          pushLog(st, `${names[a.by]} \u0633\u062D\u0628 \u0642\u0628\u0644 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u2014 \u0627\u0644\u0646\u0642\u0637\u0629 \u0644\u0640${names[opp]}`);
+          if (st.scores[opp] >= 3) {
+            st.phase = "ended";
+            st.winner = opp;
+            pushLog(st, `${names[opp]} \u0643\u0633\u0628 \u0627\u0644\u0645\u0628\u0627\u0631\u0632\u0629`);
+            continue;
+          }
+          st.round += 1;
+          st.signalAt = null;
+          st.drawn = null;
+          continue;
+        }
         if (a.type === "draw" && st.signalAt && !st.drawn) {
           if (!st.order.includes(a.by)) continue;
           st.drawn = a.by;
@@ -4484,12 +4705,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     auto(st, ctx) {
       if (!st.started || st.phase !== "play") return null;
       if (!ctx.isHost || st.signalAt || st.drawn) return null;
+      if (Math.random() < 0.6) return null;
       return { type: "signal", payload: {} };
     },
     bot(st, ctx) {
-      if (!st.started || st.phase !== "play" || !st.signalAt || st.drawn) return null;
+      if (!st.started || st.phase !== "play" || st.drawn) return null;
       const rng = ctx.rng || Math.random;
-      return rng() < 0.5 ? { type: "draw", payload: {} } : null;
+      if (!st.signalAt) return rng() < 0.02 ? { type: "early", payload: {} } : null;
+      if (Date.now() - st.signalAt < 250) return null;
+      if (rng() < 0.08) return { type: "early", payload: {} };
+      return rng() < 0.72 ? { type: "draw", payload: {} } : null;
     },
     render(el, ctx) {
       const { game, me: me2, players, act } = ctx;
@@ -4498,15 +4723,46 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       let status;
       if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
       else if (game.phase === "ended") status = `<div class="big">${esc13(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-      else if (!game.signalAt) status = '<div class="big">\u0627\u0633\u062A\u0646\u0649\u2026</div><div class="muted">\u0645\u062A\u0636\u063A\u0637\u0634 \u0642\u0628\u0644 \u0627\u0644\u0625\u0634\u0627\u0631\u0629</div>';
-      else status = '<div class="big">\u0627\u0633\u062D\u0628! \u{1F920}</div>';
-      const btn = game.phase === "play" && game.signalAt && !game.drawn ? '<button class="primary wide" id="dl-draw">\u0627\u0633\u062D\u0628!</button>' : "";
-      el.innerHTML = `<div class="chips">${chips}</div><div class="turnbar ${game.signalAt && !game.drawn ? "you" : ""}">${status}</div>
+      else if (!game.signalAt) status = '<div class="big">\u0627\u0633\u062A\u0646\u0649\u2026</div><div class="muted">\u0645\u062A\u0644\u0645\u0633\u0634 \u0642\u0628\u0644 \u0627\u0644\u0625\u0634\u0627\u0631\u0629</div>';
+      else status = '<div class="big hot">\u0627\u0633\u062D\u0628! \u{1F920}</div>';
+      el.innerHTML = `<div class="chips">${chips}</div>
+      <div class="turnbar ${game.signalAt && !game.drawn ? "you" : ""}">${status}</div>
       <div class="muted center">\u062C\u0648\u0644\u0629 ${game.round} \xB7 \u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062C\u064A\u0628 \u0663</div>
-      ${btn}
-      <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc13(l.x)}</div>`).join("")}</div>`;
-      const b = el.querySelector("#dl-draw");
-      if (b) b.onclick = () => act("draw", {});
+      <div id="dl3d" class="dl3d"></div>
+      <div class="log">${(game.log || []).slice(0, 3).map((l) => `<div>${esc13(l.x)}</div>`).join("")}</div>`;
+      const host = el.querySelector("#dl3d");
+      if (!host) return;
+      const view = {
+        phase: game.phase,
+        signal: !!game.signalAt,
+        drawn: game.drawn ? game.drawn === game.order[0] ? "left" : "right" : null,
+        round: game.round
+      };
+      el.__dl3dTap = () => {
+        if (game.phase !== "play") return;
+        if (game.signalAt && !game.drawn) act("draw", {});
+        else if (!game.signalAt) act("early", {});
+      };
+      if (!el.__dl3d) {
+        el.__dl3d = { loading: true };
+        Promise.resolve().then(() => (init_duel3d(), duel3d_exports)).then((m) => m.mountDuel(host, { onTap: () => {
+          if (el.__dl3dTap) el.__dl3dTap();
+        } })).then((inst) => {
+          el.__dl3d = inst;
+          inst.setState(view);
+        }).catch(() => {
+          el.__dl3d = null;
+          host.innerHTML = '<div class="muted center" style="padding:18px">\u0627\u0644\u0645\u0634\u0647\u062F 3D \u0645\u0634 \u0628\u064A\u062A\u062D\u0645\u0651\u0644 \u062F\u0644\u0648\u0642\u062A\u064A</div><div class="actions"><button class="ghost wide" id="dl-again">\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</button></div>';
+          const b2 = host.querySelector("#dl-again");
+          if (b2) b2.onclick = () => {
+            el.__dl3d = null;
+            if (ctx.rerender) ctx.rerender();
+          };
+        });
+      } else if (el.__dl3d.setState) {
+        if (el.__dl3d.canvas && host && el.__dl3d.canvas.parentNode !== host) host.appendChild(el.__dl3d.canvas);
+        el.__dl3d.setState(view);
+      }
     }
   };
   var SNAKES = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 79 };
@@ -5539,7 +5795,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var app = document.getElementById("app");
   var net = new Net(CFG);
   var me = { uid: null, name: LS.get("sohra.name") || "" };
-  var P = "party";
+  var P2 = "party";
   var R = { code: null, data: null, secret: null, unsubs: [], ui: {}, voice: null, sent: /* @__PURE__ */ new Map(), conn: "online" };
   var esc16 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function toast(msg) {
@@ -5694,12 +5950,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     try {
       let code = genCode(8);
       for (let i = 0; i < 4; i++) {
-        const exists = await net.get(`${P}/rooms/${code}/meta`);
+        const exists = await net.get(`${P2}/rooms/${code}/meta`);
         if (!exists) break;
         code = genCode(8);
       }
-      await net.put(`${P}/rooms/${code}/meta`, { v: 1, host: me.uid, createdAt: { ".sv": "timestamp" }, status: "lobby", gameId: "" });
-      await net.put(`${P}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
+      await net.put(`${P2}/rooms/${code}/meta`, { v: 1, host: me.uid, createdAt: { ".sv": "timestamp" }, status: "lobby", gameId: "" });
+      await net.put(`${P2}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
       history.replaceState(null, "", `?r=${code}`);
       openRoom(code);
     } catch (e) {
@@ -5708,13 +5964,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   async function joinRoom(code) {
     try {
-      const meta14 = await net.get(`${P}/rooms/${code}/meta`);
+      const meta14 = await net.get(`${P2}/rooms/${code}/meta`);
       if (!meta14) return toast("\u0627\u0644\u0643\u0648\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F");
-      const mine = await net.get(`${P}/rooms/${code}/players/${me.uid}`);
+      const mine = await net.get(`${P2}/rooms/${code}/players/${me.uid}`);
       if (meta14.status !== "lobby" && !mine) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0628\u062F\u0623\u062A \u062E\u0644\u0627\u0635");
-      const players = await net.get(`${P}/rooms/${code}/players`) || {};
+      const players = await net.get(`${P2}/rooms/${code}/players`) || {};
       if (!mine && Object.keys(players).length >= 8) return toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0643\u0627\u0645\u0644\u0629");
-      await net.put(`${P}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
+      await net.put(`${P2}/rooms/${code}/players/${me.uid}`, { name: me.name, joinedAt: { ".sv": "timestamp" } });
       history.replaceState(null, "", `?r=${code}`);
       openRoom(code);
     } catch (e) {
@@ -5725,7 +5981,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     R.code = code;
     R.unsubs.forEach((f) => f());
     R.unsubs = [];
-    const offRoom = net.subscribe(`${P}/rooms/${code}`, (data) => {
+    const offRoom = net.subscribe(`${P2}/rooms/${code}`, (data) => {
       if (!data) {
         toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0627\u062A\u0642\u0641\u0644\u062A");
         leave();
@@ -5738,7 +5994,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       R.conn = s;
       paintConn();
     });
-    const offSecret = net.subscribe(`${P}/secret/${code}/${me.uid}`, (s) => {
+    const offSecret = net.subscribe(`${P2}/secret/${code}/${me.uid}`, (s) => {
       R.secret = s;
       renderRoom();
     }, () => {
@@ -5754,7 +6010,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       R.voice = null;
     }
     if (R.code && R.data && R.data.meta && R.data.meta.status === "lobby") {
-      net.remove(`${P}/rooms/${R.code}/players/${me.uid}`).catch(() => {
+      net.remove(`${P2}/rooms/${R.code}/players/${me.uid}`).catch(() => {
       });
     }
     R.code = null;
@@ -5778,7 +6034,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const seq = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
     const body = Object.assign({ type, ts: { ".sv": "timestamp" } }, payload);
     try {
-      await net.put(`${P}/rooms/${R.code}/acts/${me.uid}/${seq}`, body);
+      await net.put(`${P2}/rooms/${R.code}/acts/${me.uid}/${seq}`, body);
     } catch (e) {
       toast(e.message === "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D \u0628\u0627\u0644\u062D\u0631\u0643\u0629 \u062F\u064A" : e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u0639\u062A");
     }
@@ -5870,7 +6126,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     el.querySelectorAll("[data-pick]").forEach((n) => {
       n.onclick = () => {
         if (!isHost) return;
-        net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { gameId: n.getAttribute("data-pick") })).catch(() => {
+        net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { gameId: n.getAttribute("data-pick") })).catch(() => {
         });
       };
     });
@@ -5896,13 +6152,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     }
     try {
-      await net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "dealing", gameId: gid }));
+      await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "dealing", gameId: gid }));
       const { act, secrets, hostInfo } = mod.deal(players, me.uid);
       for (const [uid, s] of Object.entries(secrets)) {
         await net.put(`secret/${R.code}/${uid}`, Object.assign({ v: 1 }, s));
       }
       await sendAct(Object.assign({ gameId: gid }, act));
-      await net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "playing", gameId: gid }));
+      await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "playing", gameId: gid }));
       if (hostInfo) LS.set(`sohra.host.${R.code}`, hostInfo);
     } catch (e) {
       toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u062F\u0623");
@@ -5911,7 +6167,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   async function newGame() {
     await sendAct("newGame", {});
     try {
-      await net.put(`${P}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "lobby", gameId: "" }));
+      await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "lobby", gameId: "" }));
     } catch (e) {
     }
   }

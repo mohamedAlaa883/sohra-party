@@ -878,6 +878,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     derive: () => derive2,
     meta: () => meta2,
     render: () => render2,
+    samePlace: () => samePlace,
     tally: () => tally
   });
 
@@ -997,6 +998,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return { best: tie ? null : best, count: bn, tie, voted: Object.keys(votes).length, total: (game.order || []).length };
   }
+  var normAr = (s) => String(s == null ? "" : s).replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647").replace(/^\u0627\u0644/, "").replace(/\s+/g, " ").trim();
+  var samePlace = (a, b) => {
+    const x = normAr(a), y = normAr(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    const short = x.length <= y.length ? x : y;
+    const long = x.length <= y.length ? y : x;
+    return short.length >= 3 && long.indexOf(short) !== -1;
+  };
   function derive2(room, secret, me2) {
     const acts = listActs(room);
     const names = namesOf(room);
@@ -1033,7 +1043,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       if (st.phase === "guess" && st.location && st.guess) {
         st.phase = "ended";
-        st.winner = st.guess === st.location ? "spy" : "players";
+        st.winner = samePlace(st.guess, st.location) ? "spy" : "players";
         pushLog(st, st.winner === "spy" ? "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646 \u0635\u062D \u2014 \u0643\u0633\u0628" : "\u0627\u0644\u062C\u0627\u0633\u0648\u0633 \u062E\u0645\u0651\u0646 \u063A\u0644\u0637 \u2014 \u0627\u0646\u062A\u0645 \u0643\u0633\u0628\u062A\u0648\u0627");
       }
     };
@@ -1145,25 +1155,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <div class="muted center">\u0642\u0633\u0645 \u0627\u0644\u0623\u0645\u0627\u0643\u0646 \u2014 \u0628\u064A\u062A\u0637\u0628\u0642 \u0639\u0644\u0649 \u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u062C\u062F\u064A\u062F\u0629</div>` : "";
     const iAmSpy = game.myRole === "spy";
     const myLoc = game.myLocation;
-    const locs = allLocs().map((l) => {
-      const cur = myLoc === l;
-      const pickable = game.phase === "guess" && iAmSpy;
-      return pickable ? `<div class="pick" data-guess="${esc2(l)}">${esc2(l)}</div>` : `<div class="${cur ? "cur" : ""}">${cur ? "\u2605 " : ""}${esc2(l)}</div>`;
-    }).join("");
     let body = "";
     if (game.phase === "wait") body = '<div class="turnbar"><div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div></div>';
     else if (game.phase === "reveal") {
       const ready = Object.keys(game.ready || {}).length;
       body = `
       <div class="role ${iAmSpy ? "spy" : ""}">
-        <div class="k">${iAmSpy ? "\u0625\u0646\u062A" : "\u0627\u0644\u0645\u0643\u0627\u0646"}</div>
+        <div class="k">${iAmSpy ? "\u0643\u0631\u062A\u0643" : "\u0627\u0644\u0645\u0643\u0627\u0646"}</div>
         <div class="v">${iAmSpy ? "\u{1F575}\uFE0F \u0627\u0644\u062C\u0627\u0633\u0648\u0633" : esc2(myLoc || "")}</div>
         ${iAmSpy ? '<div class="muted" style="margin-top:8px">\u0625\u0646\u062A \u0645\u0634 \u0639\u0627\u0631\u0641 \u0627\u0644\u0645\u0643\u0627\u0646. \u0627\u0633\u0645\u0639 \u0643\u0644\u0627\u0645\u0647\u0645 \u0648\u062E\u0645\u0651\u0646.</div>' : ""}
       </div>
       ${catChips}
       <div class="actions">
-        <button class="primary wide" id="spy-ready" ${game.ready[me2] ? "disabled" : ""}>${game.ready[me2] ? "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u0627\u0642\u064A" : "\u0634\u0641\u062A \u0643\u0631\u062A\u064A \u2713"}</button>
-        <div class="muted center">${ready} \u0645\u0646 ${game.order.length} \u062C\u0627\u0647\u0632\u064A\u0646</div>
+        <button class="primary wide" id="spy-ready" ${game.ready[me2] ? "disabled" : ""}>${game.ready[me2] ? ctx.solo ? "\u064A\u0644\u0627 \u0646\u0628\u062F\u0623\u2026" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u0627\u0642\u064A" : "\u0634\u0641\u062A \u0643\u0631\u062A\u064A \u2713"}</button>
+        ${ctx.solo ? "" : `<div class="muted center">${ready} \u0645\u0646 ${game.order.length} \u062C\u0627\u0647\u0632\u064A\u0646</div>`}
       </div>`;
     } else if (game.phase === "ask") {
       const asker = game.order[game.turnIdx || 0];
@@ -1195,8 +1200,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       body = `
       <div class="turnbar ${iAmSpy ? "you" : ""}">
         <div class="big">${iAmSpy ? "\u062E\u0645\u0651\u0646 \u0627\u0644\u0645\u0643\u0627\u0646" : `${esc2(nameOf(game.reveal && game.reveal.spy))} \u0647\u0648 \u0627\u0644\u062C\u0627\u0633\u0648\u0633`}</div>
-        <div class="muted">${iAmSpy ? "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0644\u064A \u062A\u0641\u062A\u0643\u0631\u0647" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u062A\u062E\u0645\u064A\u0646\u0647\u2026"}</div>
-      </div>`;
+        <div class="muted">${iAmSpy ? "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0643\u0627\u0646 \u0627\u0644\u0644\u064A \u062A\u0641\u062A\u0643\u0631\u0647" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u062A\u062E\u0645\u064A\u0646\u0647\u2026"}</div>
+      </div>
+      ${iAmSpy ? '<div class="actions"><input id="spy-guess-in" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u0643\u0627\u0646\u2026" maxlength="40"><button class="primary wide" id="spy-guess-go">\u062E\u0645\u0651\u0646</button></div>' : ""}`;
     }
     let banner = "";
     if (game.phase === "ended") {
@@ -1213,12 +1219,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (game.phase === "ask" && game.order[game.turnIdx || 0] === p.uid) cls.push("turn");
       return `<div class="${cls.join(" ")}">${esc2(p.name)}</div>`;
     }).join("");
-    const showLocs = game.phase !== "wait";
     el.innerHTML = `
     <div class="chips">${chips}</div>
     ${banner}
     ${body}
-    ${showLocs ? `<div class="panel" style="margin-top:10px"><div class="muted" style="margin-bottom:6px">${game.phase === "guess" ? "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0645\u0643\u0627\u0646" : "\u0627\u0644\u0623\u0645\u0627\u0643\u0646 \u0627\u0644\u0645\u0645\u0643\u0646\u0629"}</div><div class="locs">${locs}</div></div>` : ""}
     ${game.phase === "ended" ? `<div class="actions"><button class="ghost wide" id="spy-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>` : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc2(l.x)}</div>`).join("")}</div>
   `;
@@ -1238,7 +1242,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       };
     });
     bindTapAll(el.querySelectorAll("[data-vote]"), (n) => act("vote", { target: n.getAttribute("data-vote") }));
-    bindTapAll(el.querySelectorAll("[data-guess]"), (n) => act("guess", { location: n.getAttribute("data-guess") }));
+    const gIn = b("#spy-guess-in");
+    const gGo = b("#spy-guess-go");
+    const sendGuess = () => {
+      const v = (gIn && gIn.value || "").trim();
+      if (v) act("guess", { location: v });
+    };
+    if (gGo) gGo.onclick = sendGuess;
+    if (gIn) gIn.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") sendGuess();
+    });
   }
   function bot2(st, ctx) {
     if (!st.started || st.phase === "ended" || st.phase === "wait") return null;
@@ -4355,7 +4368,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           if (hit) {
             st.cups[target] -= 1;
             st.scores[a.by] = (st.scores[a.by] || 0) + 1;
-            pushLog(st, `\u{1F3AF} ${names[a.by]} \u0637\u064A\u0651\u062D \u0643\u0648\u0628\u0627\u064A\u0629 (\u0641\u0627\u0636\u0644 ${st.cups[target]})`);
+            pushLog(st, `\u{1F3AF} ${names[a.by]} \u0637\u064A\u0651\u062D \u0643\u0648\u0628\u0627\u064A\u0629 \u0645\u0646 ${names[target]} \u2014 \u0641\u0627\u0636\u0644 ${st.cups[target]} \u0644\u0640${names[target]}`);
           } else {
             pushLog(st, `\u{1F4A8} ${names[a.by]} \u0631\u0645\u0649 \u0648\u0637\u0627\u0634`);
           }
@@ -5344,6 +5357,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       this.dead = false;
       this.seq = 0;
       this.botActs = 0;
+      this.wd = null;
       this.stall = 0;
       this.stuck = false;
       this.ui = {};
@@ -5412,6 +5426,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         ui: this.ui,
         rerender: () => this.paint(),
         toast: (m) => this.onToast(m),
+        solo: true,
         onNewGame: () => this.newGame()
       });
       if (this.stuck) {
@@ -5422,6 +5437,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const b = bar.querySelector("#solo-stuck-new");
         if (b) b.onclick = () => this.newGame();
       }
+      this.armWatchdog();
     }
     act(type, payload) {
       this.stall = 0;
@@ -5433,6 +5449,26 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     clearTimers() {
       for (const t of this.timers) clearTimeout(t);
       this.timers.clear();
+      if (this.wd) {
+        clearTimeout(this.wd);
+        this.wd = null;
+      }
+    }
+    // حماية: لو الدور على بوت ومفيش حركة خلال ثانيتين، بنشغّله على طول.
+    armWatchdog() {
+      if (this.dead || !this.el) return;
+      if (this.wd) clearTimeout(this.wd);
+      this.wd = setTimeout(() => {
+        this.wd = null;
+        this.poke();
+      }, 2e3);
+    }
+    poke() {
+      if (this.dead) return;
+      const st = this.view(ME);
+      if (!st.started || st.phase === "ended") return;
+      if (st.turn === ME) return;
+      this.step();
     }
     schedule() {
       this.clearTimers();

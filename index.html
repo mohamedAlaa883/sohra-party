@@ -482,35 +482,41 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.85;
+    renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = QL !== "low";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     const ENV = envMap(THREE, renderer);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(1186347);
+    scene.background = new THREE.Color(1845570);
     scene.environment = ENV;
-    scene.fog = new THREE.Fog(1186347, 5.5, 13);
+    scene.fog = new THREE.Fog(1845570, 6.5, 15);
     const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
     cam.position.set(0, 1.55, 4.4);
     cam.lookAt(0, 0.95, 0);
-    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
-    const key = new THREE.DirectionalLight(16773328, 1.35);
+    scene.add(new THREE.HemisphereLight(13623551, 4602442, 0.95));
+    const key = new THREE.DirectionalLight(16773328, 1.95);
     key.position.set(3.5, 7, 4.5);
     key.castShadow = QL !== "low";
     key.shadow.mapSize.set(QL === "high" ? 1024 : 512, QL === "high" ? 1024 : 512);
     key.shadow.bias = -7e-4;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(10470655, 0.3);
+    const fill = new THREE.DirectionalLight(10470655, 0.55);
     fill.position.set(-4, 3, 2);
     scene.add(fill);
+    const rim = new THREE.DirectionalLight(9417983, 0.75);
+    rim.position.set(0, 3.4, -5);
+    scene.add(rim);
+    const warm = new THREE.PointLight(16757867, 1.35, 9, 2);
+    warm.position.set(0, 2.3, 2.6);
+    scene.add(warm);
     const M = {
       cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
       leather: () => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, TEX, "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
       metal: () => new THREE.MeshStandardMaterial({ map: metalTex(THREE, TEX, "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
       skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
-      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 })
+      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 7766426, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 })
     };
     const MAT = {
       cloth: M.cloth("#b83a47"),
@@ -526,6 +532,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = QL !== "low";
     scene.add(ground);
+    const arenaMat = M.pitch();
+    arenaMat.color = new THREE.Color(10135229);
+    const arena = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.05, 40), arenaMat);
+    arena.position.y = 0.02;
+    arena.receiveShadow = QL !== "low";
+    scene.add(arena);
     const left = cowboy(THREE, MAT);
     left.position.set(-1.05, 0, 0);
     left.rotation.y = 0.45;

@@ -5440,6 +5440,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       this.armWatchdog();
     }
     act(type, payload) {
+      const now = Date.now();
+      const key = type + ":" + JSON.stringify(payload || {});
+      if (this.lastAct && this.lastAct.key === key && now - this.lastAct.at < 400) return;
+      this.lastAct = { key, at: now };
       this.stall = 0;
       this.stuck = false;
       this.pushAct(ME, Object.assign({ type }, payload || {}));
@@ -5764,8 +5768,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (!el) return;
     el.style.display = R.conn === "offline" ? "block" : "none";
   }
+  var _lastAct = {};
   async function sendAct(type, payload = {}) {
     if (!R.code) return;
+    const now = Date.now();
+    const akey = type + ":" + JSON.stringify(payload || {});
+    if (_lastAct[akey] && now - _lastAct[akey] < 400) return;
+    _lastAct[akey] = now;
     const seq = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
     const body = Object.assign({ type, ts: { ".sv": "timestamp" } }, payload);
     try {

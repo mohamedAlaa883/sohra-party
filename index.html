@@ -231,6 +231,27 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .chatrow input{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt)}
 .chatrow button{padding:10px 16px;border-radius:12px;border:0;background:var(--gold);color:#1a1205;font-weight:800}
 
+/* ملف اللاعب */
+.socard{margin:14px 0 6px;padding:12px}
+.sorow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+.sorow b{color:var(--gold)}
+.xpbar{height:10px;border-radius:999px;background:#0e1424;border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#4fd1c5,#f3c25b);transition:width .3s}
+.badge{font-size:11px;padding:4px 8px;border-radius:999px;background:#141a2b;border:1px solid var(--line);color:var(--dim);opacity:.55}
+.badge.on{opacity:1;color:var(--gold);border-color:var(--gold)}
+.sorow button{padding:8px 12px;border-radius:12px;font-size:13px}
+
+/* الأصدقاء */
+.fcard{margin:12px 0 6px;padding:12px}
+.frow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.frow:first-child{border-top:0}
+.frow b{flex:0 1 auto;font-size:14px}
+.fdot{width:9px;height:9px;border-radius:50%;background:#3a4256;flex:0 0 9px}
+.fdot.on{background:#3ecf8e;box-shadow:0 0 8px #3ecf8e88}
+.fjoin{margin-inline-start:auto;padding:6px 10px;border-radius:10px;border:0;background:var(--gold);color:#1a1205;font-weight:800;font-size:12px}
+.fdel{margin-inline-start:auto;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);font-size:12px}
+.fjoin + .fdel{margin-inline-start:6px}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -1399,9 +1420,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/acts.js
   function listActs(room) {
     const out = [];
-    const A = room && room.acts || {};
-    for (const uid of Object.keys(A)) {
-      const m = A[uid] || {};
+    const A2 = room && room.acts || {};
+    for (const uid of Object.keys(A2)) {
+      const m = A2[uid] || {};
       for (const seq of Object.keys(m)) {
         const a = m[seq];
         if (!a || !a.type) continue;
@@ -6251,9 +6272,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       for (const h of hist) if (h >= 0 && h <= 2) count[h] += 1;
       let fav = 0;
       for (let i = 1; i < 3; i++) if (count[i] > count[fav]) fav = i;
-      const beat = (fav + 1) % 3;
-      if (level === "hard") v = rng() < 0.7 ? beat : Math.floor(rng() * 3);
-      else v = rng() < 0.45 ? beat : Math.floor(rng() * 3);
+      const beat2 = (fav + 1) % 3;
+      if (level === "hard") v = rng() < 0.7 ? beat2 : Math.floor(rng() * 3);
+      else v = rng() < 0.45 ? beat2 : Math.floor(rng() * 3);
     }
     return { type: "pick", payload: { r: st.round, v } };
   }
@@ -6712,6 +6733,221 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   };
 
+  // js/social.js
+  var KEY = "sohraProfile";
+  var DEF = { xp: 0, plays: 0, games: {}, days: [], lastDaily: "", ach: {}, dailyCount: 0 };
+  function today() {
+    const d = /* @__PURE__ */ new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function profile() {
+    let p = null;
+    try {
+      p = JSON.parse(localStorage.getItem(KEY) || "null");
+    } catch (e) {
+      p = null;
+    }
+    p = Object.assign({}, DEF, p || {});
+    p.games = p.games || {};
+    p.ach = p.ach || {};
+    p.days = Array.isArray(p.days) ? p.days : [];
+    return p;
+  }
+  function save(p) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+    } catch (e) {
+    }
+    return p;
+  }
+  function levelInfo(xp) {
+    const x = Math.max(0, xp | 0);
+    let lvl = 1, need2 = 100, start = 0;
+    while (x >= start + need2) {
+      start += need2;
+      lvl += 1;
+      need2 = Math.round(need2 * 1.35);
+    }
+    return { level: lvl, into: x - start, need: need2, pct: Math.round((x - start) / need2 * 100) };
+  }
+  var ACHIEVEMENTS = [
+    { id: "first", name: "\u0623\u0648\u0644 \u0633\u0647\u0631\u0629", emoji: "\u{1F389}", hint: "\u0627\u0644\u0639\u0628 \u0623\u0648\u0644 \u0644\u0639\u0628\u0629" },
+    { id: "five", name: "\u0633\u0647\u0631\u0627\u0646", emoji: "\u{1F319}", hint: "\u0627\u0644\u0639\u0628 \u0665 \u0623\u0644\u0639\u0627\u0628" },
+    { id: "all", name: "\u062C\u0631\u0651\u0628 \u0643\u0644 \u062D\u0627\u062C\u0629", emoji: "\u{1F3C6}", hint: "\u0627\u0644\u0639\u0628 \u0668 \u0623\u0644\u0639\u0627\u0628 \u0645\u062E\u062A\u0644\u0641\u0629" },
+    { id: "streak3", name: "\u0663 \u0623\u064A\u0627\u0645 \u0648\u0631\u0627 \u0628\u0639\u0636", emoji: "\u{1F525}", hint: "\u0627\u0644\u0639\u0628 \u0663 \u0623\u064A\u0627\u0645 \u0645\u062A\u062A\u0627\u0644\u064A\u0629" },
+    { id: "level5", name: "\u0645\u0633\u062A\u0648\u0649 \u0665", emoji: "\u2B50", hint: "\u0627\u0648\u0635\u0644 \u0644\u0644\u0645\u0633\u062A\u0648\u0649 \u0665" },
+    { id: "daily3", name: "\u0645\u062F\u0627\u0648\u0645", emoji: "\u{1F4C5}", hint: "\u062E\u062F \u0627\u0644\u0645\u0643\u0627\u0641\u0623\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629 \u0663 \u0645\u0631\u0627\u062A" }
+  ];
+  function refresh(p) {
+    const L = levelInfo(p.xp);
+    if (p.plays >= 1) p.ach.first = p.ach.first || Date.now();
+    if (p.plays >= 5) p.ach.five = p.ach.five || Date.now();
+    if (Object.keys(p.games).length >= 8) p.ach.all = p.ach.all || Date.now();
+    if (L.level >= 5) p.ach.level5 = p.ach.level5 || Date.now();
+    if ((p.dailyCount || 0) >= 3) p.ach.daily3 = p.ach.daily3 || Date.now();
+    const days = p.days.slice().sort();
+    for (let i = 0; i + 2 < days.length; i++) {
+      const a = /* @__PURE__ */ new Date(days[i] + "T00:00:00"), c = /* @__PURE__ */ new Date(days[i + 2] + "T00:00:00");
+      if (Math.round((c - a) / 864e5) === 2) {
+        p.ach.streak3 = p.ach.streak3 || Date.now();
+        break;
+      }
+    }
+    return p;
+  }
+  function playedGame(gameId) {
+    const p = profile();
+    p.plays = (p.plays || 0) + 1;
+    const t = today();
+    if (!p.days.includes(t)) p.days.push(t);
+    if (p.days.length > 60) p.days = p.days.slice(-60);
+    p.xp = (p.xp || 0) + 10;
+    if (gameId) p.games[gameId] = (p.games[gameId] || 0) + 1;
+    return save(refresh(p));
+  }
+  function dailyReady() {
+    return profile().lastDaily !== today();
+  }
+  function claimDaily() {
+    const p = profile();
+    const t = today();
+    if (p.lastDaily === t) return { ok: false, xp: 0, profile: p };
+    p.lastDaily = t;
+    p.dailyCount = (p.dailyCount || 0) + 1;
+    p.xp = (p.xp || 0) + 50;
+    return { ok: true, xp: 50, profile: save(refresh(p)) };
+  }
+  function earned() {
+    const p = profile();
+    return ACHIEVEMENTS.filter((a) => p.ach[a.id]);
+  }
+
+  // js/friends.js
+  var IDKEY = "alaaPlayer";
+  var FKEY = "sohraFriends";
+  var ONLINE_MS = 75e3;
+  var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function sharedIdentity() {
+    let p = null;
+    try {
+      p = JSON.parse(localStorage.getItem(IDKEY) || "null");
+    } catch (e) {
+    }
+    if (!p || !p.id) {
+      let id = "";
+      for (let i = 0; i < 4; i++) id += A[Math.floor(Math.random() * A.length)];
+      p = { id, name: "\u0635\u064A\u0627\u062F " + id };
+      try {
+        localStorage.setItem(IDKEY, JSON.stringify(p));
+      } catch (e) {
+      }
+    }
+    if (!p.name) p.name = "\u0644\u0627\u0639\u0628 " + p.id;
+    return p;
+  }
+  function listFriends() {
+    try {
+      return JSON.parse(localStorage.getItem(FKEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveLocal(L) {
+    try {
+      localStorage.setItem(FKEY, JSON.stringify(L.slice(0, 100)));
+    } catch (e) {
+    }
+  }
+  function addFriend(uid, name) {
+    if (!uid) return listFriends();
+    const L = listFriends();
+    const hit = L.find((f) => f.uid === uid);
+    if (hit) {
+      if (name && hit.name !== name) hit.name = name;
+    } else L.push({ uid, name: name || "\u0644\u0627\u0639\u0628", at: Date.now() });
+    saveLocal(L);
+    return L;
+  }
+  function removeFriend(uid) {
+    const L = listFriends().filter((f) => f.uid !== uid);
+    saveLocal(L);
+    return L;
+  }
+  var PRES = {};
+  var unsub = null;
+  var beat = null;
+  var myId = null;
+  var myRoom = "";
+  var cbRef = null;
+  function presenceStart(net2, identity, cb) {
+    presenceStop();
+    myId = identity.id;
+    cbRef = cb || null;
+    unsub = net2.subscribe("/players", (tree) => {
+      PRES = tree || {};
+      if (cbRef) cbRef(PRES);
+    }, () => {
+    });
+    const write = () => {
+      if (!myId) return;
+      net2.put(`/players/${myId}`, { id: myId, name: identity.name, room: myRoom || "", t: { ".sv": "timestamp" } }).catch(() => {
+      });
+    };
+    write();
+    beat = setInterval(write, 2e4);
+    try {
+      window.addEventListener("beforeunload", presenceStop);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") write();
+      });
+    } catch (e) {
+    }
+  }
+  function presenceStop() {
+    if (beat) {
+      clearInterval(beat);
+      beat = null;
+    }
+    if (unsub) {
+      try {
+        unsub();
+      } catch (e) {
+      }
+      unsub = null;
+    }
+    const id = myId;
+    myId = null;
+    if (id) {
+      try {
+        window.__net && window.__net.remove(`/players/${id}`).catch(() => {
+        });
+      } catch (e) {
+      }
+    }
+  }
+  function presenceSetRoom(code) {
+    myRoom = code || "";
+  }
+  function isOnline(id) {
+    const p = PRES[id];
+    return !!(p && p.t && Date.now() - Number(p.t) < ONLINE_MS);
+  }
+  function roomOf(id) {
+    const p = PRES[id];
+    return p && p.room ? String(p.room) : "";
+  }
+  function lastSeen(id) {
+    const p = PRES[id];
+    const t = p && Number(p.t);
+    if (!t) return "";
+    const d = Math.floor((Date.now() - t) / 6e4);
+    if (d < 1) return "\u0644\u0633\u0647 \u0642\u0627\u0641\u0644 \u062F\u0644\u0648\u0642\u062A\u0649";
+    if (d < 60) return `\u0622\u062E\u0631 \u0645\u0631\u0629 \u0645\u0646 ${d} \u062F\u0642\u064A\u0642\u0629`;
+    const h = Math.floor(d / 60);
+    if (h < 24) return `\u0622\u062E\u0631 \u0645\u0631\u0629 \u0645\u0646 ${h} \u0633\u0627\u0639\u0629`;
+    return `\u0622\u062E\u0631 \u0645\u0631\u0629 \u0645\u0646 ${Math.floor(h / 24)} \u064A\u0648\u0645`;
+  }
+
   // js/app.js
   var app = document.getElementById("app");
   var net = new Net(CFG);
@@ -6761,6 +6997,68 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       host.style.display = "none";
     });
   }
+  function friendsCard() {
+    const L = listFriends();
+    const on = L.filter((f) => isOnline(f.uid)).length;
+    const rows = L.length ? L.map((f) => {
+      const online = isOnline(f.uid);
+      const room = roomOf(f.uid);
+      const act = online && room ? `<button class="fjoin" data-join="${esc17(room)}">\u0627\u0646\u0636\u0645 \u0644\u063A\u0631\u0641\u062A\u0647</button>` : online ? '<span class="muted" style="font-size:12px">\u0645\u062A\u0635\u0644 \u2014 \u0645\u0646 \u063A\u064A\u0631 \u063A\u0631\u0641\u0629</span>' : `<span class="muted" style="font-size:12px">${esc17(lastSeen(f.uid) || "\u0623\u0648\u0641\u0644\u0627\u064A\u0646")}</span>`;
+      return `<div class="frow"><span class="fdot ${online ? "on" : ""}"></span><b>${esc17(f.name)}</b>${act}<button class="fdel" data-del="${esc17(f.uid)}" title="\u0634\u064A\u0644\u0647">\u2715</button></div>`;
+    }).join("") : '<div class="muted" style="font-size:13px">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0635\u062F\u0642\u0627\u0621 \u2014 \u0623\u0649 \u062D\u062F \u062A\u0644\u0639\u0628 \u0645\u0639\u0627\u0647 \u0628\u064A\u062A\u0636\u0627\u0641 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647</div>';
+    return `<div class="panel fcard">
+    <div class="sorow"><b>\u0623\u0635\u062F\u0642\u0627\u0626\u0649</b><span class="muted">${on} \u0645\u062A\u0635\u0644 \u062F\u0644\u0648\u0642\u062A\u0649</span></div>
+    <div id="flist">${rows}</div>
+  </div>`;
+  }
+  function wireFriends() {
+    const box = document.getElementById("flist");
+    if (!box) return;
+    box.querySelectorAll("[data-del]").forEach((b) => {
+      b.onclick = () => {
+        removeFriend(b.getAttribute("data-del"));
+        refreshFriends();
+      };
+    });
+    box.querySelectorAll("[data-join]").forEach((b) => {
+      b.onclick = () => {
+        const c = b.getAttribute("data-join");
+        if (c) joinRoom(c);
+      };
+    });
+  }
+  function refreshFriends() {
+    const host = document.querySelector(".fcard");
+    if (!host) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = friendsCard();
+    host.replaceWith(tmp.firstElementChild);
+    wireFriends();
+  }
+  function socialCard() {
+    const p = profile();
+    const L = levelInfo(p.xp || 0);
+    const got = earned();
+    const ready = dailyReady();
+    return `<div class="panel socard">
+    <div class="sorow"><b>\u0627\u0644\u0645\u0633\u062A\u0648\u0649 ${L.level}</b><span class="muted">${p.xp || 0} \u0646\u0642\u0637\u0629</span></div>
+    <div class="xpbar"><i style="width:${Math.max(2, L.pct)}%"></i></div>
+    <div class="sorow"><span class="muted">${got.length}/${ACHIEVEMENTS.length} \u0625\u0646\u062C\u0627\u0632</span>
+      <button id="daily" class="${ready ? "primary" : "ghost"}" ${ready ? "" : "disabled"}>${ready ? "\u062E\u062F \u0665\u0660 \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629" : "\u0627\u0644\u0645\u0643\u0627\u0641\u0623\u0629 \u0627\u062A\u062E\u062F\u062A \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u2713"}</button></div>
+    <div class="sorow" style="flex-wrap:wrap;gap:6px">${ACHIEVEMENTS.map((a) => `<span class="badge ${p.ach[a.id] ? "on" : ""}" title="${esc17(a.hint)}">${a.emoji} ${esc17(a.name)}</span>`).join("")}</div>
+  </div>`;
+  }
+  function wireSocial() {
+    const b = document.getElementById("daily");
+    if (!b) return;
+    b.onclick = () => {
+      const r = claimDaily();
+      if (r.ok) {
+        toast("+\u0665\u0660 \u0646\u0642\u0637\u0629 \u{1F389}");
+        renderHome();
+      } else toast("\u062E\u062F\u062A\u0647\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u2014 \u0627\u0631\u062C\u0639 \u0628\u0643\u0631\u0629");
+    };
+  }
   function renderHome() {
     const games = GAMES.map((g) => `<div class="gcard">
       <div class="ico">${g.meta.emoji}</div>
@@ -6782,6 +7080,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         <button id="join">\u0627\u0646\u0636\u0645</button>
       </div>
     </div>
+    ${friendsCard()}
+    ${socialCard()}
     <div class="muted" style="margin:16px 4px 0">\u0627\u0644\u0623\u0644\u0639\u0627\u0628</div>
     <div class="games">${games}${soon}</div>
   `;
@@ -6812,12 +7112,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         openSolo(n.getAttribute("data-solo"));
       };
     });
+    wireSocial();
+    wireFriends();
     mountHome3d();
   }
   var SOLO = null;
   async function openSolo(gameId) {
     const mod = gameById(gameId);
     if (!mod) return toast("\u0627\u0644\u0644\u0639\u0628\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629");
+    try {
+      playedGame(gameId);
+    } catch (e) {
+    }
     if (mod.meta.dataKey && !get(mod.meta.dataKey)) {
       app.innerHTML = '<div class="panel" style="margin-top:40px;text-align:center"><b>\u0628\u064A\u062D\u0645\u0651\u0644 \u0627\u0644\u0645\u062D\u062A\u0648\u0649\u2026</b></div>';
       try {
@@ -6850,6 +7156,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     R.code = null;
     R.data = null;
     R.secret = null;
+    try {
+      presenceSetRoom("");
+    } catch (e) {
+    }
     if (location.hash !== "#solo/" + gameId) history.replaceState(null, "", "#solo/" + gameId);
     app.innerHTML = `
     <div class="spread top">
@@ -6916,6 +7226,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   function openRoom(code) {
     R.code = code;
+    try {
+      presenceSetRoom(code);
+    } catch (e) {
+    }
     R.unsubs.forEach((f) => f());
     R.unsubs = [];
     const offRoom = net.subscribe(`${P2}/rooms/${code}`, (data) => {
@@ -6978,11 +7292,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   function chatMessages() {
     const out = [];
-    const A = R.data && R.data.acts || {};
+    const A2 = R.data && R.data.acts || {};
     const names = {};
     for (const [uid, p] of Object.entries(R.data && R.data.players || {})) names[uid] = p && p.name || "\u0644\u0627\u0639\u0628";
-    for (const uid of Object.keys(A)) {
-      const m = A[uid] || {};
+    for (const uid of Object.keys(A2)) {
+      const m = A2[uid] || {};
       for (const seq of Object.keys(m)) {
         const a = m[seq];
         if (a && a.type === "chat" && a.text) out.push({ uid, text: String(a.text).slice(0, 200), ts: Number(a.ts) || 0, name: names[uid] || "\u0644\u0627\u0639\u0628" });
@@ -7003,6 +7317,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       need([mod.meta.dataKey]).then(() => renderRoom()).catch((e) => toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062D\u0645\u0651\u0644 \u0627\u0644\u0645\u062D\u062A\u0648\u0649"));
     }
     const voiceBtn = R.voice && R.voice.active ? `<button id="mic" class="${R.voice.muted ? "" : "primary"}">${R.voice.muted ? "\u{1F507} \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644" : "\u{1F3A4} \u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644"}</button>` : `<button id="mic" class="ghost">\u{1F3A4} \u0646\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0646\u062A\u0643\u0644\u0645</button>`;
+    try {
+      for (const p of players) if (p.uid !== me.uid && p.name) addFriend(p.uid, p.name);
+    } catch (e) {
+    }
     const chips = players.map((p) => {
       const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
       return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc17(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
@@ -7191,6 +7509,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     } catch (e) {
       app.innerHTML = `<div class="panel" style="margin-top:40px;text-align:center"><b>\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062A\u0635\u0644</b><div class="muted" style="margin-top:8px">${esc17(e.message || "")}</div></div>`;
       return;
+    }
+    try {
+      window.__net = net;
+      presenceStart(net, sharedIdentity(), () => {
+        try {
+          refreshFriends();
+        } catch (e) {
+        }
+      });
+    } catch (e) {
     }
     const code = (new URLSearchParams(location.search).get("r") || "").toUpperCase();
     if (code) {

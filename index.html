@@ -489,6 +489,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       mirrorCam.lookAt(look);
       mirrorCam.updateMatrixWorld();
       mirrorCam.projectionMatrix.copy(cam.projectionMatrix);
+      mirrorCam.matrixWorldInverse.copy(mirrorCam.matrixWorld).invert();
       texMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
       texMatrix.multiply(mirrorCam.projectionMatrix);
       texMatrix.multiply(mirrorCam.matrixWorldInverse);
@@ -813,11 +814,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     warm.position.set(-3, 3.4, 1.5);
     scene.add(warm);
     const QL = qualityLevel();
-    const floorMat = new THREE.MeshStandardMaterial({ color: 1318193, roughness: 0.18, metalness: 0.45, envMap: ENV, envMapIntensity: 0.9 });
+    const floorMat = new THREE.MeshStandardMaterial({ color: 1713472, roughness: 0.22, metalness: 0.45, envMap: ENV, envMapIntensity: 0.9 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
-    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { size: 34, y: 0.012, tint: 659492, strength: 0.62, scale: 0.45 });
+    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { size: 34, y: 0.012, tint: 659492, strength: 0.5, scale: 0.45 });
     const stand = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 2.4), M.wood("#8a6236"));
     stand.position.set(0, 0.55, -4.2);
     scene.add(stand);

@@ -7317,7 +7317,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       R.conn = s;
       paintConn();
     });
-    const offSecret = net.subscribe(`${P2}/secret/${code}/${me.uid}`, (s) => {
+    const offSecret = net.subscribe(`${P2}/rooms/${code}/secret/${me.uid}`, (s) => {
       R.secret = s;
       renderRoom();
     }, () => {
@@ -7531,9 +7531,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "dealing", gameId: gid }));
       const { act, secrets, hostInfo } = mod.deal(players, me.uid);
       for (const [uid, s] of Object.entries(secrets)) {
-        await net.put(`secret/${R.code}/${uid}`, Object.assign({ v: 1 }, s));
+        await net.put(`${P2}/rooms/${R.code}/secret/${uid}`, Object.assign({ v: 1 }, s));
       }
-      await sendAct(Object.assign({ gameId: gid }, act));
+      await sendAct(act.type || "deal", Object.assign({ gameId: gid }, act));
       await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "playing", gameId: gid }));
       if (hostInfo) LS.set(`sohra.host.${R.code}`, hostInfo);
     } catch (e) {

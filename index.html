@@ -280,6 +280,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const g = c.getContext("2d");
     draw(g, size);
     const t = new THREE.CanvasTexture(c);
+    if ("colorSpace" in t) t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 4;
     if (rep) t.repeat.set(rep[0], rep[1]);

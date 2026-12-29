@@ -652,7 +652,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     right.rotation.y = -0.45;
     right.scale.setScalar(1.15);
     scene.add(right);
-    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { radius: 2.5, y: 0.05, tint: 2761267, strength: 0.55, scale: 0.5, hide: [ground, arena] });
+    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { radius: 2.5, y: 0.05, tint: 5982773, strength: 0.45, scale: 0.5, hide: [ground, arena] });
     let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
     let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
     let lowFps = 0, last = t0;

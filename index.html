@@ -441,7 +441,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const Q = qualityLevel();
     const TEX = Q === "low" ? 128 : Q === "mid" ? 256 : 512;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 0.85;
     renderer.shadowMap.enabled = Q !== "low";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const ENV = envMap(THREE, renderer);
@@ -450,10 +450,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(1186347);
     scene.environment = ENV;
-    scene.fog = new THREE.Fog(1186347, 9, 22);
+    scene.fog = new THREE.Fog(1186347, 5.5, 13);
     const M = {
-      cloth: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#d94f5c"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
-      cloth2: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#f3c25b"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      cloth: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#b83a47"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      cloth2: new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, "#c99a34"), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
       leather: new THREE.MeshStandardMaterial({ map: leatherTex(THREE, TEX, "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
       metal: new THREE.MeshStandardMaterial({ map: metalTex(THREE, TEX, "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
       skin: new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 })
@@ -461,8 +461,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
     cam.position.set(0, 1.55, 4.4);
     cam.lookAt(0, 0.95, 0);
-    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.9));
-    const key = new THREE.DirectionalLight(16773328, 2.1);
+    scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
+    const key = new THREE.DirectionalLight(16773328, 1.35);
     key.position.set(3.5, 7, 4.5);
     key.castShadow = Q !== "low";
     key.shadow.mapSize.set(Q === "high" ? 1024 : 512, Q === "high" ? 1024 : 512);
@@ -474,12 +474,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     key.shadow.camera.bottom = -5;
     key.shadow.bias = -7e-4;
     scene.add(key);
-    const fill = new THREE.DirectionalLight(10470655, 0.45);
+    const fill = new THREE.DirectionalLight(10470655, 0.3);
     fill.position.set(-4, 3, 2);
     scene.add(fill);
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 40),
-      new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 9411507, roughness: 0.95, metalness: 0, envMap: ENV, envMapIntensity: 0.25 })
+      new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = Q !== "low";

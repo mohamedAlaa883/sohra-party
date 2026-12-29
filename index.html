@@ -7597,6 +7597,21 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         } catch (e) {
         }
       });
+      try {
+        let invSig = "";
+        setInterval(() => {
+          try {
+            const sig = listFriends().map((f) => f.uid + ":" + inviteFrom(f.uid)).join("|");
+            if (sig !== invSig) {
+              invSig = sig;
+              if (R.code) wireInviteBox();
+              else refreshFriends();
+            }
+          } catch (e) {
+          }
+        }, 5e3);
+      } catch (e) {
+      }
     } catch (e) {
     }
     const code = (new URLSearchParams(location.search).get("r") || "").toUpperCase();

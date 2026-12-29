@@ -5336,7 +5336,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
     <div class="l5board">${cells}</div>
     <div class="muted center">${game.myMark ? `\u0625\u0646\u062A ${game.myMark === "X" ? "\u2715" : "\u25EF"} \xB7 \u062C\u0648\u0644\u0629 ${game.roundNo}` : ""}</div>
-    ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="xo-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
+    ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="l5-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc13(l.x)}</div>`).join("")}</div>
   `;
     el.querySelectorAll("[data-cell]").forEach((n) => {

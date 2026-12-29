@@ -5708,7 +5708,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (!st.started || st.phase !== "play") return null;
       if (!ctx.isHost || st.signalAt || st.drawn) return null;
       if (Math.random() < 0.6) return null;
-      return { type: "signal", payload: {} };
+      return { type: "signal", payload: { at: Date.now() } };
     },
     bot(st, ctx) {
       if (!st.started || st.phase !== "play" || st.drawn) return null;

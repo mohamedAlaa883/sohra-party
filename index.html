@@ -670,7 +670,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.className = "home3d-canvas";
     host.appendChild(canvas);
     const w = Math.max(280, host.clientWidth || 340);
-    const h = 180;
+    const h = 190;
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     canvas.style.width = w + "px";
@@ -690,7 +690,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const row = Math.floor(i / 26), col = i % 26;
       d.position.set(-6 + col * 0.48 + row % 2 * 0.12, 1.15 + row * 0.34, -4.2 - row * 0.5);
       d.rotation.set(0, 0, 0);
-      d.scale.setScalar(0.9 + i * 37 % 20 / 100);
+      d.scale.setScalar(1.35 + i * 37 % 20 / 100);
     });
     scene.add(crowd);
     const tuft = new THREE.ConeGeometry(0.035, 0.16, 4);
@@ -703,15 +703,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const orbs = [];
     const orbCols = [16739179, 15975003, 5231045, 9133302, 3718648];
     orbCols.forEach((c, i) => {
-      const o = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), M.glow(c));
-      o.position.set(-2.6 + i * 1.3, 1.5 + i % 2 * 0.35, -0.6 - i % 3 * 0.6);
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), M.glow(c));
+      o.position.set(-2.2 + i * 1.1, 1.75 + i % 2 * 0.3, -0.9 - i % 3 * 0.5);
       o.userData.base = o.position.y;
       o.userData.ph = i * 1.1;
       scene.add(o);
       orbs.push(o);
     });
-    cam.position.set(0, 2, 5.2);
-    cam.lookAt(0, 1.1, -1.5);
+    cam.position.set(0, 1.9, 4.4);
+    cam.lookAt(0, 1.25, -1.8);
     let raf = 0, t0 = performance.now(), disposed = false;
     function frame(now) {
       if (disposed) return;

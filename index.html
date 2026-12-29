@@ -1066,9 +1066,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     cam.position.set(0, 2.7, 6.2);
     cam.lookAt(0, 1.45, -3);
-    let raf = 0, t0 = performance.now(), disposed = false;
+    let raf = 0, t0 = performance.now(), disposed = false, paused = false;
     function frame(now) {
-      if (disposed) return;
+      if (disposed || paused) return;
       const t = (now - t0) / 1e3;
       cam.position.x = Math.sin(t * 0.25) * 0.55;
       cam.lookAt(0, 1.45, -3);
@@ -1080,7 +1080,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
-    return { canvas, dispose() {
+    function pause() {
+      paused = true;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+    function resume() {
+      if (disposed || !paused) return;
+      paused = false;
+      t0 = performance.now() - 1;
+      raf = requestAnimationFrame(frame);
+    }
+    return { canvas, pause, resume, dispose() {
       disposed = true;
       cancelAnimationFrame(raf);
       renderer.dispose();
@@ -2897,8 +2910,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         c2.fillRect(0, 0, W2, H2);
         flash -= 1;
       }
+      if (!cv.isConnected) {
+        raf = 0;
+        setTimeout(() => {
+          if (!disposed) {
+            raf = requestAnimationFrame(step);
+          }
+        }, 400);
+        return;
+      }
       raf = requestAnimationFrame(step);
     };
+    let disposed = false;
     let lastPress = 0;
     const press = (e) => {
       const now = performance.now();
@@ -7133,6 +7156,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     };
   }
   function renderHome() {
+    try {
+      HOME3D && HOME3D.resume && HOME3D.resume();
+    } catch (e) {
+    }
     const games = GAMES.map((g) => `<div class="gcard">
       <div class="ico">${g.meta.emoji}</div>
       <div class="grow"><b>${esc17(g.meta.name)}</b><span>${esc17(g.meta.tagline)}</span>
@@ -7380,6 +7407,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   function renderRoom() {
     if (!R.code || !R.data) return;
+    try {
+      HOME3D && HOME3D.pause && HOME3D.pause();
+    } catch (e) {
+    }
     const code = R.code;
     const players = playersList();
     const isHost = R.data.meta.host === me.uid;
@@ -7636,6 +7667,27 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       renderHome();
     }
   })();
+  try {
+    if (new URLSearchParams(location.search).get("fps") === "1") {
+      const badge = document.createElement("div");
+      badge.id = "fpsbadge";
+      badge.style.cssText = "position:fixed;top:6px;left:6px;z-index:99999;background:#000c;color:#7cffb2;font:700 12px system-ui;padding:4px 8px;border-radius:8px;pointer-events:none";
+      document.body.appendChild(badge);
+      let lastT = performance.now();
+      let frames = 0;
+      const tick = (now) => {
+        frames++;
+        if (now - lastT >= 500) {
+          badge.textContent = Math.round(frames * 1e3 / (now - lastT)) + " fps";
+          frames = 0;
+          lastT = now;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  } catch (e) {
+  }
 })();
 
 </script>

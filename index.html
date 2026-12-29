@@ -493,6 +493,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.environment = ENV;
     scene.fog = new THREE.Fog(1186347, 5.5, 13);
     const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
+    cam.position.set(0, 1.55, 4.4);
+    cam.lookAt(0, 0.95, 0);
     scene.add(new THREE.HemisphereLight(12571903, 2761267, 0.55));
     const key = new THREE.DirectionalLight(16773328, 1.35);
     key.position.set(3.5, 7, 4.5);

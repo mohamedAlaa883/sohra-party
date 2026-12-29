@@ -7397,7 +7397,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
       return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc17(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
     }).join("");
-    const invBox = `<div class="panel fcard" style="margin-top:8px"><div class="sorow"><b>\u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643</b><span class="muted">${esc17(code)}</span></div><div id="invlist"></div></div>`;
+    const invBox = `<div class="panel invcard" style="margin-top:8px"><div class="sorow"><b>\u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643</b><span class="muted">${esc17(code)}</span></div><div id="invlist"></div></div>`;
     app.innerHTML = `
     <div class="net" id="conn" style="display:none">\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0636\u0639\u064A\u0641\u2026 \u0628\u062D\u0627\u0648\u0644 \u0623\u0631\u062C\u0639</div>
     <div class="spread top">

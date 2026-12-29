@@ -630,6 +630,46 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     };
   }
+  function lightShaft(THREE, opts = {}) {
+    const color = new THREE.Color(opts.color == null ? 16773328 : opts.color);
+    const opacity = opts.opacity == null ? 0.35 : opts.opacity;
+    const h = opts.height || 6;
+    const rb = opts.radiusBottom || 2.2;
+    const rt = opts.radiusTop || 0.25;
+    const geo = new THREE.CylinderGeometry(rt, rb, h, 28, 1, true);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: color }, uOpacity: { value: opacity } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexShader: [
+        "varying vec3 vN; varying vec3 vV; varying float vH;",
+        "void main(){",
+        "  vec4 wp = modelMatrix * vec4(position, 1.0);",
+        "  vN = normalize(mat3(modelMatrix) * normal);",
+        "  vV = normalize(cameraPosition - wp.xyz);",
+        "  vH = uv.y;",
+        "  gl_Position = projectionMatrix * viewMatrix * wp;",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "uniform vec3 uColor; uniform float uOpacity;",
+        "varying vec3 vN; varying vec3 vV; varying float vH;",
+        "void main(){",
+        "  float edge = 1.0 - abs(dot(normalize(vN), normalize(vV)));",
+        "  float a = pow(edge, 1.7) * smoothstep(0.0, 0.4, vH) * uOpacity;",
+        "  gl_FragColor = vec4(uColor, a);",
+        "}"
+      ].join("\n")
+    });
+    const m = new THREE.Mesh(geo, mat);
+    const p = opts.position || new THREE.Vector3(0, h / 2, 0);
+    m.position.copy(p);
+    if (opts.rotation) m.rotation.copy(opts.rotation);
+    m.renderOrder = 2;
+    return m;
+  }
   var rnd;
   var init_mats = __esm({
     "js/three/mats.js"() {
@@ -759,6 +799,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(right);
     const bl = QL === "low" ? null : bloom(THREE, renderer, scene, cam, { w, h, strength: 1, threshold: 0.62, exposure: 1.05 });
     const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { radius: 2.5, y: 0.05, tint: 5982773, strength: 0.45, scale: 0.5, hide: [ground, arena] });
+    if (QL !== "low") {
+      scene.add(lightShaft(THREE, { position: new THREE.Vector3(0, 4.2, 0.2), height: 8, radiusBottom: 3.1, radiusTop: 0.45, color: 16771264, opacity: 0.45 }));
+    }
     let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
     let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
     let lowFps = 0, last = t0;
@@ -937,6 +980,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
+    if (QL !== "low") {
+      scene.add(lightShaft(THREE, { position: new THREE.Vector3(0, 4.6, -3.8), height: 8, radiusBottom: 3.4, radiusTop: 0.5, color: 16770224, opacity: 0.5 }));
+      scene.add(lightShaft(THREE, { position: new THREE.Vector3(-3.6, 4.4, -2.2), height: 8, radiusBottom: 2.2, radiusTop: 0.35, color: 10470655, opacity: 0.35 }));
+    }
     const stand = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 2.4), M.wood("#8a6236"));
     stand.position.set(0, 0.55, -4.2);
     scene.add(stand);

@@ -62,7 +62,7 @@ input:focus{border-color:var(--gold)}
 .turnbar.you{border-color:var(--gold);background:#221d10}
 .turnbar .big{font-size:18px;font-weight:800}
 .hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:12px 0}
-.pcard{position:relative;background:#f7f8fb;color:#131a28;border-radius:10px;padding:8px 4px 10px;text-align:center;font-weight:800;border:2px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none}
+.pcard{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:relative;background:#f7f8fb;color:#131a28;border-radius:10px;padding:8px 4px 10px;text-align:center;font-weight:800;border:2px solid transparent;box-shadow:0 2px 6px rgba(0,0,0,.35);user-select:none}
 .pcard .rk{font-size:19px;line-height:1.1}
 .pcard .su{font-size:17px}
 .pcard.red{color:#c8203a}
@@ -1478,6 +1478,36 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function bindTapAll(nodes, fn) {
     Array.prototype.forEach.call(nodes || [], (n) => bindTap(n, (ev) => fn(n, ev)));
   }
+  function delegateTap(host, selector, fn) {
+    if (!host) return;
+    if (host.__tapSel === selector && host.__tapFn) {
+      host.__tapFn = fn;
+      return;
+    }
+    host.__tapSel = selector;
+    host.__tapFn = fn;
+    if (host.__tapBound) return;
+    host.__tapBound = true;
+    let last = 0;
+    const run = (ev) => {
+      const t = ev.target && ev.target.closest ? ev.target.closest(selector) : null;
+      if (!t || !host.contains(t)) return;
+      const now = Date.now();
+      if (now - last < 350) return;
+      last = now;
+      try {
+        host.__tapFn(t, ev);
+      } catch (e) {
+      }
+    };
+    host.addEventListener("pointerup", (ev) => {
+      if (ev.pointerType === "touch" && ev.isPrimary === false) return;
+      run(ev);
+    });
+    host.addEventListener("click", (ev) => {
+      run(ev);
+    });
+  }
 
   // js/games/ashk.js
   var meta = {
@@ -1710,7 +1740,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     </div>
     <div class="log">${logHtml || "<div>\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645\u2026</div>"}</div>
   `;
-    bindTapAll(el.querySelectorAll("[data-card]"), (n) => {
+    const onCard = (n) => {
       const c = n.getAttribute("data-card");
       const sel = new Set(selected);
       if (sel.has(c)) sel.delete(c);
@@ -1723,7 +1753,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       ctx.ui.sel = [...sel];
       ctx.rerender();
-    });
+    };
+    delegateTap(el, "[data-card]", onCard);
     const b = (id) => el.querySelector(id);
     if (b("#ashk-play")) b("#ashk-play").onclick = () => {
       const cards = [...selected];

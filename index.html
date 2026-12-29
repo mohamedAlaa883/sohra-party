@@ -276,6 +276,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   });
 
   // js/three/mats.js
+  function qlevel() {
+    try {
+      const q = new URLSearchParams(location.search).get("q");
+      if (q === "low" || q === "mid" || q === "high") return q;
+    } catch (e) {
+    }
+    const c = typeof navigator !== "undefined" && navigator.hardwareConcurrency || 4;
+    const m = typeof navigator !== "undefined" && navigator.deviceMemory || 4;
+    if (m <= 2 || c <= 2 && m <= 4) return "low";
+    if (c <= 4 || m <= 4) return "mid";
+    return "high";
+  }
   function mkTex(THREE, size, draw, rep) {
     const c = document.createElement("canvas");
     c.width = c.height = size;
@@ -570,8 +582,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     host.appendChild(canvas);
     const w = Math.max(280, host.clientWidth || 340);
     const h = Math.round(w * 0.72);
-    const cores = navigator.hardwareConcurrency || 4;
-    const QL = cores <= 4 ? "low" : cores <= 6 ? "mid" : "high";
+    const QL = qlevel();
     const TEX = QL === "low" ? 128 : QL === "mid" ? 256 : 512;
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
@@ -724,13 +735,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   });
 
   // js/three/kit.js
-  function qualityLevel() {
-    const c = typeof navigator !== "undefined" && navigator.hardwareConcurrency || 4;
-    const mem = typeof navigator !== "undefined" && navigator.deviceMemory || 4;
-    if (c <= 4 || mem <= 2) return "low";
-    if (c <= 6) return "mid";
-    return "high";
-  }
   function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(bg);
@@ -784,6 +788,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var init_kit = __esm({
     "js/three/kit.js"() {
       init_mats();
+      init_mats();
       Q = () => qualityLevel();
       texSize = () => Q() === "low" ? 128 : Q() === "mid" ? 256 : 512;
     }
@@ -818,7 +823,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16767392, 22, 14, 2);
     warm.position.set(-3, 3.4, 1.5);
     scene.add(warm);
-    const QL = qualityLevel();
+    const QL = qlevel();
     const floorMat = M.pitch();
     floorMat.color = new THREE.Color(16777215);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);

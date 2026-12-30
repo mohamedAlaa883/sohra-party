@@ -1638,8 +1638,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const px = isMe ? st.px : st.aiX;
       const py = isMe ? st.py : st.bp.y;
       const dx = (xAt !== void 0 ? xAt : st.bp.x) - px;
-      const reach = isMe ? 0.34 : 0.5;
-      if (!isMe && Math.random() < 0.12) {
+      const reach = isMe ? 0.34 : 0.6;
+      if (!isMe && Math.random() < 0.05) {
         st.fail = { why: "rand" };
         return false;
       }
@@ -1727,7 +1727,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         target = st.bp.x + st.bv.x * t;
       }
       target = Math.max(-TW + 0.1, Math.min(TW - 0.1, target));
-      const speed = 1.5 + Math.abs(target - st.aiX) * 1.2;
+      const speed = 2.2 + Math.abs(target - st.aiX) * 1.6;
       const d = target - st.aiX;
       st.aiX += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
       let ty = 0.16;

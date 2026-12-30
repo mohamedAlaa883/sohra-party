@@ -5570,7 +5570,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const rng = ctx.rng || Math.random;
     const uid = ctx.uid;
     if (uid === st.role) {
-      if (st.shot) return null;
+      if (st.shot || !st.dive) return null;
       const side = rng() < 0.5 ? 0.12 + rng() * 0.18 : 0.7 + rng() * 0.18;
       return { type: "shot", payload: { x: side, y: 0.16 + rng() * 0.62, power: 0.65 + rng() * 0.35 } };
     }
@@ -5881,6 +5881,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const p = toGoal(ev);
       act("dive", { x: p.x, y: p.y });
     });
+    if (canDive()) {
+      if (el.__penAuto) clearTimeout(el.__penAuto);
+      el.__penAuto = setTimeout(() => {
+        if (!el.isConnected || !canDive()) return;
+        const x = 0.25 + Math.random() * 0.5, y = 0.25 + Math.random() * 0.5;
+        act("dive", { x, y });
+      }, 8e3);
+    }
     const again = el.querySelector("#pen-again");
     if (again) again.onclick = () => ctx.onNewGame ? ctx.onNewGame() : act("newGame", {});
   }

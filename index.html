@@ -6499,7 +6499,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return { type: "move", payload: { i: empty[Math.floor(rng() * empty.length)] } };
   }
   var esc13 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  var L53 = { api: null, pending: false, failed: false, ctx: null, game: null };
+  var L53 = { api: null, pending: false, failed: false, ctx: null, game: null, el: null };
   function syncL53() {
     const api = L53.api, game = L53.game;
     if (!api || !game) return;
@@ -6535,6 +6535,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (again) again.onclick = () => act("again", {});
     L53.ctx = ctx;
     L53.game = game;
+    L53.el = el;
     const host = el.querySelector(".l53dhost");
     if (L53.failed || !host) return;
     if (!L53.api) {
@@ -6550,7 +6551,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         })).then((api) => {
           L53.api = api;
           L53.pending = false;
-          syncL53();
+          if (L53.el && L53.ctx) render12(L53.el, L53.ctx);
         }).catch(() => {
           L53.failed = true;
           L53.pending = false;

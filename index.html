@@ -13,13 +13,13 @@
   --r:16px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%}
+html,body{margin:0;padding:0;height:100%;overflow-x:hidden}
 body{
   background:radial-gradient(1200px 600px at 50% -10%,#1b2540 0%,var(--bg) 60%);
   color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   font-size:16px;line-height:1.5;overscroll-behavior:none;
 }
-#app{max-width:520px;margin:0 auto;padding:12px 14px 28px;min-height:100%}
+#app{width:100%;max-width:520px;margin:0 auto;padding:12px 14px 28px;min-height:100%;overflow-x:hidden}
 .boot{display:grid;place-items:center;height:80vh;color:var(--dim)}
 h1,h2,h3{margin:0;font-weight:800}
 button{font-family:inherit;font-size:16px;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;color:var(--txt);background:var(--card2);transition:transform .06s,filter .15s}
@@ -42,7 +42,9 @@ input:focus{border-color:var(--gold)}
 .brand .logo{font-size:40px}
 .brand h1{font-size:30px;letter-spacing:.5px}
 .brand small{display:block;color:var(--dim);font-size:13px;font-weight:500}
-.code{font-size:30px;font-weight:900;letter-spacing:7px;color:var(--gold);direction:ltr;text-align:center}
+.code{font-size:clamp(17px,5vw,30px);font-weight:900;letter-spacing:clamp(1px,1.1vw,7px);color:var(--gold);direction:ltr;text-align:center;line-height:1.35;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0 14px}
+.topbar>button{padding:10px 12px;font-size:14px;white-space:nowrap;flex:0 0 auto}
 .games{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
 .gcard{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;transition:border-color .15s,background .15s}
 .gcard .ico{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--bg2);border-radius:12px;flex:0 0 auto}
@@ -50,8 +52,10 @@ input:focus{border-color:var(--gold)}
 .gcard span{color:var(--dim);font-size:13px}
 .gcard.sel{border-color:var(--gold);background:#221d10}
 .gcard.soon{opacity:.45;cursor:default}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;display:flex;gap:7px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;display:flex;gap:7px;align-items:center;max-width:100%;overflow:hidden}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chip .cr{flex:0 0 auto}
 .chip.turn{border-color:var(--gold);color:var(--gold);font-weight:700}
 .chip.me{background:#1d2b1f;border-color:#2f6b46}
 .chip .n{background:#0e1524;border-radius:999px;padding:0 8px;font-size:13px;color:var(--dim);font-weight:700}
@@ -71,6 +75,7 @@ input:focus{border-color:var(--gold)}
 .pile{display:flex;justify-content:center;margin:6px 0}
 .pile .stack{width:74px;height:96px;border-radius:10px;background:repeating-linear-gradient(45deg,#22304d,#22304d 6px,#1a2439 6px,#1a2439 12px);border:2px solid #35486e;display:grid;place-items:center;color:var(--gold);font-weight:800;font-size:20px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
 .actions{display:grid;gap:10px;margin-top:10px}
+#mic{width:100%;white-space:normal;line-height:1.35}
 .actions .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .log{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px;color:var(--dim);min-height:52px}
 .log div{padding:2px 0}
@@ -7258,6 +7263,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         ev.stopPropagation();
         openSolo(n.getAttribute("data-solo"));
       };
+      const card = n.closest(".gcard");
+      if (card) card.onclick = () => openSolo(n.getAttribute("data-solo"));
     });
     wireSocial();
     wireFriends();
@@ -7313,7 +7320,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     if (location.hash !== "#solo/" + gameId) history.replaceState(null, "", "#solo/" + gameId);
     app.innerHTML = `
-    <div class="spread top">
+    <div class="topbar">
       <button class="ghost" id="solo-exit">\u062E\u0631\u0648\u062C</button>
       <div class="code" style="font-size:18px;letter-spacing:1px">${esc17(mod.meta.name)}</div>
       <button class="ghost" id="solo-new">\u062C\u062F\u064A\u062F\u0629</button>
@@ -7478,19 +7485,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     const chips = players.map((p) => {
       const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
-      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? "\u{1F50A} " : ""}${esc17(p.name)}${p.uid === R.data.meta.host ? " \u{1F451}" : ""}</div>`;
+      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? '<span class="cr">\u{1F50A}</span>' : ""}<span class="nm">${esc17(p.name)}</span>${p.uid === R.data.meta.host ? '<span class="cr">\u{1F451}</span>' : ""}</div>`;
     }).join("");
     const invBox = `<div class="panel invcard" style="margin-top:8px"><div class="sorow"><b>\u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643</b><span class="muted">${esc17(code)}</span></div><div id="invlist"></div></div>`;
     app.innerHTML = `
     <div class="net" id="conn" style="display:none">\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0636\u0639\u064A\u0641\u2026 \u0628\u062D\u0627\u0648\u0644 \u0623\u0631\u062C\u0639</div>
-    <div class="spread top">
+    <div class="topbar">
       <button class="ghost" id="leave">\u062E\u0631\u0648\u062C</button>
       <div class="code">${esc17(code)}</div>
       <button class="ghost" id="share">\u0645\u0634\u0627\u0631\u0643\u0629</button>
     </div>
     <div class="panel">
       <div class="chips">${chips}</div>
-      <div class="actions" style="margin-top:10px"><div class="two">${voiceBtn}</div></div>
+      <div class="actions" style="margin-top:10px">${voiceBtn}</div>
     </div>
     ${invBox}
     <div id="game"></div>
@@ -7592,7 +7599,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     </div>`;
     el.querySelectorAll("[data-pick]").forEach((n) => {
       n.onclick = () => {
-        if (!isHost) return;
+        if (!isHost) return toast("\u0627\u0644\u0647\u0648\u0633\u062A \u0647\u0648 \u0627\u0644\u0644\u0649 \u0628\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u0639\u0628\u0629");
         net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { gameId: n.getAttribute("data-pick") })).catch(() => {
         });
       };

@@ -772,6 +772,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
     const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 1712691, fog: [6, 22] });
+    scene.background = new THREE.Color(3819622);
+    scene.fog = new THREE.Fog(3819622, 5.5, 20);
+    scene.add(new THREE.HemisphereLight(13623551, 4866648, 0.95));
+    const endWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshStandardMaterial({ color: 4864556, roughness: 0.95, metalness: 0.03, envMap: ENV, envMapIntensity: 0.25 }));
+    endWall.position.set(0, 3, OPP_Z - 6.5);
+    scene.add(endWall);
     cam.fov = 52;
     cam.updateProjectionMatrix();
     cam.position.set(-0.05, 1.42, 1.32);

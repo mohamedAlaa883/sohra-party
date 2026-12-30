@@ -5442,7 +5442,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   init_mats();
   var GOAL_W = 7.32;
   var GOAL_H = 2.44;
-  var GOAL_Z = -11;
+  var GOAL_Z = -8.6;
   var HALF = GOAL_W / 2;
   var BALL_R = 0.115;
   var BALL_Z = 0;
@@ -5586,7 +5586,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const canvas = document.createElement("canvas");
     canvas.className = "pen3d-canvas";
     const w = Math.max(300, host.clientWidth || 340);
-    const h = Math.round(w * 0.62);
+    const h = Math.round(w * 0.74);
     const QL = qualityLevel();
     const TEX = QL === "low" ? 256 : 512;
     const renderer = makeRenderer(THREE, canvas);
@@ -5599,11 +5599,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV, M, key } = base2(THREE, renderer, { w, h, bg: 660774, fog: [16, 46] });
+    const { scene, cam, ENV, M, key } = base2(THREE, renderer, { w, h, bg: 660774, fog: [12, 34] });
     cam.fov = 52;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.55, 2.9);
-    cam.lookAt(0, 1.15, GOAL_Z + 1.5);
+    cam.position.set(0, 1.28, 2.45);
+    cam.lookAt(0, 1.02, GOAL_Z + 1.6);
     const GM = grassMaps(THREE, TEX);
     const grassMat = new THREE.MeshStandardMaterial({
       map: GM.map,
@@ -5814,7 +5814,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       step(dt, now);
       const wantX = ball.position.x * 0.16;
       cam.position.x += (wantX - cam.position.x) * Math.min(1, dt * 3);
-      cam.lookAt(ball.position.x * 0.25, 1.15, GOAL_Z + 1.5);
+      cam.lookAt(ball.position.x * 0.25, 1.02, GOAL_Z + 1.6);
       renderer.render(scene, cam);
       frames++;
       if (now - fpsT > 1200) {
@@ -5839,7 +5839,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (canvas.parentNode !== h2) h2.appendChild(canvas);
       const w2 = Math.max(300, h2.clientWidth || w);
       if (Math.abs(w2 - w) > 4) {
-        const h22 = Math.round(w2 * 0.62);
+        const h22 = Math.round(w2 * 0.74);
         renderer.setSize(w2, h22, false);
         canvas.style.width = w2 + "px";
         canvas.style.height = h22 + "px";

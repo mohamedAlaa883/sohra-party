@@ -1577,7 +1577,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(myPaddle);
     const aiPaddle = makePaddle(2829099);
     aiPaddle.position.set(0, 0.16, -(TL + 0.1));
-    st.aiY = 0.16;
     aiPaddle.rotation.y = Math.PI;
     scene.add(aiPaddle);
     const ballMat = new THREE.MeshPhysicalMaterial({ color: 16757819, roughness: 0.35, metalness: 0.02, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.9 });
@@ -1588,6 +1587,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       px: 0,
       py: 0.16,
       aiX: 0,
+      aiY: 0.16,
       bp: new THREE.Vector3(0, 0.3, 1.1),
       bv: new THREE.Vector3(0, 0, 0),
       live: false,

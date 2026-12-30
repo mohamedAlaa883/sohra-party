@@ -1167,12 +1167,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 857638, fog: [2.6, 6] });
-    scene.background = new THREE.Color(2240588);
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 3491950, fog: [2.8, 7] });
+    scene.background = new THREE.Color(3491950);
     cam.fov = 46;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.42, 1.12);
-    cam.lookAt(0, 0, -0.06);
+    cam.position.set(0, 1.08, 0.82);
+    cam.lookAt(0, 0, 0.02);
     const frameMat = new THREE.MeshPhysicalMaterial({
       map: woodTex(THREE, QL === "low" ? 128 : 256, "#6a4324"),
       roughness: 0.45,
@@ -1186,6 +1186,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     frame.position.y = -0.028;
     frame.receiveShadow = QL !== "low";
     scene.add(frame);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({ color: 2766160, roughness: 0.9, metalness: 0.05, envMap: ENV, envMapIntensity: 0.2 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.06;
+    scene.add(floor);
     const { SNAKES: SNAKES2, LADDERS: LADDERS2 } = opts;
     const boardMat = new THREE.MeshStandardMaterial({ map: boardTex(THREE, SNAKES2 || {}, LADDERS2 || {}), roughness: 0.78, metalness: 0.04, envMap: ENV, envMapIntensity: 0.3 });
     const board = new THREE.Mesh(new THREE.PlaneGeometry(N * T, N * T), boardMat);

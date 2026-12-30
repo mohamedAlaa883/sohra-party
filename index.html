@@ -772,8 +772,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
     const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 1712691, fog: [6, 22] });
-    scene.background = new THREE.Color(3819622);
-    scene.fog = new THREE.Fog(3819622, 5.5, 20);
+    scene.background = new THREE.Color(5531018);
+    scene.fog = new THREE.Fog(5531018, 6, 22);
     scene.add(new THREE.HemisphereLight(13623551, 4866648, 0.95));
     const endWall = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshStandardMaterial({ color: 4864556, roughness: 0.95, metalness: 0.03, envMap: ENV, envMapIntensity: 0.25 }));
     endWall.position.set(0, 3, OPP_Z - 6.5);
@@ -866,17 +866,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const bulbMat = new THREE.MeshStandardMaterial({ color: 16769192, emissive: 16761446, emissiveIntensity: 2.2, roughness: 0.4 });
     for (const sx of [-1, 1]) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.6, 10), lampMat);
-      post.position.set(sx * 1.55, 1.3, -0.9);
+      post.position.set(sx * 1.02, 1.3, 0.35);
       scene.add(post);
       const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 8), lampMat);
       arm.rotation.z = Math.PI / 2;
-      arm.position.set(sx * 1.36, 2.58, -0.9);
+      arm.position.set(sx * 0.86, 2.58, 0.35);
       scene.add(arm);
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), bulbMat);
-      bulb.position.set(sx * 1.16, 2.52, -0.9);
+      bulb.position.set(sx * 0.68, 2.52, 0.35);
       scene.add(bulb);
       const pl = new THREE.PointLight(16767392, 1.6, 6.5, 2);
-      pl.position.set(sx * 1.16, 2.4, -0.9);
+      pl.position.set(sx * 0.68, 2.4, 0.35);
       scene.add(pl);
     }
     const st = {

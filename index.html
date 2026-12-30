@@ -127,6 +127,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .penwrap{margin:10px 0;border-radius:16px;overflow:hidden;background:#0b1220;line-height:0}
 .pencanvas{display:block;width:100%;height:auto;touch-action:none}
 .cupcanvas{display:block;width:100%;height:auto;touch-action:none}
+.pen3d-canvas,.cup3d-canvas{display:block;width:100%;height:auto;touch-action:none;border-radius:14px}
 /* Gravity Runner */
 .grhost{margin:10px 0}
 .grcanvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);touch-action:none;-webkit-user-select:none;user-select:none}
@@ -6890,6 +6891,327 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     render: () => render14,
     slotPos: () => slotPos
   });
+
+  // js/three/cups3d.js
+  init_three_loader();
+  init_kit();
+  init_mats();
+  var CUP_R = 0.055;
+  var CUP_H = 0.12;
+  var BALL_R2 = 0.028;
+  var Z_NEAR = 0.22;
+  var Z_FAR = -1.02;
+  var canonZ2world = (z) => Z_FAR + z * (Z_NEAR - Z_FAR);
+  var canonX2world = (x) => (x - 0.5) * 1.15;
+  var worldZ2canon = (z) => (z - Z_FAR) / (Z_NEAR - Z_FAR);
+  var worldX2canon = (x) => x / 1.15 + 0.5;
+  function ballMaps2(THREE, size) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    g.fillStyle = "#f6f7f9";
+    g.fillRect(0, 0, size, size);
+    g.strokeStyle = "#20242c";
+    g.lineWidth = size * 0.012;
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.arc(size * 0.5, size * 0.5, size * (0.16 + i * 0.12), 0, Math.PI * 2);
+      g.stroke();
+    }
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+  }
+  async function mountCups3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "cup3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.78);
+    const QL = qualityLevel();
+    const T = QL === "low" ? 256 : 512;
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 791588, fog: [3.2, 8] });
+    cam.fov = 48;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 0.78, 0.95);
+    cam.lookAt(0, 0.1, -0.62);
+    const tableMat = new THREE.MeshPhysicalMaterial({
+      map: woodTex(THREE, T, "#5a3a20"),
+      roughness: 0.42,
+      metalness: 0.02,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.35,
+      envMap: ENV,
+      envMapIntensity: 0.7
+    });
+    const table = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 1.5), tableMat);
+    table.position.set(0, -0.03, -0.4);
+    table.receiveShadow = QL !== "low";
+    scene.add(table);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 2759440, roughness: 0.55, metalness: 0.1, envMap: ENV, envMapIntensity: 0.5 });
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.05, 1.56), rimMat);
+    rim.position.set(0, -0.055, -0.4);
+    scene.add(rim);
+    const cupGeo = new THREE.CylinderGeometry(CUP_R, CUP_R * 0.72, CUP_H, 20, 1, true);
+    const cupMat = new THREE.MeshPhysicalMaterial({
+      color: 15922680,
+      roughness: 0.32,
+      metalness: 0.02,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.15,
+      side: THREE.DoubleSide,
+      envMap: ENV,
+      envMapIntensity: 1.1
+    });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 14039343, roughness: 0.35, metalness: 0.05, envMap: ENV, envMapIntensity: 0.9 });
+    const cupBottom = new THREE.MeshStandardMaterial({ color: 15133681, roughness: 0.5, metalness: 0.02, envMap: ENV, envMapIntensity: 0.6 });
+    const cupGroups = { far: [], near: [] };
+    const makeCup = (canonX, canonZ, mirror) => {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(cupGeo, cupMat);
+      body.position.y = CUP_H / 2;
+      body.castShadow = QL !== "low";
+      g.add(body);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(CUP_R * 1.005, CUP_R * 0.93, CUP_H * 0.2, 20, 1, true), stripeMat);
+      band.position.y = CUP_H * 0.42;
+      g.add(band);
+      const bottom = new THREE.Mesh(new THREE.CircleGeometry(CUP_R * 0.72, 18), cupBottom);
+      bottom.rotation.x = -Math.PI / 2;
+      bottom.position.y = 1e-3;
+      g.add(bottom);
+      const zc = mirror ? 1 - canonZ : canonZ;
+      g.position.set(canonX2world(canonX), 0, canonZ2world(zc));
+      scene.add(g);
+      return g;
+    };
+    for (const s of SLOTS) {
+      cupGroups.far.push(makeCup(0.5 + s.x, s.z, false));
+      cupGroups.near.push(makeCup(0.5 + s.x, s.z, true));
+    }
+    const bm = ballMaps2(THREE, Math.min(256, T));
+    const ballMat = new THREE.MeshPhysicalMaterial({
+      map: bm,
+      roughness: 0.35,
+      metalness: 0.02,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.2,
+      envMap: ENV,
+      envMapIntensity: 1.1
+    });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_R2, 22, 16), ballMat);
+    const START2 = new THREE.Vector3(0, BALL_R2 + 2e-3, 0.16);
+    ball.position.copy(START2);
+    ball.castShadow = QL !== "low";
+    scene.add(ball);
+    const lineMat = new THREE.LineDashedMaterial({ color: 16769400, dashSize: 0.035, gapSize: 0.03, transparent: true, opacity: 0.85 });
+    const N = 30;
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: N + 1 }, () => new THREE.Vector3()));
+    const aimLine = new THREE.Line(lineGeo, lineMat);
+    aimLine.visible = false;
+    scene.add(aimLine);
+    const reticle = new THREE.Mesh(new THREE.RingGeometry(0.028, 0.038, 20), new THREE.MeshBasicMaterial({ color: 16769400, transparent: true, opacity: 0.9 }));
+    reticle.rotation.x = -Math.PI / 2;
+    reticle.visible = false;
+    scene.add(reticle);
+    const st = { anim: null, aim: null, phase: "idle", seen: 0, disT: 0, fps: 0 };
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT;
+    function arcPoint(from, to, t, apex) {
+      return new THREE.Vector3(
+        from.x + (to.x - from.x) * t,
+        from.y + (to.y - from.y) * t + Math.sin(Math.PI * t) * apex,
+        from.z + (to.z - from.z) * t
+      );
+    }
+    function showAim(aim) {
+      st.aim = aim;
+      if (!aim) {
+        aimLine.visible = false;
+        reticle.visible = false;
+        return;
+      }
+      const to = new THREE.Vector3(canonX2world(aim.x), BALL_R2 + 2e-3, canonZ2world(aim.z));
+      const pts = [];
+      for (let i = 0; i <= N; i++) pts.push(arcPoint(START2, to, i / N, 0.42 + aim.power * 0.22));
+      lineGeo.setFromPoints(pts);
+      aimLine.computeLineDistances();
+      aimLine.visible = true;
+      reticle.position.set(to.x, 4e-3, to.z);
+      reticle.visible = true;
+    }
+    function step(dt, now) {
+      if (st.anim) {
+        const a = st.anim;
+        const t = Math.min(1, (now - a.t0) / a.dur);
+        const p = arcPoint(a.from, a.to, t, a.apex);
+        ball.position.copy(p);
+        ball.rotation.x -= dt * 14;
+        ball.rotation.z += dt * 6;
+        if (t >= 1) {
+          st.anim = null;
+          if (a.done) a.done();
+        }
+      }
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!st.disT) st.disT = now;
+        else if (now - st.disT > 3e3) {
+          stop();
+          return;
+        }
+      } else st.disT = 0;
+      const dt = Math.min(0.05, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt, now);
+      renderer.render(scene, cam);
+      frames++;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      const w2 = Math.max(300, h2.clientWidth || w);
+      if (Math.abs(w2 - w) > 4) {
+        const h22 = Math.round(w2 * 0.78);
+        renderer.setSize(w2, h22, false);
+        canvas.style.width = w2 + "px";
+        canvas.style.height = h22 + "px";
+        cam.aspect = w2 / h22;
+        cam.updateProjectionMatrix();
+      }
+      start();
+    }
+    const ray = new THREE.Raycaster();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.02);
+    const ndc = new THREE.Vector2();
+    let down = null;
+    const hitTable = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      const p = new THREE.Vector3();
+      if (!ray.ray.intersectPlane(plane, p)) return null;
+      return { x: worldX2canon(p.x), z: worldZ2canon(p.z) };
+    };
+    canvas.addEventListener("pointerdown", (ev) => {
+      if (st.phase !== "aim") return;
+      const t = hitTable(ev);
+      if (!t) return;
+      down = { x: ev.clientX, y: ev.clientY };
+      const d = 0.4;
+      showAim({ x: Math.max(0, Math.min(1, t.x)), z: Math.max(0, Math.min(1, t.z)), power: d });
+      try {
+        canvas.setPointerCapture(ev.pointerId);
+      } catch (e) {
+      }
+    });
+    canvas.addEventListener("pointermove", (ev) => {
+      if (!down) return;
+      const t = hitTable(ev);
+      if (!t) return;
+      const d = Math.hypot(ev.clientX - down.x, ev.clientY - down.y);
+      showAim({ x: Math.max(0, Math.min(1, t.x)), z: Math.max(0, Math.min(1, t.z)), power: Math.max(0.2, Math.min(1, d / (canvas.clientWidth * 0.55))) });
+    });
+    const up = (ev) => {
+      if (!down) return;
+      down = null;
+      const t = hitTable(ev);
+      const aim = st.aim;
+      showAim(null);
+      if (!t) return;
+      const z = Math.max(0, Math.min(1, t.z));
+      if (z > 0.52) return;
+      if (opts.onThrow) opts.onThrow({ x: Math.max(0, Math.min(1, t.x)), z, power: aim ? aim.power : 0.6 });
+    };
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", () => {
+      down = null;
+      showAim(null);
+    });
+    const api = {
+      attach,
+      get fps() {
+        return st.fps;
+      },
+      setPhase(p) {
+        st.phase = p;
+      },
+      setCups(farLeft, nearLeft) {
+        cupGroups.far.forEach((g, i) => {
+          g.visible = farLeft.includes(i);
+          g.rotation.z = farLeft.includes(i) ? 0 : 1.35;
+          g.position.y = farLeft.includes(i) ? 0 : 0.02;
+        });
+        cupGroups.near.forEach((g, i) => {
+          g.visible = nearLeft.includes(i);
+          g.rotation.z = nearLeft.includes(i) ? 0 : 1.35;
+          g.position.y = nearLeft.includes(i) ? 0 : 0.02;
+        });
+      },
+      // th: {fromFar:bool, x, z, hit}   (x,z فى إحداثيات الرامى)
+      playThrow(th, done) {
+        const mirror = th.fromFar;
+        const from = mirror ? new THREE.Vector3(0, BALL_R2 + 2e-3, Z_FAR + 0.06) : START2.clone();
+        const zc = mirror ? 1 - th.z : th.z;
+        const to = new THREE.Vector3(canonX2world(th.x), BALL_R2 + 2e-3, canonZ2world(zc));
+        st.anim = {
+          t0: performance.now(),
+          dur: 760,
+          from,
+          to,
+          apex: 0.46,
+          done: () => {
+            if (done) done();
+          }
+        };
+      },
+      resetBall() {
+        ball.position.copy(START2);
+        st.anim = null;
+      },
+      dispose() {
+        stopped = true;
+        cancelAnimationFrame(raf);
+        renderer.dispose();
+        scene.traverse((o) => {
+          if (o.isMesh && o.geometry) o.geometry.dispose();
+        });
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      },
+      canvas,
+      st
+    };
+    attach(host);
+    return api;
+  }
+
+  // js/games/cups.js
   var meta14 = {
     id: "cups",
     name: "\u0643\u0648\u0628\u0627\u064A\u0647 \u0628\u0648\u0646\u062C",
@@ -7204,7 +7526,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       H: H2
     };
   }
-  function render14(el, ctx) {
+  function render2D2(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc16(nameOf(uid))}<span class="n">${(game.left[uid] || []).length}</span></div>`).join("");
@@ -7284,6 +7606,74 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (again) again.onclick = () => ctx.onNewGame ? ctx.onNewGame() : act("newGame", {});
   }
   var esc16 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var C3 = { api: null, failed: false, pending: false, ctx: null, game: null, el: null, seen: 0 };
+  function sync3D2() {
+    const api = C3.api, game = C3.game;
+    if (!api || !game) return;
+    const oppUid = game.opp, me2 = game.me;
+    api.setCups(game.left[oppUid] || [], game.left[me2] || []);
+    api.setPhase(game.phase === "play" && game.myTurn ? "aim" : "idle");
+    const l = game.last;
+    if (l && l.no !== C3.seen) {
+      C3.seen = l.no;
+      api.resetBall();
+      api.playThrow({ fromFar: l.by !== me2, x: l.land.x, z: l.land.z, hit: l.hit }, () => {
+        setTimeout(() => {
+          if (!C3.api) return;
+          C3.api.resetBall();
+          const g2 = C3.game;
+          if (g2) C3.api.setCups(g2.left[g2.opp] || [], g2.left[g2.me] || []);
+        }, 1200);
+      });
+    }
+  }
+  function render14(el, ctx) {
+    const { game, me: me2, players, act } = ctx;
+    const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
+    const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc16(nameOf(uid))}<span class="n">${(game.left[uid] || []).length}</span></div>`).join("");
+    let status;
+    if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
+    else if (game.phase === "ended") status = `<div class="big">${esc16(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
+    else if (game.myTurn) status = '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u0633\u062D\u0628 \u0645\u0646 \u0627\u0644\u0643\u0648\u0631\u0629</div><div class="muted">\u0627\u0633\u062D\u0628 \u0646\u0627\u062D\u064A\u0629 \u0627\u0644\u0643\u0648\u0628\u0627\u064A\u0629 \u0627\u0644\u0644\u0649 \u0639\u0627\u064A\u0632\u0647\u0627 \u0648\u0633\u064A\u0628</div>';
+    else status = `<div class="big">\u062F\u0648\u0631 ${esc16(nameOf(game.turn))}</div><div class="muted">\u0627\u0633\u062A\u0646\u0649 \u0631\u0645\u064A\u062A\u0647\u2026</div>`;
+    const last = game.last ? `<div class="muted center" style="margin-top:6px">\u0622\u062E\u0631 \u0631\u0645\u064A\u0629: ${game.last.hit ? "\u{1F3AF} \u0643\u0648\u0628\u0627\u064A\u0629 \u0637\u0627\u062D\u062A" : game.last.rim ? "\u{1F616} \u062E\u0628\u0637\u062A \u0627\u0644\u062D\u0631\u0641" : "\u{1F4A8} \u0637\u0627\u0634\u062A"}</div>` : "";
+    el.innerHTML = `
+    <div class="chips">${chips}</div>
+    <div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
+    <div class="penwrap cup3dhost"></div>
+    ${last}
+    ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="cp-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
+    <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc16(l.x)}</div>`).join("")}</div>`;
+    const again = el.querySelector("#cp-again");
+    if (again) again.onclick = () => ctx.onNewGame ? ctx.onNewGame() : act("newGame", {});
+    C3.ctx = ctx;
+    C3.game = game;
+    C3.el = el;
+    const host = el.querySelector(".cup3dhost");
+    if (C3.failed || !host) {
+      render2D2(el, ctx);
+      return;
+    }
+    if (!C3.api) {
+      if (!C3.pending) {
+        C3.pending = true;
+        mountCups3D(host, { onThrow: (a) => {
+          if (C3.ctx) C3.ctx.act("throw", { x: a.x, z: a.z, power: a.power });
+        } }).then((api) => {
+          C3.api = api;
+          C3.pending = false;
+          sync3D2();
+        }).catch(() => {
+          C3.failed = true;
+          C3.pending = false;
+          if (C3.el && C3.ctx) render2D2(C3.el, C3.ctx);
+        });
+      }
+      return;
+    }
+    C3.api.attach(host);
+    sync3D2();
+  }
 
   // js/games/whobuzzed.js
   var whobuzzed_exports = {};

@@ -481,100 +481,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     pmrem.dispose();
     return rt.texture;
   }
-  function reflectFloor(THREE, renderer, scene, cam, opts = {}) {
-    const sz = renderer.getSize(new THREE.Vector2());
-    const scale = opts.scale || 0.45;
-    const rt = new THREE.WebGLRenderTarget(
-      Math.max(64, Math.round((sz.x || 320) * scale)),
-      Math.max(64, Math.round((sz.y || 240) * scale))
-    );
-    const mirrorCam = new THREE.PerspectiveCamera();
-    const texMatrix = new THREE.Matrix4();
-    const strength = opts.strength == null ? 0.55 : opts.strength;
-    const tint = new THREE.Color(opts.tint == null ? 725536 : opts.tint);
-    const mat = new THREE.ShaderMaterial({
-      uniforms: {
-        tDiffuse: { value: rt.texture },
-        textureMatrix: { value: texMatrix },
-        tint: { value: tint },
-        strength: { value: strength }
-      },
-      transparent: true,
-      depthWrite: false,
-      vertexShader: [
-        "uniform mat4 textureMatrix;",
-        "varying vec4 vProj; varying vec3 vWorld;",
-        "void main(){",
-        "  vec4 wp = modelMatrix * vec4(position, 1.0);",
-        "  vWorld = wp.xyz;",
-        "  vProj = textureMatrix * wp;",
-        "  gl_Position = projectionMatrix * viewMatrix * wp;",
-        "}"
-      ].join("\n"),
-      fragmentShader: [
-        "uniform sampler2D tDiffuse; uniform vec3 tint; uniform float strength;",
-        "varying vec4 vProj; varying vec3 vWorld;",
-        "void main(){",
-        "  vec2 uv = vProj.xy / max(abs(vProj.w), 0.0001);",
-        "  vec3 refl = texture2D(tDiffuse, uv).rgb;",
-        "  refl += texture2D(tDiffuse, uv + vec2(0.0025, 0.0)).rgb;",
-        "  refl += texture2D(tDiffuse, uv - vec2(0.0025, 0.0)).rgb;",
-        "  refl += texture2D(tDiffuse, uv + vec2(0.0, 0.0025)).rgb;",
-        "  refl *= 0.25;",
-        "  float fade = smoothstep(14.0, 1.0, length(vWorld.xz));",
-        "  gl_FragColor = vec4(mix(tint, refl, strength), 0.9 * fade);",
-        "}"
-      ].join("\n")
-    });
-    const geo = opts.radius ? new THREE.CircleGeometry(opts.radius, 48) : new THREE.PlaneGeometry(opts.size || 30, opts.size || 30);
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.rotation.x = -Math.PI / 2;
-    const y = opts.y == null ? 0.01 : opts.y;
-    mesh.position.y = y;
-    mesh.renderOrder = 3;
-    scene.add(mesh);
-    const dir = new THREE.Vector3();
-    const look = new THREE.Vector3();
-    let tick = 0;
-    function update() {
-      tick++;
-      if (opts.every && tick % opts.every !== 0) return;
-      mirrorCam.fov = cam.fov;
-      mirrorCam.aspect = cam.aspect;
-      mirrorCam.near = cam.near;
-      mirrorCam.far = cam.far;
-      mirrorCam.position.set(cam.position.x, 2 * y - cam.position.y, cam.position.z);
-      cam.getWorldDirection(dir);
-      look.copy(cam.position).addScaledVector(dir, 5);
-      look.y = 2 * y - look.y;
-      mirrorCam.up.set(0, -1, 0);
-      mirrorCam.lookAt(look);
-      mirrorCam.updateMatrixWorld();
-      mirrorCam.projectionMatrix.copy(cam.projectionMatrix);
-      mirrorCam.matrixWorldInverse.copy(mirrorCam.matrixWorld).invert();
-      texMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
-      texMatrix.multiply(mirrorCam.projectionMatrix);
-      texMatrix.multiply(mirrorCam.matrixWorldInverse);
-      const bg = scene.background;
-      const hidden = [mesh].concat(opts.hide || []);
-      hidden.forEach((o) => {
-        if (o) o.visible = false;
-      });
-      renderer.setRenderTarget(rt);
-      renderer.clear();
-      renderer.render(scene, mirrorCam);
-      renderer.setRenderTarget(null);
-      hidden.forEach((o) => {
-        if (o) o.visible = true;
-      });
-      scene.background = bg;
-    }
-    return { mesh, update, dispose() {
-      rt.dispose();
-      mat.dispose();
-      geo.dispose();
-    } };
-  }
   function bloom(THREE, renderer, scene, cam, opts = {}) {
     const w = opts.w || 320, h = opts.h || 240;
     const strength = opts.strength == null ? 0.85 : opts.strength;
@@ -797,217 +703,348 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
-  // js/three/duel3d.js
-  var duel3d_exports = {};
-  __export(duel3d_exports, {
-    mountDuel: () => mountDuel
+  // js/three/duel3d2.js
+  var duel3d2_exports = {};
+  __export(duel3d2_exports, {
+    mountDuel2: () => mountDuel2
   });
-  function cowboy(THREE, M) {
+  function cowboy(THREE, { hat = "#2b1a12", shirt = "#b83a47", scale = 1 } = {}) {
     const g = new THREE.Group();
-    const mat = M.cloth;
-    const skin = M.skin;
-    const dark = M.leather;
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.55, 4, 10), mat);
-    body.position.y = 0.75;
-    g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), skin);
-    head.position.y = 1.32;
+    const cloth = new THREE.MeshPhysicalMaterial({ color: shirt, roughness: 0.85, metalness: 0, sheen: 0.4 });
+    const dark = new THREE.MeshStandardMaterial({ color: hat, roughness: 0.75, metalness: 0.05 });
+    const skin = new THREE.MeshStandardMaterial({ color: 13208155, roughness: 0.7, metalness: 0 });
+    const pants = new THREE.MeshStandardMaterial({ color: 2765638, roughness: 0.9, metalness: 0.03 });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 6, 12), cloth);
+    torso.position.y = 0.92;
+    torso.castShadow = true;
+    g.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), skin);
+    head.position.y = 1.3;
+    head.castShadow = true;
     g.add(head);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 16), dark);
-    brim.position.y = 1.45;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.025, 18), dark);
+    brim.position.y = 1.4;
     g.add(brim);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.16, 14), dark);
-    crown.position.y = 1.54;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.14, 14), dark);
+    crown.position.y = 1.47;
     g.add(crown);
-    for (const dx of [-0.11, 0.11]) {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.4, 3, 8), dark);
-      leg.position.set(dx, 0.32, 0);
+    for (const s of [-1, 1]) {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.36, 4, 8), pants);
+      leg.position.set(s * 0.1, 0.28, 0);
+      leg.castShadow = true;
       g.add(leg);
     }
     const arm = new THREE.Group();
-    arm.position.set(0.24, 1.05, 0);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.3, 3, 8), mat);
-    upper.position.y = -0.16;
+    arm.position.set(0.22, 1.02, 0);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.26, 3, 8), cloth);
+    upper.position.y = -0.14;
     arm.add(upper);
-    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.26), M.metal);
-    gun.position.set(0, -0.34, 0.12);
+    const gun = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.22), new THREE.MeshStandardMaterial({ color: 9278364, roughness: 0.3, metalness: 0.95 }));
+    gun.position.set(0, -0.3, 0.1);
     arm.add(gun);
-    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 16765286 }));
-    flash.position.set(0, -0.34, 0.28);
-    flash.visible = false;
-    arm.add(flash);
     g.add(arm);
-    g.userData = { arm, flash, baseY: 0 };
+    const arm2 = new THREE.Group();
+    arm2.position.set(-0.22, 1.02, 0);
+    const up2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.26, 3, 8), cloth);
+    up2.position.y = -0.14;
+    arm2.add(up2);
+    g.add(arm2);
+    g.scale.setScalar(scale);
+    g.userData = { arm, arm2, gun, torso, head };
     return g;
   }
-  async function mountDuel(host, opts = {}) {
+  async function mountDuel2(host, opts = {}) {
     const THREE = await loadThree();
     const canvas = document.createElement("canvas");
-    canvas.className = "dl3d-canvas";
-    host.appendChild(canvas);
-    const w = Math.max(280, host.clientWidth || 340);
+    canvas.className = "duel3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
     const h = Math.round(w * 0.72);
-    const QL = qlevel();
-    const TEX = QL === "low" ? 128 : QL === "mid" ? 256 : 512;
+    const QL = qualityLevel();
+    const T = QL === "low" ? 128 : 256;
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = QL !== "low";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
-    const ENV = envMap(THREE, renderer);
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(1845570);
-    scene.environment = ENV;
-    scene.fog = new THREE.Fog(1845570, 6.5, 15);
-    const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
-    cam.position.set(0, 1.55, 4.4);
-    cam.lookAt(0, 0.95, 0);
-    scene.add(new THREE.HemisphereLight(13623551, 4602442, 0.95));
-    const key = new THREE.DirectionalLight(16773328, 1.95);
-    key.position.set(3.5, 7, 4.5);
-    key.castShadow = QL !== "low";
-    key.shadow.mapSize.set(QL === "high" ? 1024 : 512, QL === "high" ? 1024 : 512);
-    key.shadow.bias = -7e-4;
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(10470655, 0.55);
-    fill.position.set(-4, 3, 2);
-    scene.add(fill);
-    const rim = new THREE.DirectionalLight(9417983, 0.75);
-    rim.position.set(0, 3.4, -5);
-    scene.add(rim);
-    const warm = new THREE.PointLight(16757867, 1.35, 9, 2);
-    warm.position.set(0, 2.3, 2.6);
-    scene.add(warm);
-    const M = {
-      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, TEX, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
-      leather: () => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, TEX, "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
-      metal: () => new THREE.MeshStandardMaterial({ map: metalTex(THREE, TEX, "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
-      skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
-      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, TEX), color: 7766426, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 })
-    };
-    const MAT = {
-      cloth: M.cloth("#b83a47"),
-      cloth2: M.cloth("#c99a34"),
-      leather: M.leather(),
-      metal: M.metal(),
-      skin: M.skin()
-    };
-    const groundMat = M.pitch();
-    groundMat.transparent = true;
-    groundMat.opacity = 0.92;
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), groundMat);
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 1712691, fog: [6, 22] });
+    cam.fov = 52;
+    cam.updateProjectionMatrix();
+    cam.position.set(0.55, 1.5, 2.5);
+    cam.lookAt(0, 1.05, OPP_Z);
+    const sandMat = new THREE.MeshStandardMaterial({
+      map: woodTex(THREE, T, "#8a6a44"),
+      color: 14203794,
+      roughness: 0.95,
+      metalness: 0,
+      envMap: ENV,
+      envMapIntensity: 0.18
+    });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), sandMat);
     ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, 0, -3);
     ground.receiveShadow = QL !== "low";
     scene.add(ground);
-    const arenaMat = new THREE.MeshStandardMaterial({ color: 11569758, roughness: 0.9, metalness: 0, envMap: ENV, envMapIntensity: 0.25 });
-    const arena = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.05, 40), arenaMat);
-    arena.position.y = 0.02;
-    arena.receiveShadow = QL !== "low";
-    scene.add(arena);
-    const left = cowboy(THREE, MAT);
-    left.position.set(-1.05, 0, 0);
-    left.rotation.y = 0.45;
-    left.scale.setScalar(1.15);
-    scene.add(left);
-    const right = cowboy(THREE, Object.assign({}, MAT, { cloth: MAT.cloth2 }));
-    right.position.set(1.05, 0, 0);
-    right.rotation.y = -0.45;
-    right.scale.setScalar(1.15);
-    scene.add(right);
-    const bl = QL === "low" ? null : bloom(THREE, renderer, scene, cam, { w, h, strength: 1, threshold: 0.62, exposure: 1.05 });
-    const refl = QL === "low" ? null : reflectFloor(THREE, renderer, scene, cam, { radius: 2.5, y: 0.05, tint: 5982773, strength: 0.45, scale: 0.5, hide: [ground, arena] });
-    if (QL !== "low") {
-      scene.add(lightShaft(THREE, { position: new THREE.Vector3(0, 4.2, 0.2), height: 8, radiusBottom: 3.1, radiusTop: 0.45, color: 16771264, opacity: 0.45 }));
+    const woodMat = new THREE.MeshPhysicalMaterial({
+      map: woodTex(THREE, T, "#5b3a22"),
+      roughness: 0.62,
+      metalness: 0.02,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.5,
+      envMap: ENV,
+      envMapIntensity: 0.4
+    });
+    for (const s of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 7), woodMat);
+      b.position.set(s * 3.6, 1.3, -4.5);
+      b.castShadow = QL !== "low";
+      b.receiveShadow = QL !== "low";
+      scene.add(b);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 7.4), new THREE.MeshStandardMaterial({ color: 3811868, roughness: 0.85, metalness: 0.05, envMap: ENV, envMapIntensity: 0.3 }));
+      roof.position.set(s * 3.6, 2.66, -4.5);
+      scene.add(roof);
     }
-    let state = { phase: "play", signal: false, drawn: null, side: "left", round: 1 };
-    let armL = 0, armR = 0, t0 = performance.now(), raf = 0, disposed = false;
-    let lowFps = 0, last = t0;
-    function setState(s) {
-      const prev = state;
-      state = Object.assign({}, state, s);
-      if (state.drawn && !prev.drawn) {
-        flashBurst(state.drawn === "left" ? left : right);
-        beep(state.drawn === "left" ? 880 : 660);
+    const barrelMat = new THREE.MeshStandardMaterial({ map: woodTex(THREE, T, "#6a4426"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.5 });
+    const barrels = instanced(THREE, new THREE.CylinderGeometry(0.22, 0.22, 0.55, 14), barrelMat, 5, (d, i) => {
+      d.position.set(-2.4 + i * 1.25, 0.28, -1.4 - i % 2 * 0.5);
+      d.rotation.y = i * 0.7;
+    });
+    barrels.castShadow = QL !== "low";
+    scene.add(barrels);
+    const opp = cowboy(THREE, { shirt: "#8a2f3a" });
+    opp.position.set(0, 0, OPP_Z);
+    scene.add(opp);
+    const mine = cowboy(THREE, { shirt: "#2f6a4a" });
+    mine.position.set(0.55, 0, 1.9);
+    mine.rotation.y = Math.PI;
+    scene.add(mine);
+    const warn = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 16726832, transparent: true, opacity: 0.9 }));
+    warn.visible = false;
+    opp.userData.gun.add(warn);
+    const reticle = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.075, 0.095, 22), new THREE.MeshBasicMaterial({ color: 16769400, transparent: true, opacity: 0.95, side: THREE.DoubleSide }));
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.012, 12), new THREE.MeshBasicMaterial({ color: 16734794 }));
+    reticle.add(ring);
+    reticle.add(dot);
+    reticle.position.set(0, 1.05, OPP_Z + 0.05);
+    scene.add(reticle);
+    const tracerMat = new THREE.LineBasicMaterial({ color: 16765562, transparent: true, opacity: 0.95 });
+    const tracerGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const tracer = new THREE.Line(tracerGeo, tracerMat);
+    tracer.visible = false;
+    scene.add(tracer);
+    const flash = new THREE.PointLight(16764006, 0, 4, 2);
+    scene.add(flash);
+    const flashBall = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 16770720 }));
+    flashBall.visible = false;
+    scene.add(flashBall);
+    const hitPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: 16722731, transparent: true, opacity: 0 }));
+    hitPlane.position.set(0, 1, 1.2);
+    scene.add(hitPlane);
+    const st = {
+      phase: "idle",
+      aimX: 0.5,
+      botX: 0.5,
+      telegraph: null,
+      dodging: false,
+      myHp: 3,
+      oppHp: 3,
+      anim: null,
+      tracerT: 0,
+      hitFlash: 0,
+      stagger: 0,
+      duck: 0,
+      disT: 0,
+      fps: 0,
+      canFire: false
+    };
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT;
+    const worldX = (nx) => (nx - 0.5) * LANE;
+    function playShot(s) {
+      const shooter = s.by && s.by === st.meUid ? "me" : "opp";
+      const from = shooter === "me" ? mine.userData.gun.getWorldPosition(new THREE.Vector3()) : opp.userData.gun.getWorldPosition(new THREE.Vector3());
+      const to = shooter === "me" ? new THREE.Vector3(worldX(s.targetX || s.x), 1, OPP_Z + 0.05) : new THREE.Vector3(0.55, 1.15, 1.9);
+      const pts = tracer.geometry.attributes.position;
+      pts.setXYZ(0, from.x, from.y, from.z);
+      pts.setXYZ(1, to.x, to.y, to.z);
+      pts.needsUpdate = true;
+      tracer.visible = true;
+      flash.position.copy(from);
+      flash.intensity = 6;
+      flashBall.position.copy(from);
+      flashBall.visible = true;
+      st.tracerT = performance.now();
+      if (s.hit) {
+        if (shooter === "me") st.stagger = 1;
+        else st.hitFlash = 1;
       }
     }
-    function flashBurst(g) {
-      const f = g.userData.flash;
-      f.visible = true;
-      setTimeout(() => {
-        f.visible = false;
-      }, 110);
+    function step(dt, now) {
+      const targetX = worldX(st.botX);
+      opp.position.x += (targetX - opp.position.x) * Math.min(1, dt * 7);
+      opp.rotation.y = Math.PI + (targetX - opp.position.x) * 0.6;
+      const armed = !!st.telegraph;
+      opp.userData.arm.rotation.x += ((armed ? -1.35 : -0.15) - opp.userData.arm.rotation.x) * Math.min(1, dt * 9);
+      warn.visible = armed;
+      if (armed) {
+        const s = 0.7 + Math.sin(now / 90) * 0.35;
+        warn.scale.setScalar(s);
+        warn.material.opacity = 0.55 + Math.sin(now / 90) * 0.35;
+      }
+      const duckWant = st.dodging ? 1 : 0;
+      st.duck += (duckWant - st.duck) * Math.min(1, dt * 10);
+      cam.position.y = 1.5 - st.duck * 0.55;
+      cam.position.z = 2.5 - st.duck * 0.1;
+      mine.position.y = -st.duck * 0.25;
+      if (st.stagger > 0) {
+        st.stagger = Math.max(0, st.stagger - dt * 2.2);
+        opp.rotation.z = Math.sin(st.stagger * Math.PI) * 0.35;
+        opp.position.z = OPP_Z - st.stagger * 0.25;
+      } else {
+        opp.rotation.z = 0;
+        opp.position.z = OPP_Z;
+      }
+      if (st.hitFlash > 0) {
+        st.hitFlash = Math.max(0, st.hitFlash - dt * 1.6);
+        hitPlane.material.opacity = st.hitFlash * 0.45;
+      } else hitPlane.material.opacity = 0;
+      reticle.position.x = worldX(st.aimX);
+      reticle.position.y = 1.02 + Math.sin(now / 420) * 0.03;
+      const pulse = st.canFire ? 1 : 0.55;
+      ring.material.opacity = pulse;
+      if (now - st.tracerT > 90) {
+        tracer.visible = false;
+        flashBall.visible = false;
+      }
+      flash.intensity = Math.max(0, flash.intensity - dt * 40);
     }
-    let ac = null;
-    function beep(freq) {
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!st.disT) st.disT = now;
+        else if (now - st.disT > 3e3) {
+          stop();
+          return;
+        }
+      } else st.disT = 0;
+      const dt = Math.min(0.05, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt, now);
+      renderer.render(scene, cam);
+      frames++;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      const w2 = Math.max(300, h2.clientWidth || w);
+      if (Math.abs(w2 - w) > 4) {
+        const h22 = Math.round(w2 * 0.72);
+        renderer.setSize(w2, h22, false);
+        canvas.style.width = w2 + "px";
+        canvas.style.height = h22 + "px";
+        cam.aspect = w2 / h22;
+        cam.updateProjectionMatrix();
+      }
+      start();
+    }
+    let down = null;
+    const rel = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height, px: ev.clientX, py: ev.clientY };
+    };
+    canvas.addEventListener("pointerdown", (ev) => {
+      const p = rel(ev);
+      down = { ...p, t: performance.now(), moved: 0 };
+      st.aimX = Math.max(0.02, Math.min(0.98, p.x));
       try {
-        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "square";
-        o.frequency.value = freq;
-        g.gain.setValueAtTime(0.06, ac.currentTime);
-        g.gain.exponentialRampToValueAtTime(1e-3, ac.currentTime + 0.14);
-        o.connect(g);
-        g.connect(ac.destination);
-        o.start();
-        o.stop(ac.currentTime + 0.15);
+        canvas.setPointerCapture(ev.pointerId);
       } catch (e) {
       }
-    }
-    function frame(now) {
-      if (disposed) return;
-      const dt = Math.min(0.05, (now - last) / 1e3);
-      last = now;
-      const t = (now - t0) / 1e3;
-      left.position.y = Math.sin(t * 1.6) * 0.012;
-      right.position.y = Math.sin(t * 1.6 + 1.2) * 0.012;
-      const targetL = state.drawn === "left" ? -1.9 : state.signal ? -0.15 : 0.05;
-      const targetR = state.drawn === "right" ? -1.9 : state.signal ? -0.15 : 0.05;
-      armL += (targetL - armL) * Math.min(1, dt * 14);
-      armR += (targetR - armR) * Math.min(1, dt * 14);
-      left.userData.arm.rotation.x = armL;
-      right.userData.arm.rotation.x = armR;
-      if (!canvas.isConnected) {
-        raf = 0;
-        setTimeout(() => {
-          if (!disposed) raf = requestAnimationFrame(frame);
-        }, 400);
+    });
+    canvas.addEventListener("pointermove", (ev) => {
+      if (!down) return;
+      const p = rel(ev);
+      down.moved = Math.max(down.moved, Math.hypot(p.px - down.px, p.py - down.py));
+      st.aimX = Math.max(0.02, Math.min(0.98, p.x));
+    });
+    canvas.addEventListener("pointerup", (ev) => {
+      if (!down) return;
+      const p = rel(ev);
+      const dx = p.px - down.px, dy = p.py - down.py;
+      const dur = performance.now() - down.t;
+      const start2 = down;
+      down = null;
+      if (dy > 42 && dy > Math.abs(dx) * 1.3) {
+        if (opts.onDodge) opts.onDodge();
         return;
       }
-      if (refl) refl.update();
-      if (bl) bl.render();
-      else renderer.render(scene, cam);
-      raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    setTimeout(() => {
-      if (disposed) return;
-      if (lowFps > 0) renderer.setPixelRatio(1);
-    }, 2500);
-    function tap() {
-      if (opts.onTap) opts.onTap();
-    }
-    canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      tap();
-    }, { passive: false });
-    return {
-      canvas,
-      setState,
+      if (dur < 320 && Math.hypot(dx, dy) < 16) {
+        if (opts.onFire) opts.onFire({ x: st.aimX });
+        return;
+      }
+      st.aimX = Math.max(0.02, Math.min(0.98, p.x));
+    });
+    const api = {
+      attach,
+      get fps() {
+        return st.fps;
+      },
+      setState(s) {
+        if (!s) return;
+        st.phase = s.phase;
+        st.myHp = s.myHp;
+        st.oppHp = s.oppHp;
+        st.telegraph = s.telegraph;
+        st.dodging = s.dodging;
+        st.botX = s.botX;
+        st.canFire = s.canFire;
+        for (const sh of s.fresh || []) {
+          if (sh.kind === "fire") playShot(sh);
+        }
+      },
       dispose() {
-        disposed = true;
+        stopped = true;
         cancelAnimationFrame(raf);
         renderer.dispose();
-      }
+        scene.traverse((o) => {
+          if (o.isMesh && o.geometry) o.geometry.dispose();
+        });
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      },
+      canvas,
+      st
     };
+    attach(host);
+    return api;
   }
-  var init_duel3d = __esm({
-    "js/three/duel3d.js"() {
+  var LANE, OPP_Z;
+  var init_duel3d2 = __esm({
+    "js/three/duel3d2.js"() {
       init_three_loader();
+      init_kit();
       init_mats();
+      LANE = 3.4;
+      OPP_Z = -3.1;
     }
   });
 
@@ -6525,34 +6562,83 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   };
   var other = (st, u) => st.order.find((x) => x !== u) || null;
   var chipsRow = (st, me2, nameOf, hot, valOf) => st.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${hot === uid ? "turn" : ""}">${esc15(nameOf(uid))}<span class="n">${valOf ? valOf(uid) : st.scores && st.scores[uid] || 0}</span></div>`).join("");
-  var DUEL3D = null;
+  var DUEL = { HP: 3, COOLDOWN: 800, DODGE_MS: 800, DODGE_CD: 1200, HIT_R: 0.17, TELEGRAPH: 600, CYCLE: 1e3, SWAY: 900 };
+  var duelX = (t) => 0.5 + 0.31 * Math.sin(t / DUEL.SWAY);
+  var D32 = { api: null, failed: false, pending: false, ctx: null, game: null, el: null, seen: 0 };
+  function syncDuel() {
+    const api = D32.api, game = D32.game;
+    if (!api || !game) return;
+    const shots = game.shots || [];
+    const fresh4 = shots.slice(D32.seen);
+    D32.seen = shots.length;
+    api.setState({
+      phase: game.phase,
+      myHp: game.myHp,
+      oppHp: game.oppHp,
+      telegraph: game.telegraph,
+      dodging: game.dodging,
+      botX: game.botX,
+      canFire: game.canFire,
+      fresh: fresh4
+    });
+  }
   var duelGame = {
     meta: {
       id: "duel",
       name: "\u0645\u0628\u0627\u0631\u0632\u0629",
       emoji: "\u{1F920}",
-      tagline: "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0633\u062D\u0628 \u0623\u0633\u0631\u0639 \u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629 \u2014 \u0663 \u0646\u0642\u0627\u0637 \u0648\u062A\u0643\u0633\u0628",
+      tagline: "\u0642\u062A\u0627\u0644 \u062D\u0642\u064A\u0642\u0649: \u0635\u0648\u0651\u0628 \u0639\u0644\u0649 \u062E\u0635\u0645 \u0628\u064A\u062A\u062D\u0631\u0643\u060C \u0648\u0627\u0628\u0639\u062F \u0639\u0646 \u0631\u0635\u0627\u0635\u062A\u0647 \u2014 \u0663 \u0625\u0635\u0627\u0628\u0627\u062A \u0648\u062A\u0643\u0633\u0628",
       min: 2,
       max: 2,
       howto: [
-        "\u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u062A\u0642\u0648\u0644 \xAB\u0627\u0633\u062A\u0646\u0649\u2026\xBB \u0648\u0628\u0639\u062F\u0647\u0627 \xAB\u0627\u0633\u062D\u0628!\xBB.",
-        "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062F\u0648\u0633 \xAB\u0627\u0633\u062D\u0628!\xBB \u0628\u0639\u062F \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629.",
-        "\u0627\u0644\u0644\u064A \u064A\u062F\u0648\u0633 \u0642\u0628\u0644 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0628\u064A\u062E\u0633\u0631 \u0627\u0644\u0646\u0642\u0637\u0629.",
-        "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0644 \u0663 \u0646\u0642\u0627\u0637 \u064A\u0643\u0633\u0628."
+        "\u0643\u0644 \u0648\u0627\u062D\u062F \u0639\u0646\u062F\u0647 \u0663 \u0635\u062D\u0629\u060C \u0648\u0627\u0644\u062E\u0635\u0645 \u0628\u064A\u062A\u062D\u0631\u0643 \u064A\u0645\u064A\u0646 \u0648\u0634\u0645\u0627\u0644 \u0639\u0644\u0649 \u062E\u0637 \u0627\u0644\u0646\u0627\u0631.",
+        "\u0627\u0633\u062D\u0628 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0639\u0634\u0627\u0646 \u062A\u062D\u0631\u0643 \u0627\u0644\u062A\u0635\u0648\u064A\u0628\u060C \u0648\u062F\u0648\u0633 \u062F\u0648\u0633\u0629 \u0633\u0631\u064A\u0639\u0629 \u0639\u0634\u0627\u0646 \u062A\u0637\u0644\u0642 (\u0627\u0644\u0645\u0633\u062F\u0633 \u0628\u064A\u062A\u0639\u0627\u062F \u0643\u0644 \u0661.\u0661 \u062B\u0627\u0646\u064A\u0629).",
+        "\u0644\u0645\u0627 \u0627\u0644\u062E\u0635\u0645 \u064A\u0631\u0641\u0639 \u0645\u0633\u062F\u0633\u0647 \u0648\u0628\u064A\u0644\u0645\u0639 \u0623\u062D\u0645\u0631\u060C \u0639\u0646\u062F\u0643 \u0660.\u0668 \u062B\u0627\u0646\u064A\u0629 \u2014 \u0627\u0633\u062D\u0628 \u0644\u062A\u062D\u062A \u0628\u0633\u0631\u0639\u0629 \u0639\u0634\u0627\u0646 \u062A\u062A\u0646\u062D\u0651\u0649.",
+        "\u0627\u0644\u0625\u0635\u0627\u0628\u0629 \u0628\u062A\u062A\u062D\u0633\u0628 \u0645\u0646 \u0645\u0643\u0627\u0646 \u062A\u0635\u0648\u064A\u0628\u0643 \u0648\u0645\u0643\u0627\u0646 \u0627\u0644\u062E\u0635\u0645 \u0641\u0649 \u0644\u062D\u0638\u0629 \u0627\u0644\u0636\u0631\u0628\u0629\u060C \u0648\u0627\u0644\u062A\u0646\u062D\u0651\u0649 \u0628\u064A\u0644\u063A\u0649 \u0627\u0644\u0631\u0635\u0627\u0635\u0629.",
+        "\u0627\u0644\u0644\u0649 \u0635\u062D\u0629 \u0627\u0644\u062A\u0627\u0646\u0649 \u062A\u062E\u0644\u0635 \u0627\u0644\u0623\u0648\u0644 \u064A\u0643\u0633\u0628."
       ]
     },
     deal(players) {
       const order = players.map((p) => p.uid).slice(0, 2);
-      return { act: { type: "deal", order }, secrets: {} };
+      return { act: { type: "deal", order, at: Date.now() }, secrets: {} };
     },
     derive(room, secret, me2) {
       const acts = listActs(room);
       const names = namesOf(room);
       const host = room.meta && room.meta.host || null;
-      const st = { gameId: "duel", started: false, phase: "wait", order: [], scores: {}, round: 1, signalAt: null, drawn: null, last: null, winner: null, log: [], host, isHost: false, myDraw: false };
+      const now = Date.now();
+      const st = {
+        gameId: "duel",
+        started: false,
+        phase: "wait",
+        order: [],
+        hp: {},
+        winner: null,
+        log: [],
+        t0: 0,
+        lastFire: {},
+        lastDodge: {},
+        aim: {},
+        shots: [],
+        last: null,
+        host,
+        isHost: false,
+        opp: null,
+        myHp: 0,
+        oppHp: 0,
+        canFire: false,
+        canDodge: true,
+        botX: 0.5,
+        telegraph: null,
+        dodging: false,
+        me: null,
+        myFireAt: 0,
+        hitFlash: 0
+      };
+      const other2 = (u) => st.order.find((x) => x !== u) || null;
       for (const a of acts) {
         if (a.type === "newGame" && a.by === host) {
-          Object.assign(st, { started: false, phase: "wait", order: [], scores: {}, round: 1, signalAt: null, drawn: null, winner: null, log: [] });
+          Object.assign(st, { started: false, phase: "wait", order: [], hp: {}, winner: null, log: [], t0: 0, lastFire: {}, lastDodge: {}, aim: {}, shots: [], last: null, telegraph: null });
           continue;
         }
         if (a.type === "deal") {
@@ -6560,132 +6646,135 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           st.started = true;
           st.phase = "play";
           st.order = (a.order || []).slice(0, 2);
-          st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
-          st.round = 1;
-          st.signalAt = null;
-          st.drawn = null;
-          pushLog(st, "\u0627\u0633\u062A\u0646\u0648\u0627 \u0627\u0644\u0625\u0634\u0627\u0631\u0629\u2026");
+          st.hp = Object.fromEntries(st.order.map((u) => [u, DUEL.HP]));
+          st.t0 = Number(a.at) || now;
+          st.winner = null;
+          st.log = [];
+          st.shots = [];
+          st.last = null;
+          pushLog(st, "\u0639\u0644\u0649 \u062E\u0637 \u0627\u0644\u0646\u0627\u0631\u2026 \u0635\u0648\u0651\u0628 \u0648\u0627\u0636\u0631\u0628");
           continue;
         }
         if (!st.started || st.phase === "ended") continue;
-        if (a.type === "signal" && a.by === host && !st.signalAt) {
-          st.signalAt = a.at || Date.now();
-          pushLog(st, "\u0627\u0633\u062D\u0628! \u{1F920}");
+        const at = Number(a.at) || now;
+        if (a.type === "dodge" && st.order.includes(a.by)) {
+          if (st.lastDodge[a.by] && at - st.lastDodge[a.by] < DUEL.DODGE_CD) continue;
+          st.lastDodge[a.by] = at;
+          st.shots.push({ kind: "dodge", by: a.by, at });
           continue;
         }
-        if (a.type === "early" && !st.signalAt && !st.drawn && st.order.includes(a.by)) {
-          const opp = other(st, a.by);
-          st.scores[opp] = (st.scores[opp] || 0) + 1;
-          st.last = { round: st.round, by: opp, early: a.by };
-          pushLog(st, `${names[a.by]} \u0633\u062D\u0628 \u0642\u0628\u0644 \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u2014 \u0627\u0644\u0646\u0642\u0637\u0629 \u0644\u0640${names[opp]}`);
-          if (st.scores[opp] >= 3) {
-            st.phase = "ended";
-            st.winner = opp;
-            pushLog(st, `${names[opp]} \u0643\u0633\u0628 \u0627\u0644\u0645\u0628\u0627\u0631\u0632\u0629`);
-            continue;
-          }
-          st.round += 1;
-          st.signalAt = null;
-          st.drawn = null;
-          continue;
-        }
-        if (a.type === "draw" && st.signalAt && !st.drawn) {
-          if (!st.order.includes(a.by)) continue;
-          st.drawn = a.by;
-          st.scores[a.by] = (st.scores[a.by] || 0) + 1;
-          st.last = { round: st.round, by: a.by };
-          pushLog(st, `${names[a.by]} \u0633\u062D\u0628 \u0627\u0644\u0623\u0648\u0644 (+\u0661)`);
-          if (st.scores[a.by] >= 3) {
+        if (a.type === "fire" && st.order.includes(a.by)) {
+          if (st.lastFire[a.by] && at - st.lastFire[a.by] < DUEL.COOLDOWN) continue;
+          st.lastFire[a.by] = at;
+          const target = other2(a.by);
+          if (!target) continue;
+          const targetX = target === st.order[0] ? duelX(at - st.t0) : 0.5;
+          const aimX = Math.max(0, Math.min(1, Number(a.x)));
+          const dodged = st.lastDodge[target] && at - st.lastDodge[target] <= DUEL.DODGE_MS;
+          const hit = !dodged && Math.abs(aimX - targetX) < DUEL.HIT_R;
+          if (hit) st.hp[target] = Math.max(0, st.hp[target] - 1);
+          st.shots.push({ kind: "fire", by: a.by, x: aimX, targetX, hit: !!hit, dodged: !!dodged, at });
+          st.last = { by: a.by, hit: !!hit, dodged: !!dodged, at };
+          if (hit) pushLog(st, `\u{1F4A5} ${names[a.by]} \u0623\u0635\u0627\u0628 ${names[target]} \u2014 \u0641\u0627\u0636\u0644 ${st.hp[target]}`);
+          else if (dodged) pushLog(st, `\u{1F300} ${names[target]} \u062A\u0646\u062D\u0651\u0649 \u0639\u0646 \u0627\u0644\u0631\u0635\u0627\u0635\u0629`);
+          else pushLog(st, `\u{1F4A8} ${names[a.by]} \u0636\u0631\u0628 \u0648\u0637\u0627\u0634`);
+          if (st.hp[target] <= 0) {
             st.phase = "ended";
             st.winner = a.by;
-            pushLog(st, `${names[a.by]} \u0643\u0633\u0628 \u0627\u0644\u0645\u0628\u0627\u0631\u0632\u0629`);
-            continue;
+            pushLog(st, `${names[a.by]} \u0643\u0633\u0628 \u0627\u0644\u0645\u0628\u0627\u0631\u0632\u0629 \u{1F389}`);
           }
-          st.round += 1;
-          st.signalAt = null;
-          st.drawn = null;
+          continue;
         }
       }
       if (st.started) {
+        st.me = me2;
         st.isHost = !!host && host === me2;
-        st.myDraw = !!st.drawn;
-        st.ready = !!st.signalAt;
+        st.opp = other2(me2);
+        st.myHp = st.hp[me2] || 0;
+        st.oppHp = st.hp[st.opp] || 0;
+        st.botX = duelX(now - st.t0);
+        st.myFireAt = st.lastFire[me2] || 0;
+        st.canFire = st.phase === "play" && now - st.myFireAt >= DUEL.COOLDOWN;
+        st.myDodgeAt = st.lastDodge[me2] || 0;
+        st.canDodge = st.phase === "play" && now - st.myDodgeAt >= DUEL.DODGE_CD;
+        st.dodging = now - st.myDodgeAt <= DUEL.DODGE_MS;
+        const oppFire = st.lastFire[st.opp] || st.t0;
+        const sinceOpp = now - oppFire;
+        st.telegraph = null;
+        if (st.phase === "play") {
+          if (!st.lastFire[st.opp]) {
+            if (sinceOpp >= 300 && sinceOpp < 900) st.telegraph = Math.round(900 - sinceOpp);
+          } else if (sinceOpp >= DUEL.COOLDOWN) {
+            const ph = (sinceOpp - DUEL.COOLDOWN) % DUEL.CYCLE;
+            if (ph >= DUEL.CYCLE - DUEL.TELEGRAPH) st.telegraph = Math.round(DUEL.CYCLE - ph);
+          }
+        }
       }
       return st;
     },
-    auto(st, ctx) {
-      if (!st.started || st.phase !== "play") return null;
-      if (!ctx.isHost || st.signalAt || st.drawn) return null;
-      if (Math.random() < 0.6) return null;
-      return { type: "signal", payload: { at: Date.now() } };
-    },
     bot(st, ctx) {
-      if (!st.started || st.phase !== "play" || st.drawn) return null;
+      if (!st.started || st.phase !== "play") return null;
       const rng = ctx.rng || Math.random;
-      if (!st.signalAt) return rng() < 0.02 ? { type: "early", payload: {} } : null;
-      if (Date.now() - st.signalAt < 250) return null;
-      if (rng() < 0.08) return { type: "early", payload: {} };
-      return rng() < 0.72 ? { type: "draw", payload: {} } : null;
+      if (!st.order.includes(ctx.uid)) return null;
+      const now = Date.now();
+      const last = st.lastFire[ctx.uid] || 0;
+      const since = now - (last || st.t0);
+      if (!last) {
+        if (since < 900) return null;
+      } else {
+        if (since < DUEL.COOLDOWN) return null;
+        const ph = (since - DUEL.COOLDOWN) % DUEL.CYCLE;
+        if (ph < DUEL.CYCLE - 350) return null;
+      }
+      if (rng() < 0.12) return null;
+      const err = (rng() - 0.5) * 0.22;
+      return { type: "fire", payload: { x: Math.max(0, Math.min(1, 0.5 + err)), at: now } };
     },
     render(el, ctx) {
       const { game, me: me2, players, act } = ctx;
       const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-      const chips = chipsRow(game, me2, nameOf, null);
+      const hearts = (n) => "\u2764\uFE0F".repeat(Math.max(0, n)) + "\u{1F5A4}".repeat(Math.max(0, DUEL.HP - n));
+      const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""}">${esc15(nameOf(uid))}<span class="n">${hearts(game.hp[uid] || 0)}</span></div>`).join("");
       let status;
       if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
       else if (game.phase === "ended") status = `<div class="big">${esc15(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-      else if (!game.signalAt) status = '<div class="big">\u0627\u0633\u062A\u0646\u0649\u2026</div><div class="muted">\u0645\u062A\u0644\u0645\u0633\u0634 \u0642\u0628\u0644 \u0627\u0644\u0625\u0634\u0627\u0631\u0629</div>';
-      else status = '<div class="big hot">\u0627\u0633\u062D\u0628! \u{1F920}</div>';
+      else if (game.telegraph) status = '<div class="big hot">\u0627\u0631\u0641\u0639 \u0645\u0633\u062F\u0633\u0647! \u2014 \u0627\u0633\u062D\u0628 \u0644\u062A\u062D\u062A \u0639\u0634\u0627\u0646 \u062A\u062A\u0646\u062D\u0651\u0649</div>';
+      else status = '<div class="big">\u0635\u0648\u0651\u0628 \u0648\u0627\u0636\u0631\u0628</div><div class="muted">\u0627\u0633\u062D\u0628 \u0644\u0644\u062A\u0635\u0648\u064A\u0628 \xB7 \u062F\u0648\u0633\u0629 \u0633\u0631\u064A\u0639\u0629 = \u0636\u0631\u0628\u0629 \xB7 \u0633\u062D\u0628 \u0644\u062A\u062D\u062A = \u062A\u0646\u062D\u0651\u0649</div>';
       el.innerHTML = `<div class="chips">${chips}</div>
-      <div class="turnbar ${game.signalAt && !game.drawn ? "you" : ""}">${status}</div>
-      <div class="muted center">\u062C\u0648\u0644\u0629 ${game.round} \xB7 \u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u062C\u064A\u0628 \u0663</div>
-      <div id="dl3d" class="dl3d"></div>
-      <div class="log">${(game.log || []).slice(0, 3).map((l) => `<div>${esc15(l.x)}</div>`).join("")}</div>`;
-      const host = el.querySelector("#dl3d");
-      if (!host) return;
-      if (DUEL3D && DUEL3D.el !== el) {
-        try {
-          DUEL3D.inst && DUEL3D.inst.dispose && DUEL3D.inst.dispose();
-        } catch (e) {
+      <div class="turnbar ${game.telegraph ? "you" : ""}">${status}</div>
+      <div class="penwrap duel3dhost"></div>
+      <div class="log">${(game.log || []).slice(0, 3).map((l) => `<div>${esc15(l.x)}</div>`).join("")}</div>
+      ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="dl-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}`;
+      const again = el.querySelector("#dl-again");
+      if (again) again.onclick = () => ctx.onNewGame ? ctx.onNewGame() : act("newGame", {});
+      D32.ctx = ctx;
+      D32.game = game;
+      D32.el = el;
+      const host = el.querySelector(".duel3dhost");
+      if (D32.failed || !host) return;
+      if (!D32.api) {
+        if (!D32.pending) {
+          D32.pending = true;
+          Promise.resolve().then(() => (init_duel3d2(), duel3d2_exports)).then((m) => m.mountDuel2(host, {
+            onFire: (p) => {
+              if (D32.ctx) D32.ctx.act("fire", { x: p.x, at: Date.now() });
+            },
+            onDodge: () => {
+              if (D32.ctx) D32.ctx.act("dodge", { at: Date.now() });
+            }
+          })).then((api) => {
+            D32.api = api;
+            D32.pending = false;
+            syncDuel();
+          }).catch(() => {
+            D32.failed = true;
+            D32.pending = false;
+          });
         }
-        DUEL3D = null;
+        return;
       }
-      const view = {
-        phase: game.phase,
-        signal: !!game.signalAt,
-        drawn: game.drawn ? game.drawn === game.order[0] ? "left" : "right" : null,
-        round: game.round
-      };
-      el.__dl3dTap = () => {
-        if (game.phase !== "play") return;
-        if (game.signalAt && !game.drawn) act("draw", {});
-        else if (!game.signalAt) act("early", {});
-      };
-      if (!el.__dl3d) {
-        el.__dl3d = { loading: true };
-        Promise.resolve().then(() => (init_duel3d(), duel3d_exports)).then((m) => m.mountDuel(host, { onTap: () => {
-          if (el.__dl3dTap) el.__dl3dTap();
-        } })).then((inst) => {
-          el.__dl3d = inst;
-          DUEL3D = { el, inst };
-          inst.setState(view);
-        }).catch((err) => {
-          el.__dl3d = null;
-          try {
-            console.warn("3d fail", err);
-          } catch (e) {
-          }
-          host.innerHTML = '<div class="muted center" style="padding:18px">\u0627\u0644\u0645\u0634\u0647\u062F 3D \u0645\u0634 \u0628\u064A\u062A\u062D\u0645\u0651\u0644 \u062F\u0644\u0648\u0642\u062A\u064A<br><small style="opacity:.6">' + String(err && err.message || err).slice(0, 90) + '</small></div><div class="actions"><button class="ghost wide" id="dl-again">\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</button></div>';
-          const b2 = host.querySelector("#dl-again");
-          if (b2) b2.onclick = () => {
-            el.__dl3d = null;
-            if (ctx.rerender) ctx.rerender();
-          };
-        });
-      } else if (el.__dl3d.setState) {
-        if (el.__dl3d.canvas && host && el.__dl3d.canvas.parentNode !== host) host.appendChild(el.__dl3d.canvas);
-        el.__dl3d.setState(view);
-      }
+      D32.api.attach(host);
+      syncDuel();
     }
   };
   var SNAKES = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 79 };

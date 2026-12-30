@@ -774,8 +774,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 1712691, fog: [6, 22] });
     cam.fov = 52;
     cam.updateProjectionMatrix();
-    cam.position.set(0.55, 1.5, 2.5);
-    cam.lookAt(0, 1.05, OPP_Z);
+    cam.position.set(-0.12, 1.52, 2.72);
+    cam.lookAt(0, 1.02, OPP_Z);
     const sandMat = new THREE.MeshStandardMaterial({
       map: woodTex(THREE, T, "#8a6a44"),
       color: 14203794,
@@ -819,8 +819,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     opp.position.set(0, 0, OPP_Z);
     scene.add(opp);
     const mine = cowboy(THREE, { shirt: "#2f6a4a" });
-    mine.position.set(0.55, 0, 1.9);
-    mine.rotation.y = Math.PI;
+    mine.position.set(1.15, 0, 2.45);
+    mine.rotation.y = Math.PI + 0.35;
     scene.add(mine);
     const warn = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 16726832, transparent: true, opacity: 0.9 }));
     warn.visible = false;
@@ -845,6 +845,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const hitPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ color: 16722731, transparent: true, opacity: 0 }));
     hitPlane.position.set(0, 1, 1.2);
     scene.add(hitPlane);
+    const warm = new THREE.PointLight(16761994, 1.5, 9, 2);
+    warm.position.set(0.2, 2.4, 0.4);
+    scene.add(warm);
     const st = {
       phase: "idle",
       aimX: 0.5,
@@ -867,7 +870,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     function playShot(s) {
       const shooter = s.by && s.by === st.meUid ? "me" : "opp";
       const from = shooter === "me" ? mine.userData.gun.getWorldPosition(new THREE.Vector3()) : opp.userData.gun.getWorldPosition(new THREE.Vector3());
-      const to = shooter === "me" ? new THREE.Vector3(worldX(s.targetX || s.x), 1, OPP_Z + 0.05) : new THREE.Vector3(0.55, 1.15, 1.9);
+      const to = shooter === "me" ? new THREE.Vector3(worldX(s.targetX || s.x), 1, OPP_Z + 0.05) : new THREE.Vector3(0.35, 1.2, 2.4);
       const pts = tracer.geometry.attributes.position;
       pts.setXYZ(0, from.x, from.y, from.z);
       pts.setXYZ(1, to.x, to.y, to.z);
@@ -897,8 +900,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       const duckWant = st.dodging ? 1 : 0;
       st.duck += (duckWant - st.duck) * Math.min(1, dt * 10);
-      cam.position.y = 1.5 - st.duck * 0.55;
-      cam.position.z = 2.5 - st.duck * 0.1;
+      cam.position.y = 1.52 - st.duck * 0.55;
+      cam.position.z = 2.72 - st.duck * 0.1;
       mine.position.y = -st.duck * 0.25;
       if (st.stagger > 0) {
         st.stagger = Math.max(0, st.stagger - dt * 2.2);

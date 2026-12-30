@@ -650,7 +650,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   });
 
   // js/three/kit.js
-  function base(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
+  function base2(THREE, renderer, { w, h, bg = 1186347, fog = [5.5, 13] } = {}) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(bg);
     scene.environment = envMap(THREE, renderer);
@@ -709,221 +709,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
-  // js/three/connect4_3d.js
-  var connect4_3d_exports = {};
-  __export(connect4_3d_exports, {
-    mountConnect4_3D: () => mountConnect4_3D
-  });
-  async function mountConnect4_3D(host, opts = {}) {
-    const THREE = await loadThree();
-    const canvas = document.createElement("canvas");
-    canvas.className = "c43d-canvas";
-    const w = Math.max(300, host.clientWidth || 340);
-    const h = Math.round(w * 0.86);
-    const QL = qualityLevel();
-    const renderer = makeRenderer(THREE, canvas);
-    renderer.setSize(w, h, false);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
-    renderer.shadowMap.enabled = QL !== "low";
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    canvas.style.touchAction = "none";
-    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 1712691, fog: [4.5, 11] });
-    cam.fov = 42;
-    cam.updateProjectionMatrix();
-    cam.position.set(0, 0.52, 1.35);
-    cam.lookAt(0, 0.44, 0);
-    const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#2f4f7a"), roughness: 0.38, metalness: 0.05, clearcoat: 0.65, clearcoatRoughness: 0.22, envMap: ENV, envMapIntensity: 0.8 });
-    const rimMat = new THREE.MeshStandardMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#c9ccd4"), roughness: 0.3, metalness: 0.9, envMap: ENV, envMapIntensity: 1.1 });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.1, BH + 0.1, 0.05), woodMat);
-    back.position.set(0, BH / 2 + 0.02, -0.04);
-    back.receiveShadow = QL !== "low";
-    scene.add(back);
-    const holeMat = new THREE.MeshStandardMaterial({ color: 725280, roughness: 0.9, metalness: 0.05 });
-    for (let r = 0; r < H; r++) {
-      for (let c = 0; c < W; c++) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 20), rimMat);
-        ring.position.set(cx(c), cy(r), -0.012);
-        scene.add(ring);
-        const hole = new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), holeMat);
-        hole.position.set(cx(c), cy(r), -0.014);
-        scene.add(hole);
-      }
-    }
-    for (const s of [-1, 1]) {
-      const side = new THREE.Mesh(new THREE.BoxGeometry(0.05, BH + 0.1, 0.09), rimMat);
-      side.position.set(s * (BW / 2 + 0.05), BH / 2 + 0.02, -0.02);
-      scene.add(side);
-    }
-    const base_ = new THREE.Mesh(new THREE.BoxGeometry(BW + 0.16, 0.06, 0.16), rimMat);
-    base_.position.set(0, -0.02, -0.02);
-    scene.add(base_);
-    const redMat = new THREE.MeshPhysicalMaterial({ color: 14960703, emissive: 6033932, emissiveIntensity: 0.3, roughness: 0.28, metalness: 0.1, clearcoat: 0.9, clearcoatRoughness: 0.15, envMap: ENV, envMapIntensity: 1 });
-    const goldMat = new THREE.MeshPhysicalMaterial({ color: 15974987, emissive: 5914632, emissiveIntensity: 0.3, roughness: 0.26, metalness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.15, envMap: ENV, envMapIntensity: 1 });
-    const glow = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0.2 });
-    function cx(c) {
-      return (c + 0.5) * CELL - BW / 2;
-    }
-    function cy(r) {
-      return (H - 1 - r + 0.5) * CELL + 0.02;
-    }
-    const st = { board: null, line: null, myTurn: false, phase: "wait", mySeat: 0, fps: 0 };
-    const discs = /* @__PURE__ */ new Map();
-    function mkDisc(seat, hot) {
-      const mat = hot ? glow(seat === 1 ? 16738901 : 16766826) : seat === 1 ? redMat : goldMat;
-      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.028, 22), mat);
-      d.rotation.x = Math.PI / 2;
-      d.castShadow = QL !== "low";
-      return d;
-    }
-    function rebuild(board, line) {
-      if (!board) return;
-      st.board = board;
-      st.line = line || null;
-      for (let r = 0; r < H; r++) {
-        for (let c = 0; c < W; c++) {
-          const v = board[r][c];
-          const key = r + "," + c;
-          if (!v) {
-            const ex = discs.get(key);
-            if (ex) {
-              scene.remove(ex.mesh);
-              discs.delete(key);
-            }
-            continue;
-          }
-          if (discs.has(key)) continue;
-          const hot = !!(st.line && st.line.some(([rr, cc]) => rr === r && cc === c));
-          const mesh = mkDisc(v, hot);
-          mesh.position.set(cx(c), cy(r) + 0.55, 0);
-          scene.add(mesh);
-          discs.set(key, { mesh, y: cy(r) + 0.55, target: cy(r), vy: 0, settled: false });
-        }
-      }
-      if (st.line) {
-        for (const [r, c] of st.line) {
-          const d = discs.get(r + "," + c);
-          if (!d) continue;
-          const seat = board[r][c];
-          d.mesh.material = glow(seat === 1 ? 16738901 : 16766826);
-        }
-      }
-    }
-    const ray = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const hit = new THREE.Vector3();
-    function pickCol(ev) {
-      const rect = canvas.getBoundingClientRect();
-      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
-      ray.setFromCamera(ndc, cam);
-      if (!ray.ray.intersectPlane(plane, hit)) return -1;
-      const c = Math.floor((hit.x + BW / 2) / CELL);
-      if (c < 0 || c >= W) return -1;
-      return c;
-    }
-    let downT = 0, downC = -1;
-    const onDown = (ev) => {
-      downT = performance.now();
-      downC = pickCol(ev);
-    };
-    const onUp = (ev) => {
-      if (!st.myTurn || st.phase !== "play") return;
-      const c = pickCol(ev);
-      if (c < 0 || c !== downC || performance.now() - downT > 700) return;
-      if (st.board && st.board[0][c]) return;
-      if (opts.onDrop) opts.onDrop(c);
-    };
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointerup", onUp);
-    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0;
-    function step(dt) {
-      for (const [, d] of discs) {
-        if (d.settled) continue;
-        d.vy -= 9.8 * dt;
-        d.y += d.vy * dt;
-        if (d.y <= d.target) {
-          d.y = d.target;
-          if (Math.abs(d.vy) > 0.8) d.vy = -d.vy * 0.3;
-          else {
-            d.vy = 0;
-            d.settled = true;
-          }
-        }
-        d.mesh.position.y = d.y;
-      }
-    }
-    function loop(now) {
-      if (stopped) return;
-      if (!canvas.isConnected) {
-        if (!disT) disT = now;
-        else if (now - disT > 3e3) {
-          stop();
-          return;
-        }
-      } else disT = 0;
-      const dt = Math.min(0.033, (now - lastT) / 1e3);
-      lastT = now;
-      step(dt);
-      renderer.render(scene, cam);
-      frames += 1;
-      if (now - fpsT > 1200) {
-        st.fps = Math.round(frames * 1e3 / (now - fpsT));
-        frames = 0;
-        fpsT = now;
-      }
-      raf = requestAnimationFrame(loop);
-    }
-    function start() {
-      if (raf) return;
-      stopped = false;
-      lastT = performance.now();
-      raf = requestAnimationFrame(loop);
-    }
-    function stop() {
-      stopped = true;
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
-    }
-    function attach(h2) {
-      if (canvas.parentNode !== h2) h2.appendChild(canvas);
-      start();
-    }
-    function setState(s) {
-      if (!s) return;
-      st.myTurn = !!s.myTurn;
-      st.phase = s.phase || "wait";
-      st.mySeat = s.mySeat || 0;
-      if (s.board) rebuild(s.board, s.line);
-    }
-    function dispose() {
-      stop();
-      canvas.removeEventListener("pointerdown", onDown);
-      canvas.removeEventListener("pointerup", onUp);
-      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-      renderer.dispose();
-    }
-    setState(opts);
-    attach(host);
-    return { attach, setState, dispose, canvas, st };
-  }
-  var W, H, CELL, BW, BH;
-  var init_connect4_3d = __esm({
-    "js/three/connect4_3d.js"() {
-      init_three_loader();
-      init_kit();
-      init_mats();
-      W = 7;
-      H = 6;
-      CELL = 0.132;
-      BW = W * CELL;
-      BH = H * CELL;
-    }
-  });
-
   // js/three/line5_3d.js
   var line5_3d_exports = {};
   __export(line5_3d_exports, {
@@ -946,7 +731,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 1778227, fog: [4.2, 10] });
+    const { scene, cam, ENV } = base2(THREE, renderer, { w, h, bg: 1778227, fog: [4.2, 10] });
     cam.fov = 44;
     cam.updateProjectionMatrix();
     cam.position.set(0, 1.34, 1.02);
@@ -1022,7 +807,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     };
     const cellPos = (i) => {
       const r = Math.floor(i / SIZE), c = i % SIZE;
-      return new THREE.Vector3((c + 0.5) * CELL2 - HALF, 0.012, (r + 0.5) * CELL2 - HALF);
+      return new THREE.Vector3((c + 0.5) * CELL - HALF, 0.012, (r + 0.5) * CELL - HALF);
     };
     const pieces = /* @__PURE__ */ new Map();
     const st = { board: [], line: null, myTurn: false, phase: "wait", myMark: null, fps: 0, drops: 0 };
@@ -1076,8 +861,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       ndc.set(px * 2 - 1, -(py * 2 - 1));
       ray.setFromCamera(ndc, cam);
       if (!ray.ray.intersectPlane(plane, hit)) return -1;
-      const c = Math.floor((hit.x + HALF) / CELL2);
-      const r = Math.floor((hit.z + HALF) / CELL2);
+      const c = Math.floor((hit.x + HALF) / CELL);
+      const r = Math.floor((hit.z + HALF) / CELL);
       if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return -1;
       return r * SIZE + c;
     }
@@ -1171,15 +956,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     attach(host);
     return { attach, setState, dispose, canvas, st };
   }
-  var SIZE, CELL2, HALF;
+  var SIZE, CELL, HALF;
   var init_line5_3d = __esm({
     "js/three/line5_3d.js"() {
       init_three_loader();
       init_kit();
       init_mats();
       SIZE = 10;
-      CELL2 = 0.108;
-      HALF = SIZE * CELL2 / 2;
+      CELL = 0.108;
+      HALF = SIZE * CELL / 2;
     }
   });
 
@@ -1251,7 +1036,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV, M } = base(THREE, renderer, { w, h, bg: 1712691, fog: [6, 22] });
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 1712691, fog: [6, 22] });
     scene.background = new THREE.Color(5531018);
     scene.fog = new THREE.Fog(5531018, 6, 22);
     scene.add(new THREE.HemisphereLight(13623551, 4866648, 0.95));
@@ -1647,7 +1432,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV, M } = base(THREE, renderer, { w, h, bg: 3491950, fog: [2.8, 7] });
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 3491950, fog: [2.8, 7] });
     scene.background = new THREE.Color(3491950);
     cam.fov = 46;
     cam.updateProjectionMatrix();
@@ -1971,7 +1756,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 2832984, fog: [3.4, 9] });
+    const { scene, cam, ENV } = base2(THREE, renderer, { w, h, bg: 2832984, fog: [3.4, 9] });
     scene.background = new THREE.Color(2832984);
     cam.fov = 50;
     cam.updateProjectionMatrix();
@@ -2352,7 +2137,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.85;
     renderer.shadowMap.enabled = false;
-    const { scene, cam, M, ENV } = base(THREE, renderer, { w, h, bg: 856608, fog: [9, 26] });
+    const { scene, cam, M, ENV } = base2(THREE, renderer, { w, h, bg: 856608, fog: [9, 26] });
     scene.add(new THREE.HemisphereLight(13623551, 2831176, 1.5));
     const top = new THREE.SpotLight(16777215, 90, 24, 0.85, 0.45, 1.6);
     top.position.set(0, 7.5, 1.5);
@@ -3557,15 +3342,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       "\u0644\u0648 \u0627\u0644\u0644\u0648\u062D \u0627\u062A\u0645\u0644\u0649 \u0648\u0645\u062D\u062F\u0634 \u0643\u0633\u0628\u060C \u062A\u0639\u0627\u062F\u0644."
     ]
   };
-  var W2 = 7;
-  var H2 = 6;
+  var W = 7;
+  var H = 6;
   function deal3(players, hostUid) {
     const order = players.slice(0, 2).map((p) => p.uid);
     return { act: { type: "deal", order, turn: order[0] }, secrets: {} };
   }
-  var emptyBoard = () => Array.from({ length: H2 }, () => Array(W2).fill(0));
+  var emptyBoard = () => Array.from({ length: H }, () => Array(W).fill(0));
   function drop(board, col, seat) {
-    for (let r = H2 - 1; r >= 0; r--) {
+    for (let r = H - 1; r >= 0; r--) {
       if (!board[r][col]) {
         board[r][col] = seat;
         return r;
@@ -3575,14 +3360,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   function findWin(board, seat) {
     const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
-    for (let r = 0; r < H2; r++) {
-      for (let c = 0; c < W2; c++) {
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
         if (board[r][c] !== seat) continue;
         for (const [dr, dc] of dirs) {
           const line = [];
           for (let k = 0; k < 4; k++) {
             const rr = r + dr * k, cc = c + dc * k;
-            if (rr < 0 || rr >= H2 || cc < 0 || cc >= W2 || board[rr][cc] !== seat) break;
+            if (rr < 0 || rr >= H || cc < 0 || cc >= W || board[rr][cc] !== seat) break;
             line.push([rr, cc]);
           }
           if (line.length === 4) return line;
@@ -3634,7 +3419,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         if (st.turn !== a.by) continue;
         const seat = st.order.indexOf(a.by) + 1;
         const col = Number(a.col);
-        if (!(col >= 0 && col < W2)) continue;
+        if (!(col >= 0 && col < W)) continue;
         if (st.board[0][col]) continue;
         const r = drop(st.board, col, seat);
         if (r < 0) continue;
@@ -3660,12 +3445,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return st;
   }
   var esc3 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  var C43 = { api: null, pending: false, failed: false, ctx: null, game: null, el: null };
-  function syncC43() {
-    const api = C43.api, game = C43.game;
-    if (!api || !game) return;
-    api.setState({ board: game.board, line: game.line, myTurn: game.phase === "play" && game.turn === (C43.ctx && C43.ctx.me), phase: game.phase, mySeat: game.mySeat });
-  }
   function render3(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
@@ -3682,11 +3461,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const style = v ? `background:${colors[v]}` : "background:#101827";
       return `<div class="c4cell ${isWin(r, c) ? "win" : ""}" data-col="${c}" style="${style}"></div>`;
     }).join("")).join("");
-    const use3D = !C43.failed;
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
-    ${use3D ? '<div class="c43dhost"></div><div class="c4sr" role="grid" aria-label="\u0644\u0648\u062D \u0667 \u0641\u064A \u0666">' + cells + "</div>" : '<div class="c4grid ' + (myTurn ? "canplay" : "") + '">' + cells + "</div>"}
+    <div class="c4grid ${myTurn ? "canplay" : ""}">${cells}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="c4-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc3(l.x)}</div>`).join("")}</div>
   `;
@@ -3695,44 +3473,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#c4-again");
     if (again) again.onclick = () => ctx.onNewGame();
-    C43.ctx = ctx;
-    C43.game = game;
-    C43.el = el;
-    const host = el.querySelector(".c43dhost");
-    if (C43.failed || !host) return;
-    if (!C43.api) {
-      if (!C43.pending) {
-        C43.pending = true;
-        Promise.resolve().then(() => (init_connect4_3d(), connect4_3d_exports)).then((m) => m.mountConnect4_3D(host, {
-          onDrop: (col) => {
-            const g = C43.game;
-            if (!g || !C43.ctx) return;
-            if (!(g.phase === "play" && g.turn === C43.ctx.me) || g.board[0][col]) return;
-            C43.ctx.act("drop", { col });
-          }
-        })).then((api) => {
-          C43.api = api;
-          C43.pending = false;
-          if (C43.el && C43.ctx) render3(C43.el, C43.ctx);
-        }).catch(() => {
-          C43.failed = true;
-          C43.pending = false;
-          try {
-            render3(el, ctx);
-          } catch (e) {
-          }
-        });
-      }
-      return;
-    }
-    C43.api.attach(host);
-    syncC43();
   }
   function bot3(st, ctx) {
     if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
     const meSeat = st.order.indexOf(ctx.uid) + 1;
     const cols = [];
-    for (let c = 0; c < W2; c++) if (!st.board[0][c]) cols.push(c);
+    for (let c = 0; c < W; c++) if (!st.board[0][c]) cols.push(c);
     if (!cols.length) return null;
     const opp = meSeat === 1 ? 2 : 1;
     for (const c of cols) {
@@ -4186,12 +3932,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     cv.height = 360;
     cv.className = "grcanvas";
     const c2 = cv.getContext("2d");
-    const W3 = cv.width, H3 = cv.height;
-    const box = { x: 110, y: H3 / 2, r: 16, vy: 0 };
+    const W2 = cv.width, H2 = cv.height;
+    const box = { x: 110, y: H2 / 2, r: 16, vy: 0 };
     let gdir = 1, obs = [], score = 0, dead = false, raf = 0, t0 = 0, speed = 3.2;
     let started2 = false, flash = 0;
     const reset = () => {
-      box.y = H3 / 2;
+      box.y = H2 / 2;
       box.vy = 0;
       gdir = 1;
       obs = [];
@@ -4200,7 +3946,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       speed = 3.2;
       started2 = false;
       flash = 0;
-      obs.push({ x: W3 + 140, gap: 175, gy: 50 + Math.random() * (H3 - 260) });
+      obs.push({ x: W2 + 140, gap: 175, gy: 50 + Math.random() * (H2 - 260) });
       t0 = performance.now();
       cv.classList.remove("dead");
     };
@@ -4218,8 +3964,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           box.y = box.r;
           box.vy = 0;
         }
-        if (box.y > H3 - box.r) {
-          box.y = H3 - box.r;
+        if (box.y > H2 - box.r) {
+          box.y = H2 - box.r;
           box.vy = 0;
         }
         speed = 3.2 + Math.min(3.4, score * 0.04);
@@ -4227,7 +3973,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         if (obs[0] && obs[0].x < -60) {
           obs.shift();
           score += 1;
-          obs.push({ x: W3 + 60 + Math.random() * 100, gap: 170 + Math.random() * 70, gy: 50 + Math.random() * (H3 - 250) });
+          obs.push({ x: W2 + 60 + Math.random() * 100, gap: 170 + Math.random() * 70, gy: 50 + Math.random() * (H2 - 250) });
         }
         for (const o of obs) {
           const inX = box.x + box.r > o.x && box.x - box.r < o.x + 46;
@@ -4240,13 +3986,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         }
       }
       c2.fillStyle = "#0f1626";
-      c2.fillRect(0, 0, W3, H3);
+      c2.fillRect(0, 0, W2, H2);
       c2.fillStyle = "#1b2438";
-      for (let i = 0; i < 10; i++) c2.fillRect(i * 70 - performance.now() / 12 % 70 | 0, 0, 2, H3);
+      for (let i = 0; i < 10; i++) c2.fillRect(i * 70 - performance.now() / 12 % 70 | 0, 0, 2, H2);
       c2.fillStyle = "#c8892e";
       for (const o of obs) {
         c2.fillRect(o.x, 0, 46, o.gy);
-        c2.fillRect(o.x, o.gy + o.gap, 46, H3 - o.gy - o.gap);
+        c2.fillRect(o.x, o.gy + o.gap, 46, H2 - o.gy - o.gap);
       }
       c2.fillStyle = dead ? "#ef5b6b" : "#3ecf8e";
       c2.beginPath();
@@ -4259,12 +4005,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         c2.fillStyle = "rgba(255,255,255,.9)";
         c2.font = "bold 22px system-ui";
         c2.textAlign = "center";
-        c2.fillText("\u062F\u0648\u0633 \u0639\u0634\u0627\u0646 \u062A\u0628\u062F\u0623", W3 / 2, H3 / 2 - 34);
+        c2.fillText("\u062F\u0648\u0633 \u0639\u0634\u0627\u0646 \u062A\u0628\u062F\u0623", W2 / 2, H2 / 2 - 34);
         c2.textAlign = "start";
       }
       if (flash > 0) {
         c2.fillStyle = "rgba(255,255,255," + flash / 40 + ")";
-        c2.fillRect(0, 0, W3, H3);
+        c2.fillRect(0, 0, W2, H2);
         flash -= 1;
       }
       if (!cv.isConnected) {
@@ -4367,7 +4113,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return false;
   };
-  var base2 = {
+  var base = {
     id: "base",
     name: "\u0628\u064F\u0643\u0627\u0633\u0629",
     emoji: "\u{1F3B4}",
@@ -4978,8 +4724,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return rng() < 0.6 ? { type: "done", payload: {} } : { type: "skip", payload: {} };
     }
   };
-  var MODES = { base: base2, bomb, bakyoso, auction, truth, duel, year, palace, predict };
-  var MODE_LIST = [base2, bomb, bakyoso, auction, truth, duel, year, palace, predict].map((m) => ({ id: m.id, name: m.name, emoji: m.emoji, tagline: m.tagline }));
+  var MODES = { base, bomb, bakyoso, auction, truth, duel, year, palace, predict };
+  var MODE_LIST = [base, bomb, bakyoso, auction, truth, duel, year, palace, predict].map((m) => ({ id: m.id, name: m.name, emoji: m.emoji, tagline: m.tagline }));
   var modeOf = (id) => MODES[id] || MODES.base;
 
   // js/games/bakasa.js
@@ -6793,10 +6539,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     c.width = c.height = size;
     const g = c.getContext("2d");
     const img = g.createImageData(size, size);
-    const H3 = (x, y) => fn((x % size + size) % size / size, (y % size + size) % size / size);
+    const H2 = (x, y) => fn((x % size + size) % size / size, (y % size + size) % size / size);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const h = H3(x, y), hx = H3(x + 1, y), hy = H3(x, y + 1);
+        const h = H2(x, y), hx = H2(x + 1, y), hy = H2(x, y + 1);
         let nx = (h - hx) * 6, ny = (h - hy) * 6, nz = 1;
         const l = Math.hypot(nx, ny, nz);
         const i = (y * size + x) * 4;
@@ -6941,7 +6687,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV, M, key } = base(THREE, renderer, { w, h, bg: 660774, fog: [12, 34] });
+    const { scene, cam, ENV, M, key } = base2(THREE, renderer, { w, h, bg: 660774, fog: [12, 34] });
     cam.fov = 56;
     cam.updateProjectionMatrix();
     cam.position.set(0, 1.12, 1.72);
@@ -7454,8 +7200,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var esc14 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function makeStage(canvas, onResult) {
     const c = canvas.getContext("2d");
-    const W3 = canvas.width, H3 = canvas.height;
-    const GX0 = W3 * 0.14, GX1 = W3 * 0.86, GY0 = H3 * 0.14, GY1 = H3 * 0.6;
+    const W2 = canvas.width, H2 = canvas.height;
+    const GX0 = W2 * 0.14, GX1 = W2 * 0.86, GY0 = H2 * 0.14, GY1 = H2 * 0.6;
     const proj = (p) => ({ x: GX0 + p.x * (GX1 - GX0), y: GY0 + p.y * (GY1 - GY0) });
     const BALL0 = { x: 0.5, y: 1.5 };
     let raf = 0, dead = false;
@@ -7467,29 +7213,29 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       sky.addColorStop(0, "#0b1220");
       sky.addColorStop(1, "#132038");
       c.fillStyle = sky;
-      c.fillRect(0, 0, W3, GY0);
+      c.fillRect(0, 0, W2, GY0);
       for (let i = 0; i < 90; i++) {
-        const x = i * 71 % W3, y = 6 + i * 37 % Math.max(8, GY0 - 18);
+        const x = i * 71 % W2, y = 6 + i * 37 % Math.max(8, GY0 - 18);
         c.fillStyle = ["#243a5e", "#2f4a74", "#1d2c48"][i % 3];
         c.fillRect(x, y, 5, 4);
       }
-      const g = c.createLinearGradient(0, GY0, 0, H3);
+      const g = c.createLinearGradient(0, GY0, 0, H2);
       g.addColorStop(0, "#1f5c33");
       g.addColorStop(1, "#123a20");
       c.fillStyle = g;
-      c.fillRect(0, GY0, W3, H3 - GY0);
+      c.fillRect(0, GY0, W2, H2 - GY0);
       c.strokeStyle = "rgba(255,255,255,.12)";
       c.lineWidth = 1;
       for (let i = 1; i < 7; i++) {
-        const y = GY0 + (H3 - GY0) * i / 7;
+        const y = GY0 + (H2 - GY0) * i / 7;
         c.beginPath();
         c.moveTo(0, y);
-        c.lineTo(W3, y);
+        c.lineTo(W2, y);
         c.stroke();
       }
       c.strokeStyle = "rgba(255,255,255,.35)";
       c.lineWidth = 2;
-      c.strokeRect(GX0 - W3 * 0.06, GY0 - 6, GX1 - GX0 + W3 * 0.12, GY1 - GY0 + H3 * 0.22);
+      c.strokeRect(GX0 - W2 * 0.06, GY0 - 6, GX1 - GX0 + W2 * 0.12, GY1 - GY0 + H2 * 0.22);
     }
     function drawGoal() {
       c.save();
@@ -7568,7 +7314,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       c.save();
       c.fillStyle = "rgba(0,0,0,.35)";
       c.beginPath();
-      c.ellipse(p.x, Math.min(H3 - 6, p.y + r * 1.1), r * 0.9, r * 0.32, 0, 0, Math.PI * 2);
+      c.ellipse(p.x, Math.min(H2 - 6, p.y + r * 1.1), r * 0.9, r * 0.32, 0, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = "#f7f8fb";
       c.beginPath();
@@ -7640,7 +7386,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           c.font = "bold 40px system-ui";
           c.textAlign = "center";
           c.fillStyle = res.scored ? "#3ecf8e" : res.saved ? "#f3c25b" : "#ef5b6b";
-          c.fillText(res.scored ? "\u062C\u0648\u0646! \u26BD" : res.saved ? "\u062A\u0635\u062F\u064A\u0629! \u{1F9E4}" : "\u0628\u0631\u0651\u0647! \u2716", W3 / 2, H3 * 0.5);
+          c.fillText(res.scored ? "\u062C\u0648\u0646! \u26BD" : res.saved ? "\u062A\u0635\u062F\u064A\u0629! \u{1F9E4}" : "\u0628\u0631\u0651\u0647! \u2716", W2 / 2, H2 * 0.5);
           c.restore();
           const done = anim;
           anim = null;
@@ -7672,8 +7418,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       GX1,
       GY0,
       GY1,
-      W: W3,
-      H: H3
+      W: W2,
+      H: H2
     };
   }
   function render2D(el, ctx) {
@@ -8393,7 +8139,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
-    const { scene, cam, ENV, M } = base(THREE, renderer, { w, h, bg: 791588, fog: [3.2, 8] });
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 791588, fog: [3.2, 8] });
     cam.fov = 48;
     cam.updateProjectionMatrix();
     cam.position.set(0, 1.02, 1.28);
@@ -8804,13 +8550,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var FLIGHT_T = 2 * ARC_VY / GRAV;
   function makeStage2(canvas) {
     const c = canvas.getContext("2d");
-    const W3 = canvas.width, H3 = canvas.height;
-    const TOP = H3 * 0.1, BOT = H3 * 0.94;
+    const W2 = canvas.width, H2 = canvas.height;
+    const TOP = H2 * 0.1, BOT = H2 * 0.94;
     const persp = (z) => 0.58 + 0.42 * z;
     const proj = (p, h) => {
       const s = persp(p.z);
       const y = TOP + (BOT - TOP) * p.z;
-      return { x: W3 * 0.5 + (p.x - 0.5) * W3 * 0.8 * s, y: y - (h || 0) * H3 * 0.3 * s, s };
+      return { x: W2 * 0.5 + (p.x - 0.5) * W2 * 0.8 * s, y: y - (h || 0) * H2 * 0.3 * s, s };
     };
     let raf = 0, dead = false, anim = null, preview = null, flash = null;
     function drawTable() {
@@ -8818,24 +8564,24 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       sky.addColorStop(0, "#0b1220");
       sky.addColorStop(1, "#16233c");
       c.fillStyle = sky;
-      c.fillRect(0, 0, W3, TOP);
+      c.fillRect(0, 0, W2, TOP);
       for (let i = 0; i < 70; i++) {
-        const x = i * 83 % W3, y = 4 + i * 31 % Math.max(6, TOP - 10);
+        const x = i * 83 % W2, y = 4 + i * 31 % Math.max(6, TOP - 10);
         c.fillStyle = ["#243a5e", "#2f4a74", "#1d2c48"][i % 3];
         c.fillRect(x, y, 5, 4);
       }
-      const g = c.createLinearGradient(0, TOP, 0, H3);
+      const g = c.createLinearGradient(0, TOP, 0, H2);
       g.addColorStop(0, "#3b2a1d");
       g.addColorStop(0.55, "#6b4a2c");
       g.addColorStop(1, "#8a6136");
       c.fillStyle = g;
-      c.fillRect(0, TOP, W3, H3 - TOP);
+      c.fillRect(0, TOP, W2, H2 - TOP);
       c.strokeStyle = "rgba(255,255,255,.10)";
       c.lineWidth = 2;
       const mid = proj({ x: 0, z: 0.5 });
       c.beginPath();
       c.moveTo(0, mid.y);
-      c.lineTo(W3, mid.y);
+      c.lineTo(W2, mid.y);
       c.stroke();
     }
     function drawCup(pos, alive, idx2) {
@@ -8925,7 +8671,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       c.restore();
     }
     function draw() {
-      c.clearRect(0, 0, W3, H3);
+      c.clearRect(0, 0, W2, H2);
       drawTable();
       if (flash && flash.cups) {
         for (const [owner, list] of Object.entries(flash.cups)) {
@@ -8975,8 +8721,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         flash = { ...flash || {}, restAt: th.to };
       },
       proj,
-      W: W3,
-      H: H3
+      W: W2,
+      H: H2
     };
   }
   function render2D2(el, ctx) {

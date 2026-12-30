@@ -215,6 +215,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .l5cell{aspect-ratio:1;display:grid;place-content:center;font-size:15px;font-weight:900;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:0}
 .l5cell.on{border-color:#5a3f6b;background:#221a2c}
 .l5cell.win{background:#2a3a22;border-color:#8bc34a;color:#c8e6a0}
+.l53dhost{position:relative;margin:8px 0 4px;border-radius:16px;overflow:hidden;background:#141a26}
+.l53dhost canvas{display:block;width:100%!important;height:auto!important}
+.l5sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* ثعابين */
 .snktrack{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:10px 0}
 .snkcell{aspect-ratio:1;display:grid;place-content:center;font-size:11px;border-radius:4px;background:var(--card2);border:1px solid var(--line)}
@@ -700,6 +703,262 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       qualityLevel = qlevel;
       Q = () => qlevel();
       texSize = () => Q() === "low" ? 128 : Q() === "mid" ? 256 : 512;
+    }
+  });
+
+  // js/three/line5_3d.js
+  var line5_3d_exports = {};
+  __export(line5_3d_exports, {
+    mountLine5_3D: () => mountLine5_3D
+  });
+  async function mountLine5_3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "l53d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.92);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base2(THREE, renderer, { w, h, bg: 1778227, fog: [4.2, 10] });
+    cam.fov = 44;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.62, 1.24);
+    cam.lookAt(0, 0, 0.06);
+    const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#6b4426"), roughness: 0.42, metalness: 0.02, clearcoat: 0.6, clearcoatRoughness: 0.25, envMap: ENV, envMapIntensity: 0.7 });
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.14, 0.07, HALF * 2 + 0.14), woodMat);
+    slab.position.y = -0.035;
+    slab.receiveShadow = QL !== "low";
+    scene.add(slab);
+    const gridCv = document.createElement("canvas");
+    gridCv.width = gridCv.height = 512;
+    const g = gridCv.getContext("2d");
+    g.fillStyle = "#3f2a17";
+    g.fillRect(0, 0, 512, 512);
+    const pad = 20, span = 512 - pad * 2, cstep = span / SIZE;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const x = pad + c * cstep, y = pad + r * cstep;
+        const grd = g.createRadialGradient(x + cstep / 2, y + cstep / 2, 2, x + cstep / 2, y + cstep / 2, cstep * 0.7);
+        grd.addColorStop(0, "#241708");
+        grd.addColorStop(1, "#4a3119");
+        g.fillStyle = grd;
+        g.beginPath();
+        g.arc(x + cstep / 2, y + cstep / 2, cstep * 0.4, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "rgba(20,12,4,0.55)";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(x + cstep / 2, y + cstep / 2, cstep * 0.4, 0, Math.PI * 2);
+        g.stroke();
+      }
+    }
+    const gridTex = new THREE.CanvasTexture(gridCv);
+    gridTex.colorSpace = THREE.SRGBColorSpace;
+    gridTex.anisotropy = 4;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshPhysicalMaterial({ map: gridTex, roughness: 0.55, metalness: 0.02, clearcoat: 0.35, envMap: ENV, envMapIntensity: 0.45 }));
+    top.rotation.x = -Math.PI / 2;
+    top.position.y = 15e-4;
+    top.receiveShadow = QL !== "low";
+    scene.add(top);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 2759181, roughness: 0.6, metalness: 0.1, envMap: ENV, envMapIntensity: 0.4 });
+    for (const s of [-1, 1]) {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.14, 0.05, 0.05), rimMat);
+      a.position.set(0, 0.025, s * (HALF + 0.045));
+      scene.add(a);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, HALF * 2 + 0.14), rimMat);
+      b.position.set(s * (HALF + 0.045), 0.025, 0);
+      scene.add(b);
+    }
+    const xMat = new THREE.MeshPhysicalMaterial({ color: 14239039, roughness: 0.35, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: ENV, envMapIntensity: 0.9 });
+    const oMat = new THREE.MeshStandardMaterial({ color: 15255146, roughness: 0.22, metalness: 0.95, envMap: ENV, envMapIntensity: 1.25 });
+    const glowMat = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.3, envMap: ENV, envMapIntensity: 0.6 });
+    const mkX = (hot) => {
+      const g2 = new THREE.Group();
+      const m = hot ? glowMat(16739163) : xMat;
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.02, 0.018), m);
+      b1.rotation.y = Math.PI / 4;
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.02, 0.018), m);
+      b2.rotation.y = -Math.PI / 4;
+      g2.add(b1, b2);
+      return g2;
+    };
+    const mkO = (hot) => {
+      const g2 = new THREE.Group();
+      const m = hot ? glowMat(16766073) : oMat;
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.011, 10, 20), m);
+      t.rotation.x = Math.PI / 2;
+      g2.add(t);
+      return g2;
+    };
+    const cellPos = (i) => {
+      const r = Math.floor(i / SIZE), c = i % SIZE;
+      return new THREE.Vector3((c + 0.5) * CELL - HALF, 0.012, (r + 0.5) * CELL - HALF);
+    };
+    const pieces = /* @__PURE__ */ new Map();
+    const st = { board: [], line: null, myTurn: false, phase: "wait", myMark: null, fps: 0, drops: 0 };
+    function addPiece(i, mark, animate) {
+      if (pieces.has(i)) return;
+      const hot = !!(st.line && st.line.includes(i));
+      const mesh = mark === "X" ? mkX(hot) : mkO(hot);
+      const p = cellPos(i);
+      mesh.position.set(p.x, animate ? 0.95 : 0.02, p.z);
+      mesh.traverse((o) => {
+        o.castShadow = QL !== "low";
+      });
+      scene.add(mesh);
+      pieces.set(i, { mesh, vy: 0, y: mesh.position.y, settled: !animate, spin: animate ? (Math.random() - 0.5) * 2 : 0 });
+      if (animate) st.drops += 1;
+    }
+    function rebuild(board, line) {
+      st.board = board || [];
+      st.line = line || null;
+      for (const [i, p] of pieces) {
+        if (!st.board[i]) {
+          scene.remove(p.mesh);
+          pieces.delete(i);
+        }
+      }
+      for (let i = 0; i < st.board.length; i++) {
+        const v = st.board[i];
+        if (!v) continue;
+        const ex = pieces.get(i);
+        if (ex) {
+          const hot = !!(st.line && st.line.includes(i));
+          if (hot && !ex.mesh.userData.hot) {
+            ex.mesh.userData.hot = true;
+            ex.mesh.traverse((o) => {
+              if (o.isMesh) o.material = glowMat(v === "X" ? 16739163 : 16766073);
+            });
+          }
+          continue;
+        }
+        addPiece(i, v, true);
+      }
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    function pick(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const px = (ev.clientX - rect.left) / rect.width;
+      const py = (ev.clientY - rect.top) / rect.height;
+      ndc.set(px * 2 - 1, -(py * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      if (!ray.ray.intersectPlane(plane, hit)) return -1;
+      const c = Math.floor((hit.x + HALF) / CELL);
+      const r = Math.floor((hit.z + HALF) / CELL);
+      if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return -1;
+      return r * SIZE + c;
+    }
+    let down = 0, downI = -1;
+    const onDown = (ev) => {
+      down = performance.now();
+      downI = pick(ev);
+    };
+    const onUp = (ev) => {
+      if (!st.myTurn || st.phase !== "play") return;
+      const i = pick(ev);
+      if (i < 0 || i !== downI) return;
+      if (performance.now() - down > 700) return;
+      if (st.board[i]) return;
+      if (opts.onMove) opts.onMove(i);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0;
+    function step(dt) {
+      for (const [, p] of pieces) {
+        if (p.settled) continue;
+        p.vy -= 9.8 * dt;
+        p.y += p.vy * dt;
+        const floor = 0.014;
+        if (p.y <= floor) {
+          p.y = floor;
+          if (Math.abs(p.vy) > 0.9) {
+            p.vy = -p.vy * 0.32;
+          } else {
+            p.vy = 0;
+            p.settled = true;
+            p.mesh.rotation.y = 0;
+          }
+        }
+        p.mesh.position.y = p.y;
+        if (!p.settled) p.mesh.rotation.y += p.spin * dt * 4;
+      }
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt);
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function setState(s) {
+      if (!s) return;
+      st.myTurn = !!s.myTurn;
+      st.phase = s.phase || "wait";
+      st.myMark = s.myMark || null;
+      if (s.board) rebuild(s.board, s.line);
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState({ board: opts.board || [], line: opts.line || null, myTurn: opts.myTurn, phase: opts.phase });
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var SIZE, CELL, HALF;
+  var init_line5_3d = __esm({
+    "js/three/line5_3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+      SIZE = 10;
+      CELL = 0.108;
+      HALF = SIZE * CELL / 2;
     }
   });
 
@@ -6106,26 +6365,26 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       "\u0644\u0648 \u0627\u0644\u0644\u0648\u062D \u0627\u062A\u0645\u0644\u0649 \u0648\u0645\u062D\u062F\u0634 \u0643\u0633\u0628\u060C \u0627\u0644\u062C\u0648\u0644\u0629 \u062A\u0639\u0627\u062F\u0644."
     ]
   };
-  var SIZE = 10;
+  var SIZE2 = 10;
   var NEED = 5;
-  var fresh2 = () => ({ started: false, phase: "wait", order: [], turn: null, board: Array(SIZE * SIZE).fill(null), moves: 0, winner: null, draw: false, log: [], line: null, round: 1 });
+  var fresh2 = () => ({ started: false, phase: "wait", order: [], turn: null, board: Array(SIZE2 * SIZE2).fill(null), moves: 0, winner: null, draw: false, log: [], line: null, round: 1 });
   function deal12(players, hostUid) {
     const order = players.map((p) => p.uid).slice(0, 2);
     return { act: { type: "deal", order, turn: order[0] }, secrets: {} };
   }
   var DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
   function winnerOf2(board) {
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        const mark = board[r * SIZE + c];
+    for (let r = 0; r < SIZE2; r++) {
+      for (let c = 0; c < SIZE2; c++) {
+        const mark = board[r * SIZE2 + c];
         if (!mark) continue;
         for (const [dr, dc] of DIRS) {
           const cells = [];
           for (let k = 0; k < NEED; k++) {
             const rr = r + dr * k, cc = c + dc * k;
-            if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) break;
-            if (board[rr * SIZE + cc] !== mark) break;
-            cells.push(rr * SIZE + cc);
+            if (rr < 0 || rr >= SIZE2 || cc < 0 || cc >= SIZE2) break;
+            if (board[rr * SIZE2 + cc] !== mark) break;
+            cells.push(rr * SIZE2 + cc);
           }
           if (cells.length === NEED) return { mark, line: cells };
         }
@@ -6160,7 +6419,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (!st.started) continue;
       if (a.type === "again" && a.by === host) {
         const first = st.order[st.round % 2];
-        st.board = Array(SIZE * SIZE).fill(null);
+        st.board = Array(SIZE2 * SIZE2).fill(null);
         st.moves = 0;
         st.winner = null;
         st.draw = false;
@@ -6174,7 +6433,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (a.type === "move" && st.phase === "play") {
         if (a.by !== st.turn || !st.order.includes(a.by)) continue;
         const i = Number(a.i);
-        if (!(i >= 0 && i < SIZE * SIZE) || st.board[i]) continue;
+        if (!(i >= 0 && i < SIZE2 * SIZE2) || st.board[i]) continue;
         st.board[i] = st.marks[a.by];
         st.moves += 1;
         const w = winnerOf2(st.board);
@@ -6186,7 +6445,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           pushLog(st, `${names[a.by]} \u0643\u0633\u0628 \u0627\u0644\u062C\u0648\u0644\u0629`);
           continue;
         }
-        if (st.moves >= SIZE * SIZE) {
+        if (st.moves >= SIZE2 * SIZE2) {
           st.draw = true;
           st.phase = "ended";
           pushLog(st, "\u062A\u0639\u0627\u062F\u0644 \u2014 \u0627\u0644\u0644\u0648\u062D \u0627\u062A\u0645\u0644\u0649");
@@ -6213,14 +6472,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const empty = board.map((v, i) => v ? -1 : i).filter((i) => i >= 0);
     if (!empty.length) return null;
     const findWin2 = (mark) => {
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
+      for (let r = 0; r < SIZE2; r++) {
+        for (let c = 0; c < SIZE2; c++) {
           for (const [dr, dc] of DIRS) {
             const cells = [];
             for (let k = 0; k < NEED; k++) {
               const rr = r + dr * k, cc = c + dc * k;
-              if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) break;
-              cells.push(rr * SIZE + cc);
+              if (rr < 0 || rr >= SIZE2 || cc < 0 || cc >= SIZE2) break;
+              cells.push(rr * SIZE2 + cc);
             }
             if (cells.length < NEED) continue;
             const marks = cells.filter((i) => board[i] === mark).length;
@@ -6235,11 +6494,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (win != null) return { type: "move", payload: { i: win } };
     const block = findWin2(other2);
     if (block != null) return { type: "move", payload: { i: block } };
-    const mid = Math.floor(SIZE / 2) * SIZE + Math.floor(SIZE / 2);
+    const mid = Math.floor(SIZE2 / 2) * SIZE2 + Math.floor(SIZE2 / 2);
     if (!board[mid] && rng() < 0.8) return { type: "move", payload: { i: mid } };
     return { type: "move", payload: { i: empty[Math.floor(rng() * empty.length)] } };
   }
   var esc13 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var L53 = { api: null, pending: false, failed: false, ctx: null, game: null };
+  function syncL53() {
+    const api = L53.api, game = L53.game;
+    if (!api || !game) return;
+    api.setState({ board: game.board, line: game.line, myTurn: game.myTurn, phase: game.phase, myMark: game.myMark });
+  }
   function render12(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
@@ -6247,17 +6512,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
     else if (game.phase === "ended") status = game.draw ? '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>' : `<div class="big">${esc13(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-    else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643</div>' : `<div class="big">\u062F\u0648\u0631 ${esc13(nameOf(game.turn))}</div>`;
+    else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u062F\u0648\u0633 \u0639\u0644\u0649 \u0645\u0631\u0628\u0639</div>' : `<div class="big">\u062F\u0648\u0631 ${esc13(nameOf(game.turn))}</div>`;
     const cells = game.board.map((v, i) => {
       const hot = game.line && game.line.includes(i);
       const playable = game.phase === "play" && game.myTurn && !v;
       const lbl = `\u0645\u0631\u0628\u0639 ${i + 1} \u2014 ${v ? v === "X" ? "\u0625\u0643\u0633" : "\u0623\u0648" : "\u0641\u0627\u0636\u064A"}${playable ? "\u060C \u062A\u0642\u062F\u0631 \u062A\u0644\u0639\u0628 \u0647\u0646\u0627" : ""}`;
       return `<button class="l5cell ${v ? "on" : ""} ${hot ? "win" : ""}" aria-label="${lbl}" ${playable ? `data-cell="${i}"` : "disabled"}>${v ? v === "X" ? "\u2715" : "\u25EF" : ""}</button>`;
     }).join("");
+    const use3D = !L53.failed;
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
-    <div class="l5board" role="grid" aria-label="\u0644\u0648\u062D \u0661\u0660 \u0641\u064A \u0661\u0660">${cells}</div>
+    ${use3D ? '<div class="l53dhost"></div><div class="l5sr" role="grid" aria-label="\u0644\u0648\u062D \u0661\u0660 \u0641\u064A \u0661\u0660">' + cells + "</div>" : '<div class="l5board" role="grid" aria-label="\u0644\u0648\u062D \u0661\u0660 \u0641\u064A \u0661\u0660">' + cells + "</div>"}
     <div class="muted center">${game.myMark ? `\u0625\u0646\u062A ${game.myMark === "X" ? "\u2715" : "\u25EF"} \xB7 \u062C\u0648\u0644\u0629 ${game.roundNo}` : ""}</div>
     ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="l5-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc13(l.x)}</div>`).join("")}</div>
@@ -6267,6 +6533,37 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#l5-again");
     if (again) again.onclick = () => act("again", {});
+    L53.ctx = ctx;
+    L53.game = game;
+    const host = el.querySelector(".l53dhost");
+    if (L53.failed || !host) return;
+    if (!L53.api) {
+      if (!L53.pending) {
+        L53.pending = true;
+        Promise.resolve().then(() => (init_line5_3d(), line5_3d_exports)).then((m) => m.mountLine5_3D(host, {
+          onMove: (i) => {
+            const g = L53.game;
+            if (!g || !L53.ctx) return;
+            if (!(g.myTurn && g.phase === "play") || g.board[i]) return;
+            L53.ctx.act("move", { i });
+          }
+        })).then((api) => {
+          L53.api = api;
+          L53.pending = false;
+          syncL53();
+        }).catch(() => {
+          L53.failed = true;
+          L53.pending = false;
+          try {
+            render12(el, ctx);
+          } catch (e) {
+          }
+        });
+      }
+      return;
+    }
+    L53.api.attach(host);
+    syncL53();
   }
 
   // js/games/penalty.js
@@ -6286,7 +6583,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var GOAL_W = 7.32;
   var GOAL_H = 2.44;
   var GOAL_Z = -8.6;
-  var HALF = GOAL_W / 2;
+  var HALF2 = GOAL_W / 2;
   var BALL_R = 0.135;
   var BALL_Z = 0;
   function normalTex(THREE, size, fn, rep) {
@@ -6471,10 +6768,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       m.receiveShadow = false;
       scene.add(m);
     };
-    strip(HALF * 2 + 6, 0.12, 0, GOAL_Z);
-    strip(HALF * 2 + 6, 0.12, 0, GOAL_Z + 4.6);
-    strip(0.12, 4.6, -(HALF + 1.6), GOAL_Z + 2.3);
-    strip(0.12, 4.6, HALF + 1.6, GOAL_Z + 2.3);
+    strip(HALF2 * 2 + 6, 0.12, 0, GOAL_Z);
+    strip(HALF2 * 2 + 6, 0.12, 0, GOAL_Z + 4.6);
+    strip(0.12, 4.6, -(HALF2 + 1.6), GOAL_Z + 2.3);
+    strip(0.12, 4.6, HALF2 + 1.6, GOAL_Z + 2.3);
     const spot = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), lineMat);
     spot.rotation.x = -Math.PI / 2;
     spot.position.set(0, 0.013, BALL_Z);
@@ -6494,8 +6791,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       scene.add(m);
       return m;
     };
-    post(-HALF, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
-    post(HALF, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
+    post(-HALF2, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
+    post(HALF2, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, GOAL_W, 14), metalMat);
     bar.rotation.z = Math.PI / 2;
     bar.position.set(0, GOAL_H, GOAL_Z);
@@ -6503,7 +6800,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(bar);
     for (const s of [-1, 1]) {
       const back = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.4, 10), metalMat);
-      back.position.set(s * HALF, 0.9, GOAL_Z - 1.9);
+      back.position.set(s * HALF2, 0.9, GOAL_Z - 1.9);
       back.rotation.x = 0.62;
       scene.add(back);
     }
@@ -6530,7 +6827,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     for (const s of [-1, 1]) {
       const side = new THREE.Mesh(new THREE.PlaneGeometry(1.9, GOAL_H), netMat);
       side.rotation.y = Math.PI / 2;
-      side.position.set(s * HALF, GOAL_H / 2, GOAL_Z - 0.95);
+      side.position.set(s * HALF2, GOAL_H / 2, GOAL_Z - 0.95);
       scene.add(side);
     }
     const BM = ballMaps(THREE, Math.min(256, TEX));

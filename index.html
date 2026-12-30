@@ -651,14 +651,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (fog) scene.fog = new THREE.Fog(bg, fog[0], fog[1]);
     const cam = new THREE.PerspectiveCamera(46, w / h, 0.1, 60);
     const ENV = scene.environment;
-    const T = texSize();
+    const T2 = texSize();
     const M = {
-      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, T, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
-      leather: (c) => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, T, c || "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
-      metal: (c) => new THREE.MeshStandardMaterial({ map: metalTex(THREE, T, c || "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
-      wood: (c) => new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, T, c || "#7a4f2a"), roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.6 }),
-      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, T), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 }),
-      net: () => new THREE.MeshStandardMaterial({ map: netTex(THREE, T), transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 }),
+      cloth: (c) => new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, T2, c), roughness: 0.85, metalness: 0, sheen: 0.5, sheenRoughness: 0.7, envMap: ENV, envMapIntensity: 0.5 }),
+      leather: (c) => new THREE.MeshStandardMaterial({ map: leatherTex(THREE, T2, c || "#2f2318"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.8 }),
+      metal: (c) => new THREE.MeshStandardMaterial({ map: metalTex(THREE, T2, c || "#9aa0aa"), roughness: 0.28, metalness: 0.95, envMap: ENV, envMapIntensity: 1.2 }),
+      wood: (c) => new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, T2, c || "#7a4f2a"), roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.6 }),
+      pitch: () => new THREE.MeshStandardMaterial({ map: pitchTex(THREE, T2), color: 5923960, roughness: 0.92, metalness: 0, envMap: ENV, envMapIntensity: 0.18 }),
+      net: () => new THREE.MeshStandardMaterial({ map: netTex(THREE, T2), transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.9, metalness: 0 }),
       skin: () => new THREE.MeshStandardMaterial({ color: 14262374, roughness: 0.7, metalness: 0, envMap: ENV, envMapIntensity: 0.4 }),
       glow: (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: 0.4, metalness: 0, envMap: ENV, envMapIntensity: 0.5 })
     };
@@ -760,7 +760,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const w = Math.max(300, host.clientWidth || 340);
     const h = Math.round(w * 0.72);
     const QL = qualityLevel();
-    const T = QL === "low" ? 128 : 256;
+    const T2 = QL === "low" ? 128 : 256;
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -783,7 +783,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     cam.position.set(-0.05, 1.42, 1.32);
     cam.lookAt(0, 1.1, OPP_Z);
     const sandMat = new THREE.MeshStandardMaterial({
-      map: woodTex(THREE, T, "#a8825a"),
+      map: woodTex(THREE, T2, "#a8825a"),
       color: 15782824,
       roughness: 0.95,
       metalness: 0,
@@ -796,7 +796,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ground.receiveShadow = QL !== "low";
     scene.add(ground);
     const woodMat = new THREE.MeshPhysicalMaterial({
-      map: woodTex(THREE, T, "#7a5232"),
+      map: woodTex(THREE, T2, "#7a5232"),
       roughness: 0.62,
       metalness: 0.02,
       clearcoat: 0.25,
@@ -814,7 +814,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       roof.position.set(s * 3.6, 2.66, -4.5);
       scene.add(roof);
     }
-    const barrelMat = new THREE.MeshStandardMaterial({ map: woodTex(THREE, T, "#6a4426"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.5 });
+    const barrelMat = new THREE.MeshStandardMaterial({ map: woodTex(THREE, T2, "#6a4426"), roughness: 0.55, metalness: 0.05, envMap: ENV, envMapIntensity: 0.5 });
     const barrels = instanced(THREE, new THREE.CylinderGeometry(0.22, 0.22, 0.55, 14), barrelMat, 5, (d, i) => {
       d.position.set(-2.4 + i * 1.25, 0.28, -1.4 - i % 2 * 0.5);
       d.rotation.y = i * 0.7;
@@ -1079,6 +1079,389 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       init_mats();
       LANE = 3.4;
       OPP_Z = -2.15;
+    }
+  });
+
+  // js/three/snakes3d.js
+  var snakes3d_exports = {};
+  __export(snakes3d_exports, {
+    mountSnakes3D: () => mountSnakes3D
+  });
+  function boardTex(THREE, snakes2, ladders) {
+    const S = 1024;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const g = c.getContext("2d");
+    const cell = S / N;
+    for (let n = 1; n <= 100; n++) {
+      const i = n - 1, row = Math.floor(i / N), col = i % N;
+      const cc = row % 2 === 0 ? col : N - 1 - col;
+      const x = cc * cell, y = (N - 1 - row) * cell;
+      const even = (row + col) % 2 === 0;
+      g.fillStyle = even ? "#1f3b63" : "#244a78";
+      g.fillRect(x, y, cell, cell);
+      if (ladders[n]) {
+        g.fillStyle = "rgba(120,220,140,.28)";
+        g.fillRect(x, y, cell, cell);
+      }
+      if (snakes2[n]) {
+        g.fillStyle = "rgba(240,110,110,.26)";
+        g.fillRect(x, y, cell, cell);
+      }
+      g.strokeStyle = "rgba(255,255,255,.14)";
+      g.lineWidth = 2;
+      g.strokeRect(x, y, cell, cell);
+      g.fillStyle = "#eaf2ff";
+      g.font = `bold ${Math.round(cell * 0.34)}px system-ui, sans-serif`;
+      g.textAlign = "left";
+      g.textBaseline = "top";
+      g.fillText(String(n), x + cell * 0.09, y + cell * 0.07);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+  function pipTex(THREE, n) {
+    const S = 128;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const g = c.getContext("2d");
+    g.fillStyle = "#f7f9fc";
+    g.fillRect(0, 0, S, S);
+    g.strokeStyle = "rgba(0,0,0,.08)";
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, S - 6, S - 6);
+    const pos = {
+      1: [[0.5, 0.5]],
+      2: [[0.28, 0.28], [0.72, 0.72]],
+      3: [[0.26, 0.26], [0.5, 0.5], [0.74, 0.74]],
+      4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
+      5: [[0.26, 0.26], [0.74, 0.26], [0.5, 0.5], [0.26, 0.74], [0.74, 0.74]],
+      6: [[0.28, 0.24], [0.72, 0.24], [0.28, 0.5], [0.72, 0.5], [0.28, 0.76], [0.72, 0.76]]
+    }[n];
+    g.fillStyle = "#1b2230";
+    for (const [x, y] of pos) {
+      g.beginPath();
+      g.arc(x * S, y * S, S * 0.09, 0, Math.PI * 2);
+      g.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  async function mountSnakes3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "snk3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.92);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV, M } = base2(THREE, renderer, { w, h, bg: 857638, fog: [2.6, 6] });
+    scene.background = new THREE.Color(2240588);
+    cam.fov = 46;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.42, 1.12);
+    cam.lookAt(0, 0, -0.06);
+    const frameMat = new THREE.MeshPhysicalMaterial({
+      map: woodTex(THREE, QL === "low" ? 128 : 256, "#6a4324"),
+      roughness: 0.45,
+      metalness: 0.02,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.35,
+      envMap: ENV,
+      envMapIntensity: 0.6
+    });
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(N * T + 0.16, 0.05, N * T + 0.16), frameMat);
+    frame.position.y = -0.028;
+    frame.receiveShadow = QL !== "low";
+    scene.add(frame);
+    const { SNAKES: SNAKES2, LADDERS: LADDERS2 } = opts;
+    const boardMat = new THREE.MeshStandardMaterial({ map: boardTex(THREE, SNAKES2 || {}, LADDERS2 || {}), roughness: 0.78, metalness: 0.04, envMap: ENV, envMapIntensity: 0.3 });
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(N * T, N * T), boardMat);
+    board.rotation.x = -Math.PI / 2;
+    board.position.y = 1e-3;
+    board.receiveShadow = QL !== "low";
+    scene.add(board);
+    const railMat = new THREE.MeshStandardMaterial({ color: 9427104, roughness: 0.5, metalness: 0.15, envMap: ENV, envMapIntensity: 0.7 });
+    for (const [a, b] of Object.entries(LADDERS2 || {})) {
+      const p1 = tilePos(Number(a)), p2 = tilePos(Number(b));
+      const dx = p2.x - p1.x, dz = p2.z - p1.z;
+      const len = Math.hypot(dx, dz);
+      const ang = Math.atan2(dx, dz);
+      const grp = new THREE.Group();
+      const railGeo = new THREE.CylinderGeometry(4e-3, 4e-3, len, 6);
+      for (const s of [-1, 1]) {
+        const rail = new THREE.Mesh(railGeo, railMat);
+        rail.position.set(s * 0.016, 0, 0);
+        rail.rotation.x = Math.PI / 2;
+        grp.add(rail);
+      }
+      const rungs = Math.max(2, Math.round(len / 0.05));
+      for (let i = 1; i < rungs; i++) {
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(35e-4, 35e-4, 0.032, 6), railMat);
+        r.rotation.z = Math.PI / 2;
+        r.position.set(0, 0, -len / 2 + len * i / rungs);
+        grp.add(r);
+      }
+      grp.position.set((p1.x + p2.x) / 2, 0.012, (p1.z + p2.z) / 2);
+      grp.rotation.y = ang;
+      grp.rotation.x = -0.12;
+      scene.add(grp);
+    }
+    const snakeMat = new THREE.MeshStandardMaterial({ color: 4177770, roughness: 0.55, metalness: 0.1, envMap: ENV, envMapIntensity: 0.6 });
+    const headMat = new THREE.MeshStandardMaterial({ color: 3120213, roughness: 0.5, metalness: 0.12, envMap: ENV, envMapIntensity: 0.7 });
+    for (const [a, b] of Object.entries(SNAKES2 || {})) {
+      const p1 = tilePos(Number(a)), p2 = tilePos(Number(b));
+      const pts = [];
+      const steps = 8;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = p1.x + (p2.x - p1.x) * t + Math.sin(t * Math.PI * 2) * 0.035;
+        const z = p1.z + (p2.z - p1.z) * t + Math.cos(t * Math.PI * 2) * 0.028;
+        pts.push(new THREE.Vector3(x, 0.02 + Math.sin(t * Math.PI) * 0.02, z));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 9e-3, 8, false), snakeMat);
+      tube.castShadow = QL !== "low";
+      scene.add(tube);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 10), headMat);
+      head.position.copy(pts[pts.length - 1]);
+      scene.add(head);
+    }
+    const pawn = (color) => {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.042, 14), new THREE.MeshPhysicalMaterial({
+        color,
+        roughness: 0.28,
+        metalness: 0.25,
+        clearcoat: 0.8,
+        clearcoatRoughness: 0.2,
+        envMap: ENV,
+        envMapIntensity: 1.2
+      }));
+      body.position.y = 0.021;
+      body.castShadow = QL !== "low";
+      g.add(body);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 10), body.material);
+      ball.position.y = 0.05;
+      g.add(ball);
+      return g;
+    };
+    const minePawn = pawn(4891647);
+    const oppPawn = pawn(16734830);
+    scene.add(minePawn);
+    scene.add(oppPawn);
+    const faces = [2, 5, 1, 6, 3, 4];
+    const dieMats = faces.map((n) => new THREE.MeshPhysicalMaterial({ map: pipTex(THREE, n), roughness: 0.32, metalness: 0.02, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.9 }));
+    const die = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), dieMats);
+    die.castShadow = QL !== "low";
+    die.position.set(0.28, 0.026, 0.28);
+    scene.add(die);
+    const DIE_ROT = { 1: [0, 0, 0], 2: [0, 0, Math.PI / 2], 5: [0, 0, -Math.PI / 2], 6: [Math.PI, 0, 0], 3: [-Math.PI / 2, 0, 0], 4: [Math.PI / 2, 0, 0] };
+    const st = {
+      pos: {},
+      myTurn: false,
+      phase: "idle",
+      anim: null,
+      rollAnim: null,
+      seen: 0,
+      disT: 0,
+      fps: 0,
+      meUid: null,
+      oppUid: null
+    };
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT;
+    const place = (grp, n, off) => {
+      const p = tilePos(n);
+      grp.position.set(p.x + (off || 0), 2e-3, p.z + (off ? off * 0.6 : 0));
+    };
+    function animateRoll(d, done) {
+      const target = DIE_ROT[d] || [0, 0, 0];
+      const from = [Math.random() * 6, Math.random() * 6, Math.random() * 6];
+      st.rollAnim = { t0: performance.now(), dur: 780, from, target, done, d };
+      die.position.y = 0.09;
+    }
+    function stepAnim(grp, path, done) {
+      st.anim = { grp, path, i: 0, t0: performance.now(), per: 130, done };
+    }
+    function step(dt, now) {
+      if (st.rollAnim) {
+        const a = st.rollAnim;
+        const t = Math.min(1, (now - a.t0) / a.dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        die.rotation.set(
+          a.from[0] + (a.target[0] + Math.PI * 4 - a.from[0]) * e,
+          a.from[1] + (a.target[1] + Math.PI * 3 - a.from[1]) * e,
+          a.from[2] + (a.target[2] + Math.PI * 5 - a.from[2]) * e
+        );
+        die.position.y = 0.026 + Math.sin(Math.PI * t) * 0.06;
+        die.position.x = 0.28 - Math.sin(Math.PI * t) * 0.08;
+        if (t >= 1) {
+          die.rotation.set(a.target[0], a.target[1], a.target[2]);
+          die.position.set(0.28, 0.026, 0.28);
+          const d = a.done;
+          st.rollAnim = null;
+          if (d) d();
+        }
+      }
+      if (st.anim) {
+        const a = st.anim;
+        const k = Math.floor((now - a.t0) / a.per);
+        const t = Math.min(1, (now - a.t0) % a.per / a.per);
+        const i = Math.min(k, a.path.length - 1);
+        const fromN = a.path[Math.max(0, i - 1)] ?? a.path[0];
+        const toN = a.path[i];
+        const p1 = tilePos(fromN), p2 = tilePos(toN);
+        a.grp.position.x = p1.x + (p2.x - p1.x) * t;
+        a.grp.position.z = p1.z + (p2.z - p1.z) * t;
+        a.grp.position.y = 2e-3 + Math.sin(Math.PI * t) * 0.035;
+        if (k >= a.path.length) {
+          const done = a.done;
+          a.grp.position.y = 2e-3;
+          st.anim = null;
+          if (done) done();
+        }
+      }
+      if (!st.anim) {
+        minePawn.position.y = 2e-3;
+        oppPawn.position.y = 2e-3;
+      }
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!st.disT) st.disT = now;
+        else if (now - st.disT > 3e3) {
+          stop();
+          return;
+        }
+      } else st.disT = 0;
+      const dt = Math.min(0.05, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt, now);
+      renderer.render(scene, cam);
+      frames++;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      const w2 = Math.max(300, h2.clientWidth || w);
+      if (Math.abs(w2 - w) > 4) {
+        const h22 = Math.round(w2 * 0.92);
+        renderer.setSize(w2, h22, false);
+        canvas.style.width = w2 + "px";
+        canvas.style.height = h22 + "px";
+        cam.aspect = w2 / h22;
+        cam.updateProjectionMatrix();
+      }
+      start();
+    }
+    let down = null;
+    canvas.addEventListener("pointerdown", (ev) => {
+      const r = canvas.getBoundingClientRect();
+      down = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+    });
+    canvas.addEventListener("pointerup", (ev) => {
+      if (!down) return;
+      const dx = ev.clientX - down.x, dy = ev.clientY - down.y;
+      const quick = performance.now() - down.t < 700;
+      down = null;
+      if (st.myTurn && quick && (dy < -26 || Math.hypot(dx, dy) < 14)) {
+        if (opts.onRoll) opts.onRoll();
+      }
+    });
+    const api = {
+      attach,
+      get fps() {
+        return st.fps;
+      },
+      setState(s) {
+        if (!s) return;
+        st.myTurn = !!s.myTurn;
+        st.phase = s.phase;
+        st.meUid = s.meUid;
+        st.oppUid = s.oppUid;
+        const mine = s.pos[s.meUid] || 1, opp = s.pos[s.oppUid] || 1;
+        if (!st.anim) {
+          place(minePawn, mine, -0.018);
+          place(oppPawn, opp, 0.018);
+        }
+      },
+      // r: {d, from, to, via, byMe}
+      playRoll(r, done) {
+        animateRoll(r.d, () => {
+          const grp = r.byMe ? minePawn : oppPawn;
+          const off = r.byMe ? -0.018 : 0.018;
+          const path = [];
+          const start2 = r.from;
+          const end = r.to;
+          const dir = end >= start2 ? 1 : -1;
+          for (let n = start2; n !== end + dir; n += dir) path.push(n);
+          if (r.via) path.push(r.via);
+          st.anim = { grp, path, i: 0, t0: performance.now(), per: 130, done: () => {
+            place(grp, r.via || end, off);
+            if (done) done();
+          } };
+          st.anim.grp.position.set(tilePos(start2).x + off, 2e-3, tilePos(start2).z);
+        });
+      },
+      dispose() {
+        stopped = true;
+        cancelAnimationFrame(raf);
+        renderer.dispose();
+        scene.traverse((o) => {
+          if (o.isMesh && o.geometry) o.geometry.dispose();
+        });
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      },
+      canvas,
+      st
+    };
+    attach(host);
+    return api;
+  }
+  var T, N, tilePos;
+  var init_snakes3d = __esm({
+    "js/three/snakes3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+      T = 0.1;
+      N = 10;
+      tilePos = (n) => {
+        const i = Math.max(1, Math.min(100, n)) - 1;
+        const row = Math.floor(i / N);
+        const col = i % N;
+        const c = row % 2 === 0 ? col : N - 1 - col;
+        return { x: (c - 4.5) * T, z: (4.5 - row) * T };
+      };
     }
   });
 
@@ -6857,18 +7240,22 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         if (a.type === "roll" && a.by === st.turn) {
           const d = 1 + hash2(`${a.by}:${a.seq}:roll`) % 6;
           st.rolls[a.by] = (st.rolls[a.by] || 0) + 1;
-          let p = st.pos[a.by] + d;
-          if (p > 100) p = 200 - p;
-          let note = "";
+          const from = st.pos[a.by];
+          let landed = from + d;
+          if (landed > 100) landed = 200 - landed;
+          let p = landed;
+          let note = "", via = null;
           if (SNAKES[p]) {
+            via = SNAKES[p];
             note = ` \u{1F40D} \u0646\u0632\u0644 \u0644\u0640${SNAKES[p]}`;
             p = SNAKES[p];
           } else if (LADDERS[p]) {
+            via = LADDERS[p];
             note = ` \u{1FA9C} \u0637\u0644\u0639 \u0644\u0640${LADDERS[p]}`;
             p = LADDERS[p];
           }
           st.pos[a.by] = p;
-          st.last = { by: a.by, d, pos: p, note };
+          st.last = { by: a.by, d, from, landed, via, pos: p, note };
           pushLog(st, `${names[a.by]} \u0631\u0645\u0649 ${d} \u2192 ${p}${note}`);
           if (p >= 100) {
             st.phase = "ended";
@@ -6881,6 +7268,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       if (st.started) {
         st.isHost = !!host && host === me2;
+        st.me = me2;
+        st.opp = other(st, me2);
         st.myTurn = st.phase === "play" && st.turn === me2;
       }
       return st;
@@ -6892,26 +7281,59 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     render(el, ctx) {
       const { game, me: me2, players, act } = ctx;
       const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-      const chips = chipsRow(game, me2, nameOf, game.turn, (u) => `\u0645\u0631\u0628\u0639 ${game.pos[u] || 1}`);
+      const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${game.turn === uid && game.phase === "play" ? "turn" : ""}">${esc15(nameOf(uid))}<span class="n">${game.pos[uid] || 1}</span></div>`).join("");
       let status;
       if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
       else if (game.phase === "ended") status = `<div class="big">${esc15(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-      else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u0631\u0645\u064A \u0627\u0644\u0632\u0647\u0631</div>' : `<div class="big">\u062F\u0648\u0631 ${esc15(nameOf(game.turn))}</div>`;
-      const rows = game.order.map((u) => `<div class="wbrow ${u === me2 ? "me" : ""}"><b>${esc15(nameOf(u))}</b><span class="muted">\u0645\u0631\u0628\u0639 ${game.pos[u] || 1}</span></div>`).join("");
-      const track = `<div class="snktrack">${Array.from({ length: 100 }, (_, i) => {
-        const n = i + 1;
-        const who = game.order.filter((u) => game.pos[u] === n);
-        const cls = SNAKES[n] ? "sn" : LADDERS[n] ? "ld" : "";
-        return `<div class="snkcell ${cls}">${who.length ? who[0] === me2 ? "\u{1F535}" : "\u{1F534}" : ""}</div>`;
-      }).join("")}</div>`;
-      el.innerHTML = `<div class="chips">${chips}</div><div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
-      <div class="panel">${rows}</div>${track}
-      ${game.myTurn ? '<div class="actions"><button class="primary wide" id="sn-roll">\u0627\u0631\u0645\u064A \u0627\u0644\u0632\u0647\u0631 \u{1F3B2}</button></div>' : ""}
-      <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc15(l.x)}</div>`).join("")}</div>`;
-      const b = el.querySelector("#sn-roll");
-      if (b) b.onclick = () => act("roll", {});
+      else if (game.myTurn) status = '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u0627\u0631\u0645\u064A \u0627\u0644\u0632\u0647\u0631</div><div class="muted">\u0627\u0633\u062D\u0628 \u0644\u0641\u0648\u0642 \u0639\u0644\u0649 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0623\u0648 \u062F\u0648\u0633 \u062F\u0648\u0633\u0629 \u0633\u0631\u064A\u0639\u0629</div>';
+      else status = `<div class="big">\u062F\u0648\u0631 ${esc15(nameOf(game.turn))}</div><div class="muted">\u0627\u0633\u062A\u0646\u0649 \u0631\u0645\u064A\u062A\u0647\u2026</div>`;
+      el.innerHTML = `<div class="chips">${chips}</div>
+      <div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
+      <div class="penwrap snk3dhost"></div>
+      <div class="log">${(game.log || []).slice(0, 3).map((l) => `<div>${esc15(l.x)}</div>`).join("")}</div>
+      ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="sn-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}`;
+      const again = el.querySelector("#sn-again");
+      if (again) again.onclick = () => ctx.onNewGame ? ctx.onNewGame() : act("newGame", {});
+      S3.ctx = ctx;
+      S3.game = game;
+      S3.el = el;
+      const host = el.querySelector(".snk3dhost");
+      if (S3.failed || !host) return;
+      if (!S3.api) {
+        if (!S3.pending) {
+          S3.pending = true;
+          Promise.resolve().then(() => (init_snakes3d(), snakes3d_exports)).then((m) => m.mountSnakes3D(host, {
+            SNAKES,
+            LADDERS,
+            onRoll: () => {
+              if (S3.ctx) S3.ctx.act("roll", {});
+            }
+          })).then((api) => {
+            S3.api = api;
+            S3.pending = false;
+            syncSnakes();
+          }).catch(() => {
+            S3.failed = true;
+            S3.pending = false;
+          });
+        }
+        return;
+      }
+      S3.api.attach(host);
+      syncSnakes();
     }
   };
+  var S3 = { api: null, failed: false, pending: false, ctx: null, game: null, el: null, seen: 0 };
+  function syncSnakes() {
+    const api = S3.api, game = S3.game;
+    if (!api || !game) return;
+    api.setState({ pos: game.pos, myTurn: game.myTurn, phase: game.phase, meUid: game.me, oppUid: game.opp });
+    const l = game.last;
+    if (l && l.d !== void 0 && l.from + ":" + l.pos + ":" + (game.log || []).length !== S3.seenKey) {
+      S3.seenKey = l.from + ":" + l.pos + ":" + (game.log || []).length;
+      api.playRoll({ d: l.d, from: l.from, to: l.landed, via: l.via, byMe: l.by === game.me });
+    }
+  }
   var pingpong = {
     meta: {
       id: "pingpong",
@@ -7052,7 +7474,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const w = Math.max(300, host.clientWidth || 340);
     const h = Math.round(w * 0.78);
     const QL = qualityLevel();
-    const T = QL === "low" ? 256 : 512;
+    const T2 = QL === "low" ? 256 : 512;
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -7069,7 +7491,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     cam.position.set(0, 1.02, 1.28);
     cam.lookAt(0, 0.04, -0.66);
     const tableMat = new THREE.MeshPhysicalMaterial({
-      map: woodTex(THREE, T, "#5a3a20"),
+      map: woodTex(THREE, T2, "#5a3a20"),
       roughness: 0.42,
       metalness: 0.02,
       clearcoat: 0.55,
@@ -7121,7 +7543,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       cupGroups.far.push(makeCup(0.5 + s.x, s.z, false));
       cupGroups.near.push(makeCup(0.5 + s.x, s.z, true));
     }
-    const bm = ballMaps2(THREE, Math.min(256, T));
+    const bm = ballMaps2(THREE, Math.min(256, T2));
     const ballMat = new THREE.MeshPhysicalMaterial({
       map: bm,
       roughness: 0.35,
@@ -7137,8 +7559,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ball.castShadow = QL !== "low";
     scene.add(ball);
     const lineMat = new THREE.LineDashedMaterial({ color: 16769400, dashSize: 0.035, gapSize: 0.03, transparent: true, opacity: 0.85 });
-    const N = 30;
-    const lineGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: N + 1 }, () => new THREE.Vector3()));
+    const N2 = 30;
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: N2 + 1 }, () => new THREE.Vector3()));
     const aimLine = new THREE.Line(lineGeo, lineMat);
     aimLine.visible = false;
     scene.add(aimLine);
@@ -7164,7 +7586,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       const to = new THREE.Vector3(canonX2world(aim.x), BALL_R2 + 2e-3, canonZ2world(aim.z));
       const pts = [];
-      for (let i = 0; i <= N; i++) pts.push(arcPoint(START2, to, i / N, 0.42 + aim.power * 0.22));
+      for (let i = 0; i <= N2; i++) pts.push(arcPoint(START2, to, i / N2, 0.42 + aim.power * 0.22));
       lineGeo.setFromPoints(pts);
       aimLine.computeLineDistances();
       aimLine.visible = true;
@@ -7575,9 +7997,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       c.lineWidth = 2;
       c.setLineDash([6, 7]);
       c.beginPath();
-      const N = 26;
-      for (let i = 0; i <= N; i++) {
-        const t = i / N;
+      const N2 = 26;
+      for (let i = 0; i <= N2; i++) {
+        const t = i / N2;
         const p = { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t };
         const hgt = ARC_VY * (t * FLIGHT_T) - 0.5 * GRAV * Math.pow(t * FLIGHT_T, 2);
         const q = proj(p, Math.max(0, hgt));

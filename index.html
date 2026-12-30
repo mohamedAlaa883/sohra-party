@@ -77,7 +77,7 @@ input:focus{border-color:var(--gold)}
 .actions{display:grid;gap:10px;margin-top:10px}
 #mic{width:100%;white-space:normal;line-height:1.35}
 .actions .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.log{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px;color:var(--dim);min-height:52px}
+.log{background:var(--bg2);border:0;border-inline-start:3px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px;color:var(--dim);min-height:52px}
 .log div{padding:2px 0}
 .log div:first-child{color:var(--txt)}
 .banner{border-radius:var(--r);padding:16px;text-align:center;margin:12px 0;font-weight:800;font-size:18px}
@@ -201,6 +201,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 /* إكس أو */
 .xoboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .xocell{aspect-ratio:1;display:grid;place-content:center;font-size:40px;font-weight:900;border-radius:16px;background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.xocell:disabled{opacity:1;cursor:default}
+.xocell.x{color:#8ecbff}
+.xocell.o{color:#f3c25b}
 .xocell.on{border-color:#5a3f6b;background:#221a2c}
 .xocell.win{background:#2a3a22;border-color:#8bc34a;color:#c8e6a0}
 /* ٥ فى صف */
@@ -1525,7 +1528,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var meta = {
     id: "ashk",
     name: "\u0623\u0634\u0643",
-    emoji: "\u{1F0CF}",
+    emoji: "\u{1F3B4}",
     tagline: "\u0627\u0631\u0645\u064A \u0648\u0631\u0642\u0629 \u0648\u0627\u0642\u0648\u0644 \u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629\u2026 \u0648\u0644\u0648 \u062D\u062F \u0634\u0643 \u0641\u064A\u0643\u061F",
     min: RULES.ashk.minPlayers,
     max: RULES.ashk.maxPlayers,
@@ -1718,11 +1721,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (game.phase === "ended") status = `<div class="big">\u062E\u0644\u0635\u062A \u0627\u0644\u0644\u0639\u0628\u0629</div>`;
     else if (game.phase === "winCheck") status = `<div class="big">${esc(nameOf(game.pendingWinner))} \u0631\u0645\u0649 \u0622\u062E\u0631 \u0648\u0631\u0642\u0627\u062A\u0647</div><div class="muted">${allowed.accept ? "\u0643\u0645\u0651\u0644 \u0623\u0648 \u0627\u0633\u062A\u0646\u0649 \u062D\u062F \u064A\u0634\u0643" : "\u062D\u062F \u064A\u0634\u0643\u061F"}</div>`;
     else status = myTurn ? `<div class="big">\u062F\u0648\u0631\u0643</div><div class="muted">\u0627\u0631\u0645\u064A \u0645\u0646 \u0661 \u0644\u0640${RULES.ashk.maxPerPlay} \u0648\u0631\u0642\u0629 \u0648\u0627\u0642\u0648\u0644 \u0625\u0646\u0647\u0645 ${rankLabel(game.rank)}</div>` : `<div class="big">\u062F\u0648\u0631 ${esc(nameOf(game.turn))}</div><div class="muted">\u0645\u0633\u062A\u0646\u064A\u064A\u0646\u0647 \u064A\u0631\u0645\u064A\u2026 \u0623\u0648 \u0627\u0634\u0643 \u0627\u0646\u062A</div>`;
+    const SUIT_AR2 = { S: "\u0628\u0633\u062A\u0648\u0646\u0649", H: "\u0642\u0644\u0628", D: "\u062F\u064A\u0646\u0627\u0631\u0649", C: "\u0633\u0628\u0627\u062A\u0649" };
     const cardsHtml = hand.map((c) => {
       const sel = selected.has(c);
-      return `<div class="pcard ${isRed(c) ? "red" : ""} ${sel ? "sel" : ""}" data-card="${c}">
+      const suit = c[0] === "S" ? "\u2660" : c[0] === "H" ? "\u2665" : c[0] === "D" ? "\u2666" : "\u2663";
+      return `<div class="pcard ${isRed(c) ? "red" : ""} ${sel ? "sel" : ""}" data-card="${c}" role="button" tabindex="0" aria-pressed="${sel ? "true" : "false"}" aria-label="\u0643\u0627\u0631\u062A ${rankLabel(rankOf(c))} ${SUIT_AR2[c[0]] || ""}${sel ? "\u060C \u0645\u062A\u062D\u062F\u062F" : ""}">
       ${sel ? '<span class="tick">\u2713</span>' : ""}
-      <div class="rk">${rankLabel(rankOf(c))}</div><div class="su">${c[0] === "S" ? "\u2660" : c[0] === "H" ? "\u2665" : c[0] === "D" ? "\u2666" : "\u2663"}</div>
+      <div class="rk">${rankLabel(rankOf(c))}</div><div class="su">${suit}</div>
     </div>`;
     }).join("");
     const logHtml = (game.log || []).slice(0, 4).map((l) => `<div>${esc(l.x)}</div>`).join("");
@@ -5124,7 +5129,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         st.marks[st.order[0]] = "X";
         if (st.order[1]) st.marks[st.order[1]] = "O";
         st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
-        pushLog(st, "\u064A\u0644\u0627 \u2014 X \u0628\u064A\u0628\u062F\u0623");
+        pushLog(st, "X \u0647\u0648 \u0627\u0644\u0644\u0649 \u0628\u064A\u0628\u062F\u0623 \u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u0623\u0648\u0644\u0649");
         continue;
       }
       if (!st.started) continue;
@@ -5210,12 +5215,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const cells = game.board.map((v, i) => {
       const hot = game.line && game.line.includes(i);
       const playable = game.phase === "play" && game.myTurn && !v;
-      return `<button class="xocell ${v ? "on" : ""} ${hot ? "win" : ""}" ${playable ? `data-cell="${i}"` : "disabled"}>${v ? v === "X" ? "\u2715" : "\u25EF" : ""}</button>`;
+      const mark = v === "X" ? "\u0625\u0643\u0633" : v === "O" ? "\u0623\u0648" : "";
+      const label = `\u0645\u0631\u0628\u0639 ${i + 1} \u2014 ${v ? mark : "\u0641\u0627\u0636\u064A"}${playable ? "\u060C \u062A\u0642\u062F\u0631 \u062A\u0644\u0639\u0628 \u0647\u0646\u0627" : ""}`;
+      return `<button class="xocell ${v ? "on " + (v === "X" ? "x" : "o") : ""} ${hot ? "win" : ""}" aria-label="${label}" ${playable ? `data-cell="${i}"` : "disabled"}>${v ? v === "X" ? "\u2715" : "\u25EF" : ""}</button>`;
     }).join("");
     el.innerHTML = `
     <div class="chips">${chips}</div>
-    <div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
-    <div class="xoboard">${cells}</div>
+    <div class="turnbar ${game.myTurn ? "you" : ""}" role="status" aria-live="polite">${status}</div>
+    <div class="xoboard" role="grid" aria-label="\u0634\u0628\u0643\u0629 \u0625\u0643\u0633 \u0623\u0648 \u0663 \u0641\u064A \u0663">${cells}</div>
     <div class="muted center">${game.myMark ? `\u0625\u0646\u062A ${game.myMark === "X" ? "\u2715" : "\u25EF"} \xB7 \u062C\u0648\u0644\u0629 ${game.roundNo}` : ""}</div>
     ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="xo-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc12(l.x)}</div>`).join("")}</div>
@@ -7121,7 +7128,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       else act = `<span class="muted" style="font-size:12px">${esc17(lastSeen(f.uid) || "\u0623\u0648\u0641\u0644\u0627\u064A\u0646")}</span>`;
       const canInv = !!(R.code && online && room !== R.code && !inv);
       const invBtn = canInv ? `<button class="finvite" data-inv="${esc17(f.uid)}" title="\u062F\u0639\u0648\u0629 \u0644\u063A\u0631\u0641\u062A\u0649">\u062F\u0639\u0648\u0629</button>` : "";
-      return `<div class="frow"><span class="fdot ${online ? "on" : ""}"></span><b>${esc17(f.name)}</b>${act}${invBtn}<button class="fdel" data-del="${esc17(f.uid)}" title="\u0634\u064A\u0644\u0647">\u2715</button></div>`;
+      return `<div class="frow"><span class="fdot ${online ? "on" : ""}"></span><b>${esc17(f.name)}</b>${act}${invBtn}<button class="fdel" data-del="${esc17(f.uid)}" title="\u0634\u064A\u0644\u0647" aria-label="\u0634\u064A\u0644 ${esc17(f.name)} \u0645\u0646 \u0627\u0644\u0623\u0635\u062F\u0642\u0627\u0621">\u2715</button></div>`;
     }).join("") : '<div class="muted" style="font-size:13px">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0635\u062F\u0642\u0627\u0621 \u2014 \u0623\u0649 \u062D\u062F \u062A\u0644\u0639\u0628 \u0645\u0639\u0627\u0647 \u0628\u064A\u062A\u0636\u0627\u0641 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647</div>';
     return `<div class="panel fcard">
     <div class="sorow"><b>\u0623\u0635\u062F\u0642\u0627\u0626\u0649</b><span class="muted">${on} \u0645\u062A\u0635\u0644 \u062F\u0644\u0648\u0642\u062A\u0649</span></div>

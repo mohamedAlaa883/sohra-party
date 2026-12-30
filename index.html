@@ -2737,7 +2737,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const isSel = sel === i;
         const isTarget = targets.includes(i);
         const isLast = game.lastMove && (game.lastMove.from === i || game.lastMove.to === i);
-        grid += `<div class="chsq ${dark ? "dark" : "light"} ${isSel ? "sel" : ""} ${isLast ? "last" : ""}" data-sq="${i}">
+        const sqName = "abcdefgh"[c] + String(8 - r);
+        const PIECE_AR = { K: "\u0645\u0644\u0643", Q: "\u0648\u0632\u064A\u0631", R: "\u0631\u062E", B: "\u0641\u064A\u0644", N: "\u062D\u0635\u0627\u0646", P: "\u062C\u0646\u062F\u0649" };
+        const pieceAr = p ? (colorOf(p) === "w" ? "\u0623\u0628\u064A\u0636 " : "\u0623\u0633\u0648\u062F ") + (PIECE_AR[p[1]] || "") : "";
+        grid += `<div class="chsq ${dark ? "dark" : "light"} ${isSel ? "sel" : ""} ${isLast ? "last" : ""}" data-sq="${i}" role="gridcell" aria-label="\u0645\u0631\u0628\u0639 ${sqName}${pieceAr ? " \u2014 " + pieceAr : " \u2014 \u0641\u0627\u0636\u064A"}${isTarget ? "\u060C \u062D\u0631\u0643\u0629 \u0645\u062A\u0627\u062D\u0629" : ""}">
         <span class="chp ${p && colorOf(p) === "w" ? "w" : "b"}">${p ? GLYPH[p] : ""}</span>
         ${isTarget ? '<span class="chdot"></span>' : ""}
       </div>`;
@@ -2746,7 +2749,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
-    <div class="chgrid ${myTurn ? "canplay" : ""}">${grid}</div>
+    <div class="chgrid ${myTurn ? "canplay" : ""}" role="grid" aria-label="\u0631\u0642\u0639\u0629 \u0634\u0637\u0631\u0646\u062C \u0668 \u0641\u064A \u0668">${grid}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="ch-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc4(l.x)}</div>`).join("")}</div>
   `;

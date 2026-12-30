@@ -1495,8 +1495,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.background = new THREE.Color(2832984);
     cam.fov = 50;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 0.46, 1.92);
-    cam.lookAt(0, 0.06, -0.18);
+    cam.position.set(0, 0.78, 2.6);
+    cam.lookAt(0, 0.1, -0.3);
     const topMat = new THREE.MeshPhysicalMaterial({
       color: 1925032,
       roughness: 0.42,
@@ -1565,7 +1565,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.085, 0.016), bladeMat);
       handle.position.set(0, -0.088, -4e-3);
       g.add(handle);
-      g.rotation.x = -0.22;
+      g.rotation.x = -0.42;
       g.castShadow = QL !== "low";
       g.traverse((o) => {
         o.castShadow = QL !== "low";
@@ -1573,10 +1573,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return g;
     };
     const myPaddle = makePaddle(14236475);
-    myPaddle.position.set(0, 0.16, TL + 0.1);
+    myPaddle.position.set(0, 0.2, TL - 0.02);
     scene.add(myPaddle);
     const aiPaddle = makePaddle(2829099);
-    aiPaddle.position.set(0, 0.16, -(TL + 0.1));
+    aiPaddle.position.set(0, 0.2, -(TL - 0.02));
     aiPaddle.rotation.y = Math.PI;
     scene.add(aiPaddle);
     const ballMat = new THREE.MeshPhysicalMaterial({ color: 16757819, roughness: 0.35, metalness: 0.02, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.9 });

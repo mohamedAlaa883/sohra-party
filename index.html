@@ -5444,7 +5444,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var GOAL_H = 2.44;
   var GOAL_Z = -8.6;
   var HALF = GOAL_W / 2;
-  var BALL_R = 0.115;
+  var BALL_R = 0.135;
   var BALL_Z = 0;
   function normalTex(THREE, size, fn, rep) {
     const c = document.createElement("canvas");
@@ -5600,10 +5600,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
     const { scene, cam, ENV, M, key } = base2(THREE, renderer, { w, h, bg: 660774, fog: [12, 34] });
-    cam.fov = 52;
+    cam.fov = 56;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.28, 2.45);
-    cam.lookAt(0, 1.02, GOAL_Z + 1.6);
+    cam.position.set(0, 1.12, 1.72);
+    cam.lookAt(0, 1.06, GOAL_Z + 1.1);
     const GM = grassMaps(THREE, TEX);
     const grassMat = new THREE.MeshStandardMaterial({
       map: GM.map,
@@ -5632,7 +5632,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     strip(HALF * 2 + 6, 0.12, 0, GOAL_Z + 4.6);
     strip(0.12, 4.6, -(HALF + 1.6), GOAL_Z + 2.3);
     strip(0.12, 4.6, HALF + 1.6, GOAL_Z + 2.3);
-    const spot = new THREE.Mesh(new THREE.CircleGeometry(0.14, 20), lineMat);
+    const spot = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), lineMat);
     spot.rotation.x = -Math.PI / 2;
     spot.position.set(0, 0.013, BALL_Z);
     scene.add(spot);
@@ -5709,18 +5709,25 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const keeper = keeperModel(THREE, { ENV });
     keeper.position.set(0, 0, GOAL_Z + 0.55);
     scene.add(keeper);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 1385016, roughness: 0.95, metalness: 0.05, envMap: ENV, envMapIntensity: 0.25 });
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(46, 12), wallMat);
+    wall.position.set(0, 5.2, GOAL_Z - 11);
+    scene.add(wall);
+    const ad = new THREE.Mesh(new THREE.PlaneGeometry(46, 1.15), new THREE.MeshStandardMaterial({ color: 1916779, emissive: 662062, roughness: 0.7, metalness: 0.1, envMap: ENV, envMapIntensity: 0.3 }));
+    ad.position.set(0, 0.58, GOAL_Z - 5.2);
+    scene.add(ad);
     if (QL !== "low") {
       const crowdGeo = new THREE.BoxGeometry(0.34, 0.5, 0.34);
       const crowdMat = new THREE.MeshStandardMaterial({ color: 2832983, roughness: 0.9, metalness: 0.05, envMap: ENV, envMapIntensity: 0.25 });
-      const crowd = instanced(THREE, crowdGeo, crowdMat, 160, (d, i) => {
+      const crowd = instanced(THREE, crowdGeo, crowdMat, 200, (d, i) => {
         const row = Math.floor(i / 40), col = i % 40;
-        d.position.set(-13 + col * 0.68, 1.4 + row * 0.85, GOAL_Z - 7.5 - row * 1.1);
+        d.position.set(-13 + col * 0.68, 1.9 + row * 0.95, GOAL_Z - 6.6 - row * 1.05);
         d.rotation.y = Math.random() * 0.5;
         d.scale.set(1, 0.85 + Math.random() * 0.5, 1);
       });
       scene.add(crowd);
       const stand = new THREE.Mesh(new THREE.BoxGeometry(34, 4.6, 5.4), new THREE.MeshStandardMaterial({ color: 1779520, roughness: 0.95, metalness: 0.05, envMap: ENV, envMapIntensity: 0.2 }));
-      stand.position.set(0, 1.4, GOAL_Z - 9.6);
+      stand.position.set(0, 2.2, GOAL_Z - 10.2);
       scene.add(stand);
     }
     const st = {
@@ -5754,14 +5761,23 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     function step(dt, now) {
       if (st.dive) {
         const tx = st.dive.x, ty = st.dive.y;
-        keeper.position.x += (tx - keeper.position.x) * Math.min(1, dt * 9);
-        keeper.position.y += (Math.max(0, ty - 1.2) * 0.55 - keeper.position.y) * Math.min(1, dt * 9);
-        keeper.rotation.z += ((tx < -0.4 ? 0.85 : tx > 0.4 ? -0.85 : 0) - keeper.rotation.z) * Math.min(1, dt * 7);
-        const { arms } = keeper.userData;
+        const k = Math.min(1, dt * 9);
+        keeper.position.x += (tx - keeper.position.x) * k;
+        const lift = Math.max(0, Math.min(0.42, (ty - 1) * 0.42));
+        keeper.position.y += (lift - keeper.position.y) * k;
+        const lean = tx < -0.3 ? 0.34 : tx > 0.3 ? -0.34 : 0;
+        keeper.rotation.z += (lean - keeper.rotation.z) * Math.min(1, dt * 7);
+        keeper.rotation.y += (tx * -0.12 - keeper.rotation.y) * Math.min(1, dt * 6);
+        const { arms, legs } = keeper.userData;
         arms.forEach((a) => {
-          const want = a.userData.s * (tx < 0 ? 1.5 : -1.5);
-          a.rotation.z += (want - a.rotation.z) * Math.min(1, dt * 8);
-          a.rotation.x += ((ty > 1.4 ? -1.5 : 0) - a.rotation.x) * Math.min(1, dt * 8);
+          const up2 = ty > 1.35;
+          const want = a.userData.s * (tx < 0 ? 2.25 : 1.95);
+          a.rotation.z += ((a.userData.s === Math.sign(tx || 1) ? want : a.userData.s * 0.9) - a.rotation.z) * Math.min(1, dt * 8);
+          a.rotation.x += ((up2 ? -1.35 : -0.35) - a.rotation.x) * Math.min(1, dt * 8);
+        });
+        legs.forEach((l, i) => {
+          const want = (i === 0 ? 0.22 : -0.22) + (tx < 0 ? -0.25 : 0.25);
+          l.rotation.z += (want - l.rotation.z) * Math.min(1, dt * 7);
         });
       }
       if (st.anim) {
@@ -5814,7 +5830,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       step(dt, now);
       const wantX = ball.position.x * 0.16;
       cam.position.x += (wantX - cam.position.x) * Math.min(1, dt * 3);
-      cam.lookAt(ball.position.x * 0.25, 1.02, GOAL_Z + 1.6);
+      cam.lookAt(ball.position.x * 0.25, 1.06, GOAL_Z + 1.1);
       renderer.render(scene, cam);
       frames++;
       if (now - fpsT > 1200) {

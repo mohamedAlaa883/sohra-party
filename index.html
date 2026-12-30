@@ -227,7 +227,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 /* Trivia: شريط الـ15 ثانية */
 .timerwrap{position:relative;height:26px;margin:8px 0 10px;border-radius:999px;background:#141a2b;border:1px solid var(--line);overflow:hidden}
 .timerbar{position:absolute;inset-inline-start:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#4fd1c5,#f3c25b 65%,#ef5b6b);transition:width .25s linear}
-.timernum{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0b1020}
+.timernum{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:13px;font-weight:800;color:#eef2fb;background:rgba(11,16,32,.72);border-radius:999px;padding:1px 9px;min-width:30px}
 
 /* دردشة الغرفة */
 .chatpanel{margin-top:12px;padding:10px}
@@ -2545,7 +2545,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     "wN",
     "wR"
   ];
-  var GLYPH = { wK: "\u2654", wQ: "\u2655", wR: "\u2656", wB: "\u2657", wN: "\u2658", wP: "\u2659", bK: "\u265A", bQ: "\u265B", bR: "\u265C", bB: "\u265D", bN: "\u265E", bP: "\u265F" };
+  var GLYPH = { wK: "\u265A", wQ: "\u265B", wR: "\u265C", wB: "\u265D", wN: "\u265E", wP: "\u265F", bK: "\u265A", bQ: "\u265B", bR: "\u265C", bB: "\u265D", bN: "\u265E", bP: "\u265F" };
   var rc = (i) => [Math.floor(i / 8), i % 8];
   var idx = (r, c) => r * 8 + c;
   var inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
@@ -5402,12 +5402,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const cells = game.board.map((v, i) => {
       const hot = game.line && game.line.includes(i);
       const playable = game.phase === "play" && game.myTurn && !v;
-      return `<button class="l5cell ${v ? "on" : ""} ${hot ? "win" : ""}" ${playable ? `data-cell="${i}"` : "disabled"}>${v ? v === "X" ? "\u2715" : "\u25EF" : ""}</button>`;
+      const lbl = `\u0645\u0631\u0628\u0639 ${i + 1} \u2014 ${v ? v === "X" ? "\u0625\u0643\u0633" : "\u0623\u0648" : "\u0641\u0627\u0636\u064A"}${playable ? "\u060C \u062A\u0642\u062F\u0631 \u062A\u0644\u0639\u0628 \u0647\u0646\u0627" : ""}`;
+      return `<button class="l5cell ${v ? "on" : ""} ${hot ? "win" : ""}" aria-label="${lbl}" ${playable ? `data-cell="${i}"` : "disabled"}>${v ? v === "X" ? "\u2715" : "\u25EF" : ""}</button>`;
     }).join("");
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
-    <div class="l5board">${cells}</div>
+    <div class="l5board" role="grid" aria-label="\u0644\u0648\u062D \u0661\u0660 \u0641\u064A \u0661\u0660">${cells}</div>
     <div class="muted center">${game.myMark ? `\u0625\u0646\u062A ${game.myMark === "X" ? "\u2715" : "\u25EF"} \xB7 \u062C\u0648\u0644\u0629 ${game.roundNo}` : ""}</div>
     ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="l5-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc13(l.x)}</div>`).join("")}</div>

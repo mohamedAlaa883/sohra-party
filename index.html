@@ -1469,6 +1469,344 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
+  // js/three/pingpong3d.js
+  var pingpong3d_exports = {};
+  __export(pingpong3d_exports, {
+    mountPingpong3D: () => mountPingpong3D
+  });
+  async function mountPingpong3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "pp3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.82);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base2(THREE, renderer, { w, h, bg: 2832984, fog: [3.4, 9] });
+    scene.background = new THREE.Color(2832984);
+    cam.fov = 50;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 0.62, 2.35);
+    cam.lookAt(0, 0.12, -0.35);
+    const topMat = new THREE.MeshPhysicalMaterial({
+      color: 1925032,
+      roughness: 0.42,
+      metalness: 0.05,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.35,
+      envMap: ENV,
+      envMapIntensity: 0.7
+    });
+    const top = new THREE.Mesh(new THREE.BoxGeometry(TW * 2, 0.04, TL * 2), topMat);
+    top.position.y = -0.02;
+    top.receiveShadow = QL !== "low";
+    scene.add(top);
+    const lineMat = new THREE.MeshStandardMaterial({ color: 16054527, roughness: 0.6, metalness: 0.02 });
+    const line = (sx, sz, x, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), lineMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, 2e-3, z);
+      scene.add(m);
+    };
+    line(TW * 2, 0.02, 0, TL);
+    line(TW * 2, 0.02, 0, -TL);
+    line(0.02, TL * 2, TW, 0);
+    line(0.02, TL * 2, -TW, 0);
+    line(TW * 2, 0.012, 0, 0);
+    const legs = new THREE.MeshStandardMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#4a3a2a"), roughness: 0.6, metalness: 0.05, envMap: ENV, envMapIntensity: 0.4 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 0.05), legs);
+      leg.position.set(sx * (TW - 0.06), -0.4, sz * (TL - 0.12));
+      scene.add(leg);
+    }
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ color: 2767452, roughness: 0.95, metalness: 0.03, envMap: ENV, envMapIntensity: 0.2 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.76;
+    scene.add(floor);
+    const net2 = new THREE.Mesh(new THREE.PlaneGeometry(TW * 2, NET_H), new THREE.MeshStandardMaterial({
+      map: netTex(THREE, QL === "low" ? 128 : 256),
+      transparent: true,
+      opacity: 0.75,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+      metalness: 0
+    }));
+    net2.position.set(0, NET_H / 2, 0);
+    scene.add(net2);
+    const netPost = new THREE.MeshStandardMaterial({ color: 14673650, roughness: 0.4, metalness: 0.3 });
+    for (const sx of [-1, 1]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(8e-3, 8e-3, NET_H, 8), netPost);
+      p.position.set(sx * TW, NET_H / 2, 0);
+      scene.add(p);
+    }
+    const bladeMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#c99a5b"), roughness: 0.5, metalness: 0.02, clearcoat: 0.4, envMap: ENV, envMapIntensity: 0.5 });
+    const rubberMat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, metalness: 0.02, envMap: ENV, envMapIntensity: 0.35 });
+    const makePaddle = (color) => {
+      const g = new THREE.Group();
+      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 8e-3, 24), bladeMat);
+      blade.rotation.x = Math.PI / 2;
+      g.add(blade);
+      const rub = new THREE.Mesh(new THREE.CylinderGeometry(0.083, 0.083, 0.012, 24), rubberMat(color));
+      rub.rotation.x = Math.PI / 2;
+      rub.position.z = 8e-3;
+      g.add(rub);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.1, 0.02), bladeMat);
+      handle.position.y = -0.13;
+      g.add(handle);
+      g.castShadow = QL !== "low";
+      return g;
+    };
+    const myPaddle = makePaddle(14236475);
+    myPaddle.position.set(0, 0.16, PZ);
+    scene.add(myPaddle);
+    const aiPaddle = makePaddle(2829099);
+    aiPaddle.position.set(0, 0.16, AIZ);
+    aiPaddle.rotation.y = Math.PI;
+    scene.add(aiPaddle);
+    const ballMat = new THREE.MeshPhysicalMaterial({ color: 16757819, roughness: 0.35, metalness: 0.02, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.9 });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(BR, 18, 14), ballMat);
+    ball.castShadow = QL !== "low";
+    scene.add(ball);
+    const st = {
+      px: 0,
+      py: 0.16,
+      aiX: 0,
+      bp: new THREE.Vector3(0, 0.3, 1.1),
+      bv: new THREE.Vector3(0, 0, 0),
+      live: false,
+      lastHit: "me",
+      bounces: 0,
+      phase: "idle",
+      serveT: 0,
+      myScore: 0,
+      oppScore: 0,
+      myTurn: true,
+      disT: 0,
+      fps: 0
+    };
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT;
+    function reset(serve2) {
+      st.bp.set(0, 0.28, 1.05);
+      st.bv.set(0, 0, 0);
+      st.live = false;
+      st.lastHit = "me";
+      st.bounces = 0;
+      st.serveT = performance.now() + 900;
+      st.serveNow = !!serve2;
+    }
+    reset(true);
+    function serve() {
+      st.bp.set(0, 0.22, 1.05);
+      st.bv.set((Math.random() - 0.5) * 0.6, 2.5, -2.9);
+      st.live = true;
+      st.lastHit = "me";
+      st.bounces = 0;
+    }
+    function point(who) {
+      st.live = false;
+      if (who === "me") st.myScore += 1;
+      else st.oppScore += 1;
+      if (opts.onPoint) opts.onPoint(who);
+      reset(true);
+    }
+    function tryHit(isMe) {
+      const zLine = isMe ? PZ : AIZ;
+      const approaching = isMe ? st.bv.z > 0 : st.bv.z < 0;
+      if (!approaching) return false;
+      if (Math.abs(st.bp.z - zLine) > 0.11) return false;
+      const px = isMe ? st.px : st.aiX;
+      const py = isMe ? st.py : 0.16;
+      const dx = st.bp.x - px;
+      if (Math.abs(dx) > 0.32) return false;
+      if (st.bp.y > py + 0.3 || st.bp.y < py - 0.34) return false;
+      const dir = isMe ? -1 : 1;
+      st.bv.z = dir * (2.7 + Math.abs(dx) * 1.4);
+      st.bv.x = dx * 3.6 + (isMe ? 0 : (Math.random() - 0.5) * 0.5);
+      st.bv.y = 2.55 + Math.random() * 0.35;
+      st.lastHit = isMe ? "me" : "ai";
+      st.bounces = 0;
+      return true;
+    }
+    function physics(dt) {
+      if (!st.live) {
+        if (st.serveNow && performance.now() > st.serveT) {
+          st.serveNow = false;
+          serve();
+        }
+        ball.position.copy(st.bp);
+        return;
+      }
+      st.bv.y -= G * dt;
+      st.bp.addScaledVector(st.bv, dt);
+      if (st.bp.y <= BR && st.bp.y > -0.4 && Math.abs(st.bp.x) <= TW && Math.abs(st.bp.z) <= TL) {
+        st.bp.y = BR;
+        st.bv.y = -st.bv.y * 0.72;
+        st.bv.x *= 0.97;
+        st.bv.z *= 0.97;
+        st.bounces += 1;
+        if (st.bounces >= 2) {
+          point(st.lastHit === "me" ? "opp" : "me");
+          return;
+        }
+      }
+      if (Math.abs(st.bp.z) < 0.03 && st.bp.y < NET_H) {
+        point(st.lastHit === "me" ? "opp" : "me");
+        return;
+      }
+      if (st.bp.z > PZ + 0.3) {
+        point("opp");
+        return;
+      }
+      if (st.bp.z < AIZ - 0.3) {
+        point("me");
+        return;
+      }
+      if (st.bp.y < -0.5) {
+        point(st.lastHit === "me" ? "opp" : "me");
+        return;
+      }
+      tryHit(true);
+      tryHit(false);
+      ball.position.copy(st.bp);
+      ball.rotation.x -= dt * 22;
+    }
+    function aiStep(dt) {
+      let target = 0;
+      if (st.live && st.bv.z < 0) {
+        const t = Math.max(0.05, (st.bp.z - AIZ) / Math.max(0.4, -st.bv.z));
+        target = st.bp.x + st.bv.x * t;
+      }
+      target = Math.max(-TW + 0.1, Math.min(TW - 0.1, target));
+      const speed = 1.5 + Math.abs(target - st.aiX) * 1.2;
+      const d = target - st.aiX;
+      st.aiX += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
+      aiPaddle.position.x = st.aiX;
+      myPaddle.position.x = st.px;
+      myPaddle.position.y = st.py;
+      myPaddle.rotation.z = -st.px * 0.5;
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!st.disT) st.disT = now;
+        else if (now - st.disT > 3e3) {
+          stop();
+          return;
+        }
+      } else st.disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      physics(dt);
+      aiStep(dt);
+      renderer.render(scene, cam);
+      frames++;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      const w2 = Math.max(300, h2.clientWidth || w);
+      if (Math.abs(w2 - w) > 4) {
+        const h22 = Math.round(w2 * 0.82);
+        renderer.setSize(w2, h22, false);
+        canvas.style.width = w2 + "px";
+        canvas.style.height = h22 + "px";
+        cam.aspect = w2 / h22;
+        cam.updateProjectionMatrix();
+      }
+      start();
+    }
+    let down = null;
+    const move = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      const nx = (ev.clientX - r.left) / r.width;
+      const ny = (ev.clientY - r.top) / r.height;
+      st.px = Math.max(-TW + 0.08, Math.min(TW - 0.08, (nx - 0.5) * 2.6));
+      st.py = Math.max(0.03, Math.min(0.55, 0.62 - ny * 0.7));
+    };
+    canvas.addEventListener("pointerdown", (ev) => {
+      down = true;
+      move(ev);
+      try {
+        canvas.setPointerCapture(ev.pointerId);
+      } catch (e) {
+      }
+    });
+    canvas.addEventListener("pointermove", (ev) => {
+      if (down) move(ev);
+    });
+    canvas.addEventListener("pointerup", () => {
+      down = null;
+    });
+    const api = {
+      attach,
+      get fps() {
+        return st.fps;
+      },
+      setState(s) {
+        if (!s) return;
+        st.phase = s.phase;
+        if (typeof s.myScore === "number") {
+          st.myScore = s.myScore;
+          st.oppScore = s.oppScore;
+        }
+      },
+      reset,
+      dispose() {
+        stopped = true;
+        cancelAnimationFrame(raf);
+        renderer.dispose();
+        scene.traverse((o) => {
+          if (o.isMesh && o.geometry) o.geometry.dispose();
+        });
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      },
+      canvas,
+      st
+    };
+    attach(host);
+    return api;
+  }
+  var TW, TL, NET_H, BR, G, PZ, AIZ;
+  var init_pingpong3d = __esm({
+    "js/three/pingpong3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+      TW = 0.7625;
+      TL = 1.37;
+      NET_H = 0.1525;
+      BR = 0.02;
+      G = 9.8;
+      PZ = 1.52;
+      AIZ = -1.52;
+    }
+  });
+
   // js/three/home3d.js
   var home3d_exports = {};
   __export(home3d_exports, {
@@ -6982,7 +7320,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return h >>> 0;
   };
   var other = (st, u) => st.order.find((x) => x !== u) || null;
-  var chipsRow = (st, me2, nameOf, hot, valOf) => st.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""} ${hot === uid ? "turn" : ""}">${esc15(nameOf(uid))}<span class="n">${valOf ? valOf(uid) : st.scores && st.scores[uid] || 0}</span></div>`).join("");
   var DUEL = { HP: 3, COOLDOWN: 800, DODGE_MS: 800, DODGE_CD: 1200, HIT_R: 0.17, TELEGRAPH: 600, CYCLE: 1e3, SWAY: 900 };
   var duelX = (t) => 0.5 + 0.31 * Math.sin(t / DUEL.SWAY);
   var D32 = { api: null, failed: false, pending: false, ctx: null, game: null, el: null, seen: 0 };
@@ -7338,33 +7675,35 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       api.playRoll({ d: l.d, from: l.from, to: l.landed, via: l.via, byMe: l.by === game.me });
     }
   }
+  var PP3 = { api: null, failed: false, pending: false, ctx: null, game: null, el: null };
   var pingpong = {
     meta: {
       id: "pingpong",
       name: "\u0628\u064A\u0646\u062C \u0628\u0648\u0646\u062C",
       emoji: "\u{1F3D3}",
-      tagline: "\u0631\u0627\u0644\u064A \u0628\u0627\u0644\u062A\u0628\u0627\u062F\u0644 \u2014 \u0627\u0644\u0644\u064A \u064A\u0633\u064A\u0628 \u0627\u0644\u0643\u0648\u0631\u0629 \u064A\u062E\u0633\u0631 \u0627\u0644\u0646\u0642\u0637\u0629\u060C \u0663 \u0646\u0642\u0627\u0637 \u0648\u062A\u0643\u0633\u0628",
+      tagline: "\u0631\u0627\u0644\u0649 \u062D\u0642\u064A\u0642\u0649 3D \u2014 \u062D\u0631\u0651\u0643 \u0645\u0636\u0631\u0628\u0643 \u0648\u0631\u062C\u0651\u0639 \u0627\u0644\u0643\u0648\u0631\u0629\u060C \u0667 \u0646\u0642\u0627\u0637 \u0648\u062A\u0643\u0633\u0628",
       min: 2,
       max: 2,
       howto: [
-        "\u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u062A\u0628\u062F\u0623 \u0639\u0646\u062F \u0648\u0627\u062D\u062F\u060C \u0648\u0627\u0644\u062A\u0627\u0646\u064A \u0644\u0627\u0632\u0645 \u064A\u0631\u062C\u0651\u0639\u0647\u0627.",
-        "\u0643\u0644 \u0645\u0627 \u062A\u0631\u062C\u0651\u0639\u0647\u0627 \u0627\u0644\u0631\u0627\u0644\u064A \u0628\u064A\u0632\u064A\u062F \u0648\u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u062A\u0631\u0648\u062D \u0644\u0644\u062E\u0635\u0645.",
-        "\u0644\u0648 \u0633\u064A\u0628\u062A\u0647\u0627 (\u062F\u0648\u0633\u062A \xAB\u0633\u0628\u062A\u0647\u0627\xBB) \u0627\u0644\u062E\u0635\u0645 \u0628\u064A\u0627\u062E\u062F \u0627\u0644\u0646\u0642\u0637\u0629.",
-        "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0644 \u0663 \u0646\u0642\u0627\u0637 \u064A\u0643\u0633\u0628."
+        "\u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u062A\u0637\u064A\u0631 \u0639\u0644\u0649 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0628\u0641\u064A\u0632\u064A\u0627\u0621 \u062D\u0642\u064A\u0642\u064A\u0629 (\u062C\u0627\u0630\u0628\u064A\u0629 \u0648\u0627\u0631\u062A\u062F\u0627\u062F \u0648\u0633\u0628\u064A\u0646).",
+        "\u0627\u0633\u062D\u0628 \u0628\u0625\u064A\u062F\u0643 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0639\u0634\u0627\u0646 \u062A\u062D\u0631\u0643 \u0645\u0636\u0631\u0628\u0643 \u2014 \u0645\u0643\u0627\u0646 \u0627\u0644\u0645\u0636\u0631\u0628 \u0647\u0648 \u0645\u0643\u0627\u0646 \u0627\u0644\u0636\u0631\u0628\u0629.",
+        "\u0627\u0644\u062E\u0635\u0645 \u0628\u064A\u0631\u062C\u0651\u0639 \u0627\u0644\u0643\u0648\u0631\u0629 \u0628\u0646\u0641\u0633\u0647 \u0648\u0628\u064A\u062A\u062D\u0631\u0643 \u0648\u0631\u0627 \u0645\u0643\u0627\u0646\u0647\u0627.",
+        "\u0627\u0644\u0646\u0642\u0637\u0629 \u0628\u062A\u062A\u062D\u0633\u0628 \u0644\u0645\u0627 \u0627\u0644\u0643\u0648\u0631\u0629 \u062A\u0639\u062F\u0649 \u0639\u0644\u064A\u0643 \u0623\u0648 \u062A\u0646\u0632\u0644 \u0628\u0631\u0651\u0647 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0623\u0648 \u062A\u062E\u0628\u0637 \u0627\u0644\u0634\u0628\u0643\u0629.",
+        "\u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u064A\u0648\u0635\u0644 \u0667 \u0646\u0642\u0627\u0637 \u064A\u0643\u0633\u0628."
       ]
     },
     deal(players) {
       const order = players.map((p) => p.uid).slice(0, 2);
-      return { act: { type: "deal", order, turn: order[0] }, secrets: {} };
+      return { act: { type: "deal", order }, secrets: {} };
     },
     derive(room, secret, me2) {
       const acts = listActs(room);
       const names = namesOf(room);
       const host = room.meta && room.meta.host || null;
-      const st = { gameId: "pingpong", started: false, phase: "wait", order: [], turn: null, rally: 0, scores: {}, winner: null, log: [], host, isHost: false, myTurn: false };
+      const st = { gameId: "pingpong", started: false, phase: "wait", order: [], scores: {}, winner: null, log: [], host, isHost: false, me: null, opp: null, myScore: 0, oppScore: 0, rally: 0 };
       for (const a of acts) {
         if (a.type === "newGame" && a.by === host) {
-          Object.assign(st, { started: false, phase: "wait", order: [], turn: null, rally: 0, scores: {}, winner: null, log: [] });
+          Object.assign(st, { started: false, phase: "wait", order: [], scores: {}, winner: null, log: [], rally: 0 });
           continue;
         }
         if (a.type === "deal") {
@@ -7373,61 +7712,81 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           st.phase = "play";
           st.order = (a.order || []).slice(0, 2);
           st.scores = Object.fromEntries(st.order.map((u) => [u, 0]));
-          st.turn = a.turn || st.order[0];
+          st.winner = null;
+          st.log = [];
           st.rally = 0;
-          pushLog(st, "\u0627\u0644\u0643\u0648\u0631\u0629 \u0639\u0646\u062F \u0623\u0648\u0644 \u0648\u0627\u062D\u062F");
+          pushLog(st, "\u064A\u0644\u0627 \u2014 \u062D\u0631\u0651\u0643 \u0645\u0636\u0631\u0628\u0643");
           continue;
         }
         if (!st.started || st.phase === "ended") continue;
-        if (a.type === "hit" && a.by === st.turn) {
-          st.rally += 1;
-          pushLog(st, `\u{1F3D3} \u0631\u0627\u0644\u064A ${st.rally}`);
-          st.turn = other(st, a.by);
-          continue;
-        }
-        if (a.type === "drop" && a.by === st.turn) {
-          const win = other(st, a.by);
-          st.scores[win] = (st.scores[win] || 0) + 1;
-          pushLog(st, `${names[a.by]} \u0633\u0627\u0628\u0647\u0627 \u2014 \u0646\u0642\u0637\u0629 \u0644\u0640${names[win]}`);
-          st.rally = 0;
-          if (st.scores[win] >= 3) {
+        if (a.type === "point" && st.order.includes(a.by)) {
+          st.scores[a.by] = (st.scores[a.by] || 0) + 1;
+          pushLog(st, `\u{1F3D3} \u0646\u0642\u0637\u0629 \u0644\u0640${names[a.by]} \u2014 ${st.scores[st.order[0]]}\uFF0F${st.scores[st.order[1]]}`);
+          if (st.scores[a.by] >= 7) {
             st.phase = "ended";
-            st.winner = win;
-            pushLog(st, `${names[win]} \u0643\u0633\u0628 \u{1F3D3}`);
-            continue;
+            st.winner = a.by;
+            pushLog(st, `${names[a.by]} \u0643\u0633\u0628 \u{1F389}`);
           }
-          st.turn = a.by;
         }
       }
       if (st.started) {
         st.isHost = !!host && host === me2;
-        st.myTurn = st.phase === "play" && st.turn === me2;
+        st.me = me2;
+        st.opp = other(st, me2);
+        st.myScore = st.scores[me2] || 0;
+        st.oppScore = st.scores[st.opp] || 0;
       }
       return st;
-    },
-    bot(st, ctx) {
-      if (!st.started || st.phase !== "play" || st.turn !== ctx.uid) return null;
-      const rng = ctx.rng || Math.random;
-      return rng() < 0.82 ? { type: "hit", payload: {} } : { type: "drop", payload: {} };
     },
     render(el, ctx) {
       const { game, me: me2, players, act } = ctx;
       const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
-      const chips = chipsRow(game, me2, nameOf, game.turn);
+      const chips = game.order.map((uid) => `<div class="chip ${uid === me2 ? "me" : ""}">${esc15(nameOf(uid))}<span class="n">${game.scores[uid] || 0}</span></div>`).join("");
       let status;
       if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
-      else if (game.phase === "ended") status = `<div class="big">${esc15(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F3D3}</div>`;
-      else status = game.myTurn ? '<div class="big">\u0627\u0644\u0643\u0648\u0631\u0629 \u0639\u0646\u062F\u0643 \u2014 \u0631\u062C\u0651\u0639\u0647\u0627</div>' : `<div class="big">\u0627\u0644\u0643\u0648\u0631\u0629 \u0639\u0646\u062F ${esc15(nameOf(game.turn))}</div>`;
-      const btns = game.myTurn && game.phase === "play" ? `<div class="actions"><div class="two"><button class="primary" id="pp-hit">\u0631\u062C\u0651\u0639\u0647\u0627 \u{1F3D3}</button><button id="pp-drop">\u0633\u0628\u062A\u0647\u0627</button></div></div>` : "";
-      el.innerHTML = `<div class="chips">${chips}</div><div class="turnbar ${game.myTurn ? "you" : ""}">${status}</div>
-      <div class="muted center">\u0631\u0627\u0644\u064A ${game.rally}</div>${btns}
-      <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc15(l.x)}</div>`).join("")}</div>`;
-      const h = el.querySelector("#pp-hit");
-      if (h) h.onclick = () => act("hit", {});
-      const d = el.querySelector("#pp-drop");
-      if (d) d.onclick = () => act("drop", {});
+      else if (game.phase === "ended") status = `<div class="big">${esc15(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
+      else status = '<div class="big">\u062D\u0631\u0651\u0643 \u0645\u0636\u0631\u0628\u0643</div><div class="muted">\u0627\u0633\u062D\u0628 \u0639\u0644\u0649 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0639\u0634\u0627\u0646 \u062A\u0644\u062D\u0642 \u0627\u0644\u0643\u0648\u0631\u0629</div>';
+      el.innerHTML = `<div class="chips">${chips}</div>
+      <div class="turnbar">${status}</div>
+      <div class="penwrap pp3dhost"></div>
+      <div class="log">${(game.log || []).slice(0, 3).map((l) => `<div>${esc15(l.x)}</div>`).join("")}</div>
+      ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="pp-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}`;
+      const again = el.querySelector("#pp-again");
+      if (again) again.onclick = () => ctx.onNewGame ? ctx.onNewGame() : act("newGame", {});
+      PP3.ctx = ctx;
+      PP3.game = game;
+      PP3.el = el;
+      const host = el.querySelector(".pp3dhost");
+      if (PP3.failed || !host) return;
+      if (!PP3.api) {
+        if (!PP3.pending) {
+          PP3.pending = true;
+          Promise.resolve().then(() => (init_pingpong3d(), pingpong3d_exports)).then((m) => m.mountPingpong3D(host, {
+            onPoint: (who) => {
+              const g = PP3.game;
+              if (!g || !PP3.ctx) return;
+              PP3.ctx.act("point", { by: who === "me" ? g.me : g.opp });
+            }
+          })).then((api) => {
+            PP3.api = api;
+            PP3.pending = false;
+            syncPP();
+          }).catch(() => {
+            PP3.failed = true;
+            PP3.pending = false;
+          });
+        }
+        return;
+      }
+      PP3.api.attach(host);
+      syncPP();
     }
   };
+  function syncPP() {
+    const api = PP3.api, game = PP3.game;
+    if (!api || !game) return;
+    api.setState({ phase: game.phase, myScore: game.myScore, oppScore: game.oppScore });
+  }
 
   // js/games/cups.js
   var cups_exports = {};

@@ -781,8 +781,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16767392, 0.9, 4.5, 2);
     warm.position.set(0, 1.1, 0.5);
     scene.add(warm);
-    const xMat = new THREE.MeshPhysicalMaterial({ color: 14239039, roughness: 0.35, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: ENV, envMapIntensity: 0.9 });
-    const oMat = new THREE.MeshStandardMaterial({ color: 15255146, roughness: 0.22, metalness: 0.95, envMap: ENV, envMapIntensity: 1.25 });
+    const xMat = new THREE.MeshPhysicalMaterial({ color: 16734023, emissive: 8002066, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.12, clearcoat: 0.85, clearcoatRoughness: 0.18, envMap: ENV, envMapIntensity: 1 });
+    const oMat = new THREE.MeshStandardMaterial({ color: 16175738, emissive: 4864528, emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.9, envMap: ENV, envMapIntensity: 1.35 });
     const glowMat = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.3, envMap: ENV, envMapIntensity: 0.6 });
     const mkX = (hot) => {
       const g2 = new THREE.Group();

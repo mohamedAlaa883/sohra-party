@@ -721,7 +721,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const renderer = makeRenderer(THREE, canvas);
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.22;
     renderer.shadowMap.enabled = QL !== "low";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -731,8 +731,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { scene, cam, ENV } = base2(THREE, renderer, { w, h, bg: 1778227, fog: [4.2, 10] });
     cam.fov = 44;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.62, 1.24);
-    cam.lookAt(0, 0, 0.06);
+    cam.position.set(0, 1.34, 1.02);
+    cam.lookAt(0, 0, 0.02);
     const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#6b4426"), roughness: 0.42, metalness: 0.02, clearcoat: 0.6, clearcoatRoughness: 0.25, envMap: ENV, envMapIntensity: 0.7 });
     const slab = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.14, 0.07, HALF * 2 + 0.14), woodMat);
     slab.position.y = -0.035;
@@ -741,15 +741,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const gridCv = document.createElement("canvas");
     gridCv.width = gridCv.height = 512;
     const g = gridCv.getContext("2d");
-    g.fillStyle = "#3f2a17";
+    g.fillStyle = "#5b3c21";
     g.fillRect(0, 0, 512, 512);
     const pad = 20, span = 512 - pad * 2, cstep = span / SIZE;
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
         const x = pad + c * cstep, y = pad + r * cstep;
         const grd = g.createRadialGradient(x + cstep / 2, y + cstep / 2, 2, x + cstep / 2, y + cstep / 2, cstep * 0.7);
-        grd.addColorStop(0, "#241708");
-        grd.addColorStop(1, "#4a3119");
+        grd.addColorStop(0, "#33200e");
+        grd.addColorStop(1, "#6b4726");
         g.fillStyle = grd;
         g.beginPath();
         g.arc(x + cstep / 2, y + cstep / 2, cstep * 0.4, 0, Math.PI * 2);
@@ -778,15 +778,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       b.position.set(s * (HALF + 0.045), 0.025, 0);
       scene.add(b);
     }
+    const warm = new THREE.PointLight(16767392, 0.9, 4.5, 2);
+    warm.position.set(0, 1.1, 0.5);
+    scene.add(warm);
     const xMat = new THREE.MeshPhysicalMaterial({ color: 14239039, roughness: 0.35, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.2, envMap: ENV, envMapIntensity: 0.9 });
     const oMat = new THREE.MeshStandardMaterial({ color: 15255146, roughness: 0.22, metalness: 0.95, envMap: ENV, envMapIntensity: 1.25 });
     const glowMat = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.3, envMap: ENV, envMapIntensity: 0.6 });
     const mkX = (hot) => {
       const g2 = new THREE.Group();
       const m = hot ? glowMat(16739163) : xMat;
-      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.02, 0.018), m);
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.022, 0.02), m);
       b1.rotation.y = Math.PI / 4;
-      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.02, 0.018), m);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.022, 0.02), m);
       b2.rotation.y = -Math.PI / 4;
       g2.add(b1, b2);
       return g2;
@@ -794,7 +797,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const mkO = (hot) => {
       const g2 = new THREE.Group();
       const m = hot ? glowMat(16766073) : oMat;
-      const t = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.011, 10, 20), m);
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.012, 10, 22), m);
       t.rotation.x = Math.PI / 2;
       g2.add(t);
       return g2;

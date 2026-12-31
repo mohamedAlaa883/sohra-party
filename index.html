@@ -2189,7 +2189,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const topMat = new THREE.MeshPhysicalMaterial({ map: chipTex(THREE, n, false), roughness: 0.35, metalness: 0.15, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.8 });
       const c = new THREE.Mesh(chipGeo, [chipEdge, topMat, topMat]);
       const col = (n - 1) % 5, row = Math.floor((n - 1) / 5);
-      c.position.set(-0.52 + col * 0.26, -0.4, 0.1 + row * 0.26);
+      c.position.set(-0.52 + col * 0.26, -0.4, 0.58 + row * 0.25);
       c.userData = { n, topMat, on: false, appear: 0, glow: 0 };
       c.castShadow = QL !== "low";
       c.visible = false;

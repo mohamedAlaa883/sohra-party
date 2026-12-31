@@ -1309,10 +1309,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 659488, fog: [7, 20] });
-    cam.fov = 62;
+    cam.fov = 60;
     cam.updateProjectionMatrix();
-    cam.position.set(0.62, 0.52, 2.05);
-    cam.lookAt(-0.05, -0.05, -2.6);
+    cam.position.set(0.55, 0.62, 2.75);
+    cam.lookAt(-0.05, -0.02, -3.2);
     const floorMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#3b4658"), roughness: 0.42, metalness: 0.75, envMap: ENV, envMapIntensity: 0.9 });
     const floor = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.1, 26), floorMat);
     floor.position.set(0, -TUN - 0.05, -9);
@@ -1340,7 +1340,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(ball);
     const core = new THREE.Mesh(new THREE.SphereGeometry(R * 0.55, 14, 10), new THREE.MeshBasicMaterial({ color: 10479871 }));
     ball.add(core);
-    const halo = new THREE.PointLight(6740223, 1.4, 2.6, 2);
+    const halo = new THREE.PointLight(6740223, 2.2, 3.2, 2);
     ball.add(halo);
     const trailMat = new THREE.MeshBasicMaterial({ color: 6740223, transparent: true, opacity: 0.34 });
     const trail = [];
@@ -1484,8 +1484,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (flash > 0) flash = Math.max(0, flash - dt * 2.2);
       if (shake > 0) shake = Math.max(0, shake - dt);
       const k = shake * 0.12;
-      cam.position.set(0.62 + Math.sin(performance.now() / 60) * k, 0.52 + Math.cos(performance.now() / 45) * k, 2.05);
-      cam.lookAt(-0.05, st.y * 0.22, -2.6);
+      cam.position.set(0.55 + Math.sin(performance.now() / 60) * k, 0.62 + Math.cos(performance.now() / 45) * k, 2.75);
+      cam.lookAt(-0.05, st.y * 0.2, -3.2);
     }
     let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0;
     function loop(now) {
@@ -1553,11 +1553,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       init_kit();
       init_mats();
       TUN = 1.05;
-      R = 0.15;
-      PW = 0.9;
-      PD = 0.34;
+      R = 0.17;
+      PW = 0.72;
+      PD = 0.32;
       SPEED0 = 3;
-      SPAWN = -16;
+      SPAWN = -19;
     }
   });
 

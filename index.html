@@ -736,6 +736,294 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
+  // js/three/ashk3d.js
+  var ashk3d_exports = {};
+  __export(ashk3d_exports, {
+    mountAshk3D: () => mountAshk3D
+  });
+  function tex(THREE, o) {
+    const W3 = o.w || 512, H3 = o.h || 256;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, o.bg1 || "#243154");
+    grad.addColorStop(1, o.bg2 || "#131c30");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    if (o.border) {
+      g.strokeStyle = o.border;
+      g.lineWidth = 8;
+      g.strokeRect(4, 4, W3 - 8, H3 - 8);
+    }
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = o.color || "#eaf2ff";
+    const maxW = W3 - 56;
+    let size = o.size || 44;
+    const wrap = (t, f) => {
+      g.font = f;
+      const words = String(t || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w2 of words) {
+        const test = cur ? cur + " " + w2 : w2;
+        if (g.measureText(test).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w2;
+        } else cur = test;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    const maxLines = o.maxLines || 3;
+    while (lines.length > maxLines && size > 18) {
+      size -= 3;
+      lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.4;
+    const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    const t2 = new THREE.CanvasTexture(cv);
+    t2.colorSpace = THREE.SRGBColorSpace;
+    t2.anisotropy = 4;
+    return t2;
+  }
+  async function mountAshk3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "ashk3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.9);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.6, 12] });
+    cam.fov = 47;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.33, 2.26);
+    cam.lookAt(0, 0.33, -0.12);
+    const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#3f2a16"), roughness: 0.4, metalness: 0.03, clearcoat: 0.65, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.7 });
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.07, 48), tableMat);
+    table.position.y = -0.035;
+    table.receiveShadow = QL !== "low";
+    scene.add(table);
+    const feltMat = new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, QL === "low" ? 128 : 256, "#1f4a34"), roughness: 0.94, metalness: 0, sheen: 0.55, sheenRoughness: 0.85, envMap: ENV, envMapIntensity: 0.3 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 0.012, 48), feltMat);
+    felt.position.y = 5e-3;
+    scene.add(felt);
+    const warm = new THREE.PointLight(16769200, 1.6, 4.8, 2);
+    warm.position.set(0, 1.55, 0.9);
+    scene.add(warm);
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex(THREE, { w: 768, h: 240, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 54, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.42, 0.045), scrMat);
+    screen.position.set(0, 1, -0.5);
+    screen.rotation.x = -0.2;
+    scene.add(screen);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.52, 0.03), new THREE.MeshStandardMaterial({ color: 659228, roughness: 0.45, metalness: 0.7, envMap: ENV, envMapIntensity: 0.7 }));
+    bezel.position.set(0, 1, -0.54);
+    bezel.rotation.x = -0.2;
+    scene.add(bezel);
+    const stampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 0.05, 24), new THREE.MeshPhysicalMaterial({ color: 2759194, roughness: 0.5, metalness: 0.5, envMap: ENV, envMapIntensity: 0.6 }));
+    stampBase.position.set(0.72, 0.03, 0.16);
+    scene.add(stampBase);
+    const stampMat = new THREE.MeshPhysicalMaterial({ color: 13123631, roughness: 0.35, metalness: 0.2, clearcoat: 0.8, emissive: 3804426, emissiveIntensity: 0.5, envMap: ENV, envMapIntensity: 0.8 });
+    const stamp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 24), stampMat);
+    stamp.position.set(0.72, 0.1, 0.16);
+    stamp.userData = { kind: "challenge" };
+    scene.add(stamp);
+    const stampLbl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.025), new THREE.MeshPhysicalMaterial({ map: tex(THREE, { w: 384, h: 160, text: "\u0623\u0634\u0643!", size: 78, border: "#ffd9d0", maxLines: 1, bg1: "#5a1d1d", bg2: "#240a0a" }), roughness: 0.35, metalness: 0.15, emissive: 2755339, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 }));
+    stampLbl.position.set(0.72, 0.26, 0.16);
+    stampLbl.rotation.x = -0.35;
+    scene.add(stampLbl);
+    const pileGeo = new THREE.BoxGeometry(0.2, 0.012, 0.29);
+    const pileMat = new THREE.MeshPhysicalMaterial({ color: 15328470, roughness: 0.62, metalness: 0.02, envMap: ENV, envMapIntensity: 0.4 });
+    const pileBack = new THREE.MeshPhysicalMaterial({ color: 9383738, roughness: 0.5, metalness: 0.05, envMap: ENV, envMapIntensity: 0.5 });
+    const pile = new THREE.Group();
+    for (let i = 0; i < 14; i++) {
+      const c = new THREE.Mesh(pileGeo, [pileMat, pileMat, pileBack, pileMat, pileMat, pileMat]);
+      c.position.set((Math.random() - 0.5) * 0.02, 0.01 + i * 8e-3, (Math.random() - 0.5) * 0.02);
+      c.rotation.y = (Math.random() - 0.5) * 0.12;
+      c.castShadow = QL !== "low";
+      pile.add(c);
+    }
+    pile.position.set(0, 0.02, 0.02);
+    scene.add(pile);
+    const playZone = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.01, 28), new THREE.MeshPhysicalMaterial({ color: 3107658, roughness: 0.85, transparent: true, opacity: 0.55, emissive: 1127199, emissiveIntensity: 0.5, envMap: ENV, envMapIntensity: 0.3 }));
+    playZone.position.set(0, 0.012, 0.02);
+    playZone.userData = { kind: "play" };
+    scene.add(playZone);
+    const cardGeo = new THREE.BoxGeometry(0.2, 8e-3, 0.29);
+    const SUITS2 = { S: "\u2660", H: "\u2665", D: "\u2666", C: "\u2663" };
+    const RANKS_AR = { A: "A", K: "K", Q: "Q", J: "J", T: "10", "9": "9", "8": "8", "7": "7", "6": "6", "5": "5", "4": "4", "3": "3", "2": "2" };
+    const texCache = /* @__PURE__ */ new Map();
+    function cardTex(id) {
+      if (texCache.has(id)) return texCache.get(id);
+      const suit = id[0];
+      const rk = RANKS_AR[id.slice(1)] || id.slice(1);
+      const red = suit === "H" || suit === "D";
+      const t = tex(THREE, { w: 256, h: 384, text: `${rk}
+${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color: red ? "#c8302f" : "#1a1a1a", border: "#cfc7b2" });
+      texCache.set(id, t);
+      return t;
+    }
+    let handGroup = new THREE.Group();
+    scene.add(handGroup);
+    const handCards = [];
+    function layoutHand(hand, sel) {
+      scene.remove(handGroup);
+      handGroup.traverse((o) => {
+        if (o.isMesh && o.userData.mat) {
+          o.userData.mat.map && o.userData.mat.map.dispose();
+          o.userData.mat.dispose();
+        }
+      });
+      handGroup = new THREE.Group();
+      handCards.length = 0;
+      const n = hand.length;
+      const step = n > 1 ? Math.min(0.17, 1.15 / (n - 1)) : 0;
+      const startX = -((n - 1) * step) / 2;
+      hand.forEach((id, i) => {
+        const mat = new THREE.MeshPhysicalMaterial({ map: cardTex(id), roughness: 0.55, metalness: 0.02, clearcoat: 0.4, envMap: ENV, envMapIntensity: 0.4 });
+        const m = new THREE.Mesh(cardGeo, mat);
+        const isSel = sel.indexOf(id) >= 0;
+        m.position.set(startX + i * step, 0.04 + (isSel ? 0.09 : 0), 0.58 - (isSel ? 0.06 : 0));
+        m.rotation.x = -0.5;
+        m.rotation.z = (i - (n - 1) / 2) * 0.04;
+        m.userData = { kind: "card", id, mat, baseY: 0.04, sel: isSel };
+        m.castShadow = QL !== "low";
+        handGroup.add(m);
+        handCards.push(m);
+      });
+      scene.add(handGroup);
+    }
+    const st = { canPlay: false, canChallenge: false, fps: 0 };
+    function setState(o = {}) {
+      st.canPlay = !!o.canPlay;
+      st.canChallenge = !!o.canChallenge;
+      st.hand = o.hand || [];
+      st.sel = o.sel || [];
+      if (o.text != null) {
+        const nt = tex(THREE, { w: 768, h: 240, text: o.text || " ", size: 50, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
+        scrMat.map.dispose();
+        scrMat.map = nt;
+        scrMat.needsUpdate = true;
+      }
+      const key = st.hand.join(",") + "|" + st.sel.join(",");
+      if (key !== st.key) {
+        st.key = key;
+        layoutHand(st.hand, st.sel);
+      }
+      const pc = Math.max(0, Math.min(14, o.pile || 0));
+      pile.children.forEach((c, i) => {
+        c.visible = i < pc;
+      });
+      playZone.visible = st.canPlay;
+      stamp.visible = true;
+      stampLbl.visible = true;
+      stampMat.emissiveIntensity = st.canChallenge ? 1.1 : 0.25;
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    function hits(ev, list, recursive) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      return ray.intersectObjects(list.filter((m) => m.visible), !!recursive);
+    }
+    const onDown = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      const ch = hits(ev, handCards, false)[0];
+      if (ch && opts.onSelect) {
+        opts.onSelect(ch.object.userData.id);
+        return;
+      }
+      const sh = hits(ev, [stamp], false)[0];
+      if (sh && st.canChallenge && opts.onChallenge) {
+        opts.onChallenge();
+        return;
+      }
+      const ph = hits(ev, [playZone, ...pile.children], true)[0];
+      if (ph && st.canPlay && opts.onPlay) {
+        opts.onPlay();
+        return;
+      }
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      for (const c of handCards) {
+        const ty = c.userData.baseY + (c.userData.sel ? 0.09 : 0);
+        c.position.y += (ty - c.position.y) * Math.min(1, dt * 10);
+      }
+      const pulse = st.canChallenge ? 0.5 + 0.5 * Math.sin((now - t0) / 280) : 0;
+      stamp.position.y = 0.1 + pulse * 0.014;
+      stampMat.emissiveIntensity = (st.canChallenge ? 0.7 : 0.2) + pulse * 0.7;
+      playZone.material.opacity = 0.35 + (st.canPlay ? 0.25 + pulse * 0.15 : 0);
+      screen.rotation.y = Math.sin((now - t0) / 3400) * 0.014;
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState(opts);
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var init_ashk3d = __esm({
+    "js/three/ashk3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+    }
+  });
+
   // js/three/connect4_3d.js
   var connect4_3d_exports = {};
   __export(connect4_3d_exports, {
@@ -1627,10 +1915,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.fillStyle = "rgba(26,34,51,.45)";
     g.font = "bold 26px system-ui, sans-serif";
     g.fillText(`\u0643\u0627\u0631\u062A ${opts.no || 1}${opts.diff ? " \xB7 " + opts.diff : ""}`, W3 / 2, H3 - 46);
-    const tex6 = new THREE.CanvasTexture(cv);
-    tex6.colorSpace = THREE.SRGBColorSpace;
-    tex6.anisotropy = 4;
-    return tex6;
+    const tex7 = new THREE.CanvasTexture(cv);
+    tex7.colorSpace = THREE.SRGBColorSpace;
+    tex7.anisotropy = 4;
+    return tex7;
   }
   function cardBackTex(THREE) {
     const W3 = 256, H3 = 360;
@@ -1658,9 +1946,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("\u{1F3B4}", W3 / 2, H3 / 2);
-    const tex6 = new THREE.CanvasTexture(cv);
-    tex6.colorSpace = THREE.SRGBColorSpace;
-    return tex6;
+    const tex7 = new THREE.CanvasTexture(cv);
+    tex7.colorSpace = THREE.SRGBColorSpace;
+    return tex7;
   }
   async function mountBakasa3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1743,9 +2031,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.color = o.color || "#c8892e";
       st.no = o.no || 1;
       st.diff = o.diff || "";
-      const tex6 = cardFaceTex(THREE, st);
+      const tex7 = cardFaceTex(THREE, st);
       faceMat.map.dispose();
-      faceMat.map = tex6;
+      faceMat.map = tex7;
       faceMat.needsUpdate = true;
       st.anim = 0;
     }
@@ -1870,10 +2158,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const lh = size * 1.4;
     const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
-    const tex6 = new THREE.CanvasTexture(cv);
-    tex6.colorSpace = THREE.SRGBColorSpace;
-    tex6.anisotropy = 4;
-    return tex6;
+    const tex7 = new THREE.CanvasTexture(cv);
+    tex7.colorSpace = THREE.SRGBColorSpace;
+    tex7.anisotropy = 4;
+    return tex7;
   }
   async function mountBuzzy3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1942,9 +2230,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
       const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
-      const tex6 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      const tex7 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
       t.userData.base.map.dispose();
-      t.userData.base.map = tex6;
+      t.userData.base.map = tex7;
       t.userData.base.needsUpdate = true;
     }
     function setState(o = {}) {
@@ -1955,9 +2243,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.correct = o.correct == null ? -1 : o.correct;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const tex6 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
+        const tex7 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
         scrMat.map.dispose();
-        scrMat.map = tex6;
+        scrMat.map = tex7;
         scrMat.needsUpdate = true;
       }
       for (let i = 0; i < 4; i++) {
@@ -2053,7 +2341,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   __export(sporcle3d_exports, {
     mountSporcle3D: () => mountSporcle3D
   });
-  function tex(THREE, o) {
+  function tex2(THREE, o) {
     const W3 = o.w || 512, H3 = o.h || 256;
     const cv = document.createElement("canvas");
     cv.width = W3;
@@ -2162,7 +2450,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16769200, 1.5, 4.6, 2);
     warm.position.set(0, 1.5, 0.85);
     scene.add(warm);
-    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.5, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.5, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
     const screen = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.6, 0.045), scrMat);
     screen.position.set(0, 0.86, -0.42);
     screen.rotation.x = -0.2;
@@ -2175,7 +2463,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const tiles = [];
     const pos = [[-0.43, 0.44], [0.43, 0.44], [-0.43, 0.06], [0.43, 0.06]];
     for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshPhysicalMaterial({ map: tex(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
       const m = new THREE.Mesh(tileGeo, mat);
       m.position.set(pos[i][0], pos[i][1], 0.03);
       m.rotation.x = -0.32;
@@ -2208,7 +2496,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "picked" ? ["#4a3aa0", "#241a4e"] : mode === "dim" ? ["#232d44", "#141c2e"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
       const border = mode === "correct" ? "#4dffa8" : mode === "picked" ? "#b9a6ff" : mode === "dim" ? "#3f4d70" : "#6f5cd0";
-      const nt = tex(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : mode === "dim" ? "#aebbd8" : "#eaf2ff" });
+      const nt = tex2(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : mode === "dim" ? "#aebbd8" : "#eaf2ff" });
       t.userData.mat.map.dispose();
       t.userData.mat.map = nt;
       t.userData.mat.needsUpdate = true;
@@ -2225,7 +2513,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.maxBet = o.maxBet || 10;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const nt = tex(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
+        const nt = tex2(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
         scrMat.map.dispose();
         scrMat.map = nt;
         scrMat.needsUpdate = true;
@@ -2344,7 +2632,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   __export(trivia3d_exports, {
     mountTrivia3D: () => mountTrivia3D
   });
-  function tex2(THREE, o) {
+  function tex3(THREE, o) {
     const W3 = o.w || 512, H3 = o.h || 256;
     const cv = document.createElement("canvas");
     cv.width = W3;
@@ -2453,7 +2741,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16769200, 1.5, 4.6, 2);
     warm.position.set(0, 1.5, 0.85);
     scene.add(warm);
-    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.5, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.5, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
     const screen = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.6, 0.045), scrMat);
     screen.position.set(0, 0.86, -0.42);
     screen.rotation.x = -0.2;
@@ -2466,7 +2754,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const tiles = [];
     const pos = [[-0.43, 0.44], [0.43, 0.44], [-0.43, 0.06], [0.43, 0.06]];
     for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
       const m = new THREE.Mesh(tileGeo, mat);
       m.position.set(pos[i][0], pos[i][1], 0.03);
       m.rotation.x = -0.32;
@@ -2511,7 +2799,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "picked" ? ["#4a3aa0", "#241a4e"] : mode === "dim" ? ["#232d44", "#141c2e"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
       const border = mode === "correct" ? "#4dffa8" : mode === "picked" ? "#b9a6ff" : mode === "dim" ? "#3f4d70" : "#6f5cd0";
-      const nt = tex2(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : mode === "dim" ? "#aebbd8" : "#eaf2ff" });
+      const nt = tex3(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : mode === "dim" ? "#aebbd8" : "#eaf2ff" });
       t.userData.mat.map.dispose();
       t.userData.mat.map = nt;
       t.userData.mat.needsUpdate = true;
@@ -2531,7 +2819,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.roundMs = o.roundMs || 15e3;
       st.running = !!o.running;
       if (qChanged) {
-        const nt = tex2(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
+        const nt = tex3(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
         scrMat.map.dispose();
         scrMat.map = nt;
         scrMat.needsUpdate = true;
@@ -2658,7 +2946,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   __export(dedos3d_exports, {
     mountDedos3D: () => mountDedos3D
   });
-  function tex3(THREE, o) {
+  function tex4(THREE, o) {
     const W3 = o.w || 512, H3 = o.h || 256;
     const cv = document.createElement("canvas");
     cv.width = W3;
@@ -2755,7 +3043,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16769200, 1.6, 4.8, 2);
     warm.position.set(0, 1.55, 0.9);
     scene.add(warm);
-    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 768, h: 300, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 62, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 768, h: 300, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 62, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
     const screen = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.56, 0.045), scrMat);
     screen.position.set(0, 0.92, -0.44);
     screen.rotation.x = -0.2;
@@ -2774,13 +3062,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     cap.castShadow = QL !== "low";
     cap.userData = { kind: "tap", glow: 0, down: 0 };
     scene.add(cap);
-    const lblMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 220, text: "\u062F\u0648\u0633", size: 96, border: "#ffffff", maxLines: 1, bg1: "#2b2358", bg2: "#141029" }), roughness: 0.34, metalness: 0.15, emissive: 1183274, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
+    const lblMat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 512, h: 220, text: "\u062F\u0648\u0633", size: 96, border: "#ffffff", maxLines: 1, bg1: "#2b2358", bg2: "#141029" }), roughness: 0.34, metalness: 0.15, emissive: 1183274, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
     const lbl = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.32, 0.03), lblMat);
     lbl.position.set(0, 0.5, 0.22);
     lbl.rotation.x = -0.3;
     scene.add(lbl);
     const dialGroup = new THREE.Group();
-    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 40), new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 512, text: "\u0663 \u062B\u0648\u0627\u0646\u0649", size: 54, border: "#b9a6ff", bg1: "#1a2340", bg2: "#0c1224", round: true }), roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.8 }));
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 40), new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 512, h: 512, text: "\u0663 \u062B\u0648\u0627\u0646\u0649", size: 54, border: "#b9a6ff", bg1: "#1a2340", bg2: "#0c1224", round: true }), roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.8 }));
     dial.position.set(0, 0.05, 0.3);
     dial.userData = { kind: "dial" };
     dialGroup.add(dial);
@@ -2793,7 +3081,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const cellGeo = new THREE.BoxGeometry(0.26, 0.035, 0.26);
     const cells = [];
     for (let i = 0; i < 9; i++) {
-      const mat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 256, h: 256, text: "", size: 96, maxLines: 1 }), roughness: 0.34, metalness: 0.25, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.8 });
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 256, h: 256, text: "", size: 96, maxLines: 1 }), roughness: 0.34, metalness: 0.25, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.8 });
       const m = new THREE.Mesh(cellGeo, mat);
       m.position.set((i % 3 - 1) * 0.31, 0.02, (Math.floor(i / 3) - 1) * 0.31 + 0.16);
       m.userData = { kind: "cell", i, mat, glow: 0 };
@@ -2819,7 +3107,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(ballGroup);
     const boxes = [];
     for (let i = 0; i < 3; i++) {
-      const bx = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 256, h: 256, text: "\u{1F381}", size: 110, maxLines: 1, bg1: "#5a3d1e", bg2: "#2e1d0c", border: "#f3c25b" }), roughness: 0.45, metalness: 0.1, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.7 }));
+      const bx = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 256, h: 256, text: "\u{1F381}", size: 110, maxLines: 1, bg1: "#5a3d1e", bg2: "#2e1d0c", border: "#f3c25b" }), roughness: 0.45, metalness: 0.1, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.7 }));
       bx.position.set(-0.46 + i * 0.46, 0.19, 0.2);
       bx.userData = { kind: "box", i, glow: 0 };
       bx.castShadow = QL !== "low";
@@ -2853,7 +3141,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       });
     }
     function setDisplay(text) {
-      const nt = tex3(THREE, { w: 768, h: 300, text: text || " ", size: 58, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
+      const nt = tex4(THREE, { w: 768, h: 300, text: text || " ", size: 58, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
       scrMat.map.dispose();
       scrMat.map = nt;
       scrMat.needsUpdate = true;
@@ -2863,7 +3151,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const emi = tone === "go" ? 866854 : tone === "wait" ? 1317418 : 2760542;
       capMat.color.setHex(col);
       capMat.emissive.setHex(emi);
-      const nt = tex3(THREE, { w: 512, h: 220, text: label || "\u062F\u0648\u0633", size: label && label.length > 3 ? 62 : 96, border: "#ffffff", maxLines: 1, bg1: tone === "go" ? "#1d6b46" : tone === "wait" ? "#252c42" : "#2b2358", bg2: "#0f0c20" });
+      const nt = tex4(THREE, { w: 512, h: 220, text: label || "\u062F\u0648\u0633", size: label && label.length > 3 ? 62 : 96, border: "#ffffff", maxLines: 1, bg1: tone === "go" ? "#1d6b46" : tone === "wait" ? "#252c42" : "#2b2358", bg2: "#0f0c20" });
       lblMat.map.dispose();
       lblMat.map = nt;
       lblMat.needsUpdate = true;
@@ -2872,7 +3160,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       for (let i = 0; i < 9; i++) {
         const txt = labels && labels[i] != null ? String(labels[i]) : "";
         const bg = tone === "on" ? ["#4a3aa0", "#241a4e"] : ["#243154", "#131c30"];
-        const nt = tex3(THREE, { w: 256, h: 256, text: txt, size: txt.length > 2 ? 62 : 96, maxLines: 2, bg1: bg[0], bg2: bg[1], border: txt ? "#6f5cd0" : "#2b3350" });
+        const nt = tex4(THREE, { w: 256, h: 256, text: txt, size: txt.length > 2 ? 62 : 96, maxLines: 2, bg1: bg[0], bg2: bg[1], border: txt ? "#6f5cd0" : "#2b3350" });
         const m = cells[i].userData.mat;
         m.map.dispose();
         m.map = nt;
@@ -2884,7 +3172,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (!m) return;
       const bg = mode === "ok" ? ["#1d6b46", "#0f3a26"] : mode === "on" ? ["#4a3aa0", "#241a4e"] : ["#243154", "#131c30"];
       const cur = m.userData.label == null ? "" : m.userData.label;
-      const nt = tex3(THREE, { w: 256, h: 256, text: cur, size: cur.length > 2 ? 62 : 96, maxLines: 2, bg1: bg[0], bg2: bg[1], border: mode === "ok" ? "#4dffa8" : mode === "on" ? "#b9a6ff" : "#6f5cd0" });
+      const nt = tex4(THREE, { w: 256, h: 256, text: cur, size: cur.length > 2 ? 62 : 96, maxLines: 2, bg1: bg[0], bg2: bg[1], border: mode === "ok" ? "#4dffa8" : mode === "on" ? "#b9a6ff" : "#6f5cd0" });
       m.userData.mat.map.dispose();
       m.userData.mat.map = nt;
       m.userData.mat.needsUpdate = true;
@@ -2901,7 +3189,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     function setBoxes(labels) {
       boxes.forEach((b, i) => {
         const txt = labels && labels[i] != null ? String(labels[i]) : "\u{1F381}";
-        const nt = tex3(THREE, { w: 256, h: 256, text: txt, size: 100, maxLines: 1, bg1: "#5a3d1e", bg2: "#2e1d0c", border: "#f3c25b" });
+        const nt = tex4(THREE, { w: 256, h: 256, text: txt, size: 100, maxLines: 1, bg1: "#5a3d1e", bg2: "#2e1d0c", border: "#f3c25b" });
         const m = b.material;
         m.map.dispose();
         m.map = nt;
@@ -4717,7 +5005,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   __export(buzzed3d_exports, {
     mountBuzzed3D: () => mountBuzzed3D
   });
-  function tex4(THREE, o) {
+  function tex5(THREE, o) {
     const W3 = o.w || 512, H3 = o.h || 256;
     const cv = document.createElement("canvas");
     cv.width = W3;
@@ -4802,7 +5090,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16769200, 1.55, 4.8, 2);
     warm.position.set(0, 1.55, 0.9);
     scene.add(warm);
-    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
     const screen = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.6, 0.045), scrMat);
     screen.position.set(0, 0.92, -0.44);
     screen.rotation.x = -0.2;
@@ -4826,7 +5114,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ring.rotation.x = Math.PI / 2;
     ring.position.set(0, 0.24, 0.28);
     scene.add(ring);
-    const lblMat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 512, h: 200, text: "\u062F\u0648\u0633!", size: 92, border: "#ffffff", maxLines: 1, bg1: "#5a1d1d", bg2: "#240a0a" }), roughness: 0.34, metalness: 0.15, emissive: 2755339, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
+    const lblMat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { w: 512, h: 200, text: "\u062F\u0648\u0633!", size: 92, border: "#ffffff", maxLines: 1, bg1: "#5a1d1d", bg2: "#240a0a" }), roughness: 0.34, metalness: 0.15, emissive: 2755339, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
     const lbl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.28, 0.03), lblMat);
     lbl.position.set(0, 0.52, 0.24);
     lbl.rotation.x = -0.3;
@@ -4835,7 +5123,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const tiles = [];
     const pos = [[-0.43, 0.44], [0.43, 0.44], [-0.43, 0.06], [0.43, 0.06]];
     for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
       const m = new THREE.Mesh(tileGeo, mat);
       m.position.set(pos[i][0], pos[i][1], 0.03);
       m.rotation.x = -0.32;
@@ -4849,7 +5137,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
       const border = mode === "correct" ? "#4dffa8" : "#6f5cd0";
-      const nt = tex4(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : "#eaf2ff" });
+      const nt = tex5(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : "#eaf2ff" });
       t.userData.mat.map.dispose();
       t.userData.mat.map = nt;
       t.userData.mat.needsUpdate = true;
@@ -4865,7 +5153,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.canBuzz = !!o.canBuzz;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const nt = tex4(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
+        const nt = tex5(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
         scrMat.map.dispose();
         scrMat.map = nt;
         scrMat.needsUpdate = true;
@@ -4975,7 +5263,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   __export(duo3d_exports, {
     mountDuo3D: () => mountDuo3D
   });
-  function tex5(THREE, o) {
+  function tex6(THREE, o) {
     const W3 = o.w || 512, H3 = o.h || 256;
     const cv = document.createElement("canvas");
     cv.width = W3;
@@ -5060,7 +5348,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const warm = new THREE.PointLight(16769200, 1.55, 4.8, 2);
     warm.position.set(0, 1.55, 0.9);
     scene.add(warm);
-    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { w: 768, h: 260, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 54, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex6(THREE, { w: 768, h: 260, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 54, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
     const screen = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.46, 0.045), scrMat);
     screen.position.set(0, 0.95, -0.48);
     screen.rotation.x = -0.2;
@@ -5070,7 +5358,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     bezel.rotation.x = -0.2;
     scene.add(bezel);
     const rockMat = new THREE.MeshPhysicalMaterial({ color: 9277334, roughness: 0.85, metalness: 0.05, flatShading: true, envMap: ENV, envMapIntensity: 0.5 });
-    const paperMat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { w: 256, h: 256, text: "\u0648\u0631\u0642\u0629", size: 60, bg1: "#f4f1e6", bg2: "#d9d4c4", color: "#3a3222", border: "#b9b2a0" }), roughness: 0.6, metalness: 0.02, envMap: ENV, envMapIntensity: 0.4 });
+    const paperMat = new THREE.MeshPhysicalMaterial({ map: tex6(THREE, { w: 256, h: 256, text: "\u0648\u0631\u0642\u0629", size: 60, bg1: "#f4f1e6", bg2: "#d9d4c4", color: "#3a3222", border: "#b9b2a0" }), roughness: 0.6, metalness: 0.02, envMap: ENV, envMapIntensity: 0.4 });
     const steelMat = new THREE.MeshPhysicalMaterial({ color: 13620962, roughness: 0.22, metalness: 0.95, envMap: ENV, envMapIntensity: 1.3 });
     const handleMat = new THREE.MeshPhysicalMaterial({ color: 13123631, roughness: 0.4, metalness: 0.1, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
     function makeRock(scale) {
@@ -5131,7 +5419,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     const st = { canPick: true, fps: 0, myPick: -1, oppPick: -1, revealed: false };
     function setDisplay(text) {
-      const nt = tex5(THREE, { w: 768, h: 260, text: text || " ", size: 52, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
+      const nt = tex6(THREE, { w: 768, h: 260, text: text || " ", size: 52, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
       scrMat.map.dispose();
       scrMat.map = nt;
       scrMat.needsUpdate = true;
@@ -5933,6 +6221,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     };
   }
   var esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var ASHK3 = { api: null, pending: false, failed: false, ctx: null, game: null, el: null };
   function render(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
@@ -5974,7 +6263,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     </div></div>
     <div class="chips">${chips}</div>
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
-    <div class="pile"><div class="stack">${pileCount(game) || ""}</div></div>
+    <div class="sp3dhost"></div>
     ${banner}
     <div class="hand">${cardsHtml}</div>
     <div class="actions">
@@ -6011,6 +6300,78 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (b("#ashk-shake")) b("#ashk-shake").onclick = () => act("challenge", {});
     if (b("#ashk-accept")) b("#ashk-accept").onclick = () => act("accept", {});
     if (b("#ashk-again")) b("#ashk-again").onclick = () => ctx.onNewGame();
+    ASHK3.ctx = ctx;
+    ASHK3.game = game;
+    ASHK3.el = el;
+    const host = el.querySelector(".sp3dhost");
+    if (ASHK3.failed || !host) return;
+    let line;
+    if (game.phase === "ended") line = game.winner === me2 ? "\u0625\u0646\u062A \u0643\u0633\u0628\u062A!" : `${nameOf(game.winner)} \u0643\u0633\u0628`;
+    else if (game.phase === "winCheck") line = `${nameOf(game.pendingWinner)} \u0631\u0645\u0649 \u0622\u062E\u0631 \u0648\u0631\u0642\u0627\u062A\u0647`;
+    else if (myTurn) line = `\u062F\u0648\u0631\u0643 \u2014 \u0627\u0631\u0645\u064A ${rankLabel(game.rank)}`;
+    else line = `\u062F\u0648\u0631 ${nameOf(game.turn)} \u2014 \u0623\u0648 \u0623\u0634\u0643`;
+    const view = {
+      hand: hand.slice(0, 14),
+      sel: [...selected],
+      pile: pileCount(game),
+      canPlay: !!(allowed.play && selected.size),
+      canChallenge: !!allowed.challenge,
+      text: line
+    };
+    const toggle = (card) => {
+      const c = ASHK3.ctx;
+      if (!c) return;
+      const sel2 = new Set(c.ui && c.ui.sel || []);
+      if (sel2.has(card)) sel2.delete(card);
+      else {
+        if (sel2.size >= RULES.ashk.maxPerPlay) {
+          if (c.toast) c.toast(`\u0623\u0642\u0635\u0649 ${RULES.ashk.maxPerPlay} \u0648\u0631\u0642\u0627\u062A`);
+          return;
+        }
+        sel2.add(card);
+      }
+      c.ui.sel = [...sel2];
+      c.rerender();
+    };
+    if (!ASHK3.api) {
+      if (!ASHK3.pending) {
+        ASHK3.pending = true;
+        Promise.resolve().then(() => (init_ashk3d(), ashk3d_exports)).then((m) => m.mountAshk3D(host, {
+          ...view,
+          onSelect: (card) => toggle(card),
+          onPlay: () => {
+            const c = ASHK3.ctx;
+            if (!c) return;
+            const cards = [...c.ui && c.ui.sel || []];
+            if (!cards.length) return;
+            c.ui.sel = [];
+            c.act("play", { cards });
+          },
+          onChallenge: () => {
+            const c = ASHK3.ctx;
+            if (c) c.act("challenge", {});
+          }
+        })).then((api) => {
+          ASHK3.api = api;
+          ASHK3.pending = false;
+          if (ASHK3.el && ASHK3.ctx) render(ASHK3.el, ASHK3.ctx);
+        }).catch((e) => {
+          ASHK3.failed = true;
+          ASHK3.pending = false;
+          try {
+            window.__ashk3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
+            render(el, ctx);
+          } catch (e2) {
+          }
+        });
+      }
+      return;
+    }
+    ASHK3.api.attach(host);
+    ASHK3.api.setState(view);
   }
   function bot(st, ctx) {
     if (!st.started || st.phase === "ended") return null;

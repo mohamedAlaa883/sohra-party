@@ -865,7 +865,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     playZone.position.set(0, 0.012, 0.02);
     playZone.userData = { kind: "play" };
     scene.add(playZone);
-    const cardGeo = new THREE.BoxGeometry(0.2, 8e-3, 0.29);
+    const cardGeo = new THREE.BoxGeometry(0.18, 8e-3, 0.26);
     const SUITS2 = { S: "\u2660", H: "\u2665", D: "\u2666", C: "\u2663" };
     const RANKS_AR = { A: "A", K: "K", Q: "Q", J: "J", T: "10", "9": "9", "8": "8", "7": "7", "6": "6", "5": "5", "4": "4", "3": "3", "2": "2" };
     const texCache = /* @__PURE__ */ new Map();
@@ -893,14 +893,14 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       handGroup = new THREE.Group();
       handCards.length = 0;
       const n = hand.length;
-      const step = n > 1 ? Math.min(0.17, 1.15 / (n - 1)) : 0;
+      const step = n > 1 ? Math.min(0.15, 1.05 / (n - 1)) : 0;
       const startX = -((n - 1) * step) / 2;
       hand.forEach((id, i) => {
         const mat = new THREE.MeshPhysicalMaterial({ map: cardTex(id), roughness: 0.55, metalness: 0.02, clearcoat: 0.4, envMap: ENV, envMapIntensity: 0.4 });
         const m = new THREE.Mesh(cardGeo, mat);
         const isSel = sel.indexOf(id) >= 0;
         m.position.set(startX + i * step, 0.06 + (isSel ? 0.13 : 0), 0.5 - (isSel ? 0.05 : 0));
-        m.rotation.x = -0.66;
+        m.rotation.x = 0.92;
         m.rotation.z = (i - (n - 1) / 2) * 0.04;
         m.userData = { kind: "card", id, mat, baseY: 0.06, sel: isSel };
         m.castShadow = QL !== "low";
@@ -1015,7 +1015,12 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
     }
     setState(opts);
     attach(host);
-    return { attach, setState, dispose, canvas, st };
+    const api = { attach, setState, dispose, canvas, st, scene, cam };
+    try {
+      window.__ashk3d = api;
+    } catch (e) {
+    }
+    return api;
   }
   var init_ashk3d = __esm({
     "js/three/ashk3d.js"() {

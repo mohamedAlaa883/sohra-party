@@ -2770,12 +2770,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(cap);
     const dialGroup = new THREE.Group();
     const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 40), new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 512, text: "\u0663 \u062B\u0648\u0627\u0646\u0649", size: 54, border: "#b9a6ff", bg1: "#1a2340", bg2: "#0c1224", round: true }), roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.8 }));
-    dial.position.set(0, 0.02, 0.3);
+    dial.position.set(0, 0.05, 0.3);
     dial.userData = { kind: "dial" };
     dialGroup.add(dial);
     const needle = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.035), new THREE.MeshPhysicalMaterial({ color: 15975003, emissive: 7031314, emissiveIntensity: 0.8, roughness: 0.35, metalness: 0.4, envMap: ENV, envMapIntensity: 0.7 }));
     needle.geometry.translate(0.17, 0, 0);
-    needle.position.set(0, 0.055, 0.3);
+    needle.position.set(0, 0.09, 0.3);
     dialGroup.add(needle);
     dialGroup.visible = false;
     scene.add(dialGroup);
@@ -2831,7 +2831,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     function showOnly(which) {
       st.mode = which;
       cap.visible = which === "button";
-      btnBase.visible = which === "button" || which === "dial";
+      btnBase.visible = which === "button";
       dialGroup.visible = which === "dial";
       gridGroup.visible = which === "grid";
       ballGroup.visible = which === "balls";

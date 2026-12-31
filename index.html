@@ -2497,12 +2497,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     barGeo.translate(0.6, 0, 0);
     const barMat = new THREE.MeshPhysicalMaterial({ color: 4837770, emissive: 1862466, emissiveIntensity: 0.9, roughness: 0.4, metalness: 0.1, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.6 });
     const bar = new THREE.Mesh(barGeo, barMat);
-    bar.position.set(-0.6, 0.28, 0.46);
-    bar.rotation.x = -0.32;
+    bar.position.set(-0.6, 1.26, -0.38);
+    bar.rotation.x = -0.2;
     scene.add(bar);
     const barBg = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.09, 0.02), new THREE.MeshStandardMaterial({ color: 857124, roughness: 0.6, metalness: 0.3, envMap: ENV, envMapIntensity: 0.4 }));
-    barBg.position.set(0, 0.28, 0.44);
-    barBg.rotation.x = -0.32;
+    barBg.position.set(0, 1.26, -0.4);
+    barBg.rotation.x = -0.2;
     scene.add(barBg);
     const st = { mode: "answer", maxBet: 10, myBet: 0, fps: 0, endAt: 0, roundMs: 15e3, running: false };
     function paintTile(i, txt, mode) {

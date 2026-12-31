@@ -1671,10 +1671,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 1317414, fog: [3.4, 8] });
-    cam.fov = 40;
+    cam.fov = 42;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.28, 1.62);
-    cam.lookAt(0, 0.06, 0);
+    cam.position.set(0, 0.92, 1.02);
+    cam.lookAt(0.1, 0.1, 0.05);
     const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#5a3a1e"), roughness: 0.42, metalness: 0.02, clearcoat: 0.55, clearcoatRoughness: 0.28, envMap: ENV, envMapIntensity: 0.7 });
     const top = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.06, 44), tableMat);
     top.position.y = -0.03;
@@ -1704,13 +1704,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       c.castShadow = QL !== "low";
       deck.add(c);
     }
-    deck.position.set(-0.66, 0.02, 0.1);
+    deck.position.set(-0.74, 0.02, 0.12);
     deck.rotation.y = 0.16;
     scene.add(deck);
     let faceMat = new THREE.MeshPhysicalMaterial({ map: cardFaceTex(THREE, opts), roughness: 0.48, metalness: 0.02, clearcoat: 0.45, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.55 });
     const card = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, CT), [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, backMat]);
     card.castShadow = QL !== "low";
-    card.position.set(0.18, 0.2, 0.06);
+    card.position.set(0.2, 0.2, 0.06);
     card.rotation.set(-Math.PI / 2 + 0.16, 0, 0);
     scene.add(card);
     const shadowTex = (() => {
@@ -1747,7 +1747,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         st.anim = Math.min(1, st.anim + dt * 2.2);
         const k = st.anim;
         const e = 1 - Math.pow(1 - k, 3);
-        card.position.x = -0.66 + (0.18 + 0.66) * e;
+        card.position.x = -0.74 + (0.2 + 0.74) * e;
         card.position.y = 0.06 + Math.sin(Math.PI * k) * 0.34;
         card.position.z = 0.1 + (0.06 - 0.1) * e;
         card.rotation.y = (1 - e) * 0.5;
@@ -1805,8 +1805,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       init_three_loader();
       init_kit();
       init_mats();
-      CW = 0.62;
-      CH = 0.88;
+      CW = 0.7;
+      CH = 1;
       CT = 8e-3;
     }
   });

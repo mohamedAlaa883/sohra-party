@@ -2146,8 +2146,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.6, 12] });
     cam.fov = 47;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.28, 2.12);
-    cam.lookAt(0, 0.36, -0.12);
+    cam.position.set(0, 1.33, 2.26);
+    cam.lookAt(0, 0.33, -0.12);
     const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#4a2f18"), roughness: 0.4, metalness: 0.03, clearcoat: 0.6, clearcoatRoughness: 0.26, envMap: ENV, envMapIntensity: 0.7 });
     const table = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.07, 44), tableMat);
     table.position.y = -0.035;
@@ -2204,9 +2204,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const st = { mode: "answer", maxBet: 10, myBet: 0, fps: 0 };
     function paintTile(i, txt, mode) {
       const t = tiles[i];
-      const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "picked" ? ["#4a3aa0", "#241a4e"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
-      const border = mode === "correct" ? "#4dffa8" : mode === "picked" ? "#b9a6ff" : "#6f5cd0";
-      const nt = tex(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : "#eaf2ff" });
+      const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "picked" ? ["#4a3aa0", "#241a4e"] : mode === "dim" ? ["#232d44", "#141c2e"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
+      const border = mode === "correct" ? "#4dffa8" : mode === "picked" ? "#b9a6ff" : mode === "dim" ? "#3f4d70" : "#6f5cd0";
+      const nt = tex(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : mode === "dim" ? "#aebbd8" : "#eaf2ff" });
       t.userData.mat.map.dispose();
       t.userData.mat.map = nt;
       t.userData.mat.needsUpdate = true;
@@ -2231,8 +2231,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       for (let i = 0; i < 4; i++) {
         const txt = st.opts[i] || "";
         let mode = txt ? "normal" : "idle";
-        if (st.answered) mode = i === st.correct ? "correct" : "idle";
-        else if (st.needBet) mode = i === st.myPick ? "picked" : "idle";
+        if (st.needBet) mode = i === st.myPick ? "picked" : "dim";
+        else if (st.answered) mode = i === st.correct ? "correct" : "idle";
         paintTile(i, txt, mode);
         tiles[i].userData.on = !!(txt && !st.answered && !st.needBet && st.phase === "play");
         tiles[i].visible = true;

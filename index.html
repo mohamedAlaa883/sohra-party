@@ -1187,7 +1187,7 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       }
       if (o.secretText != null && o.secretText !== st.secretText) {
         st.secretText = o.secretText;
-        const nt = tex2(THREE, { w: 320, h: 440, text: o.secretText || "\u061F", size: 84, border: "#5ad1ff", maxLines: 3, bg1: "#f4f8ff", bg2: "#d9e4f4", color: "#0d1a2b" });
+        const nt = tex2(THREE, { w: 320, h: 440, text: o.secretText || "\u061F", size: (o.secretText || "").length > 9 ? 44 : 52, border: "#5ad1ff", maxLines: 3, bg1: "#f4f8ff", bg2: "#d9e4f4", color: "#0d1a2b" });
         frontMat.map.dispose();
         frontMat.map = nt;
         frontMat.needsUpdate = true;

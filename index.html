@@ -295,6 +295,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .bz3dhost canvas{display:block;width:100%!important;height:auto!important}
 
 .sp3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#0b1120}
+.dd3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#0b1120}
+.dd3dhost canvas{display:block;width:100%!important;height:auto!important}
 .sp3dhost canvas{display:block;width:100%!important;height:auto!important}
 
 </style>
@@ -1625,10 +1627,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.fillStyle = "rgba(26,34,51,.45)";
     g.font = "bold 26px system-ui, sans-serif";
     g.fillText(`\u0643\u0627\u0631\u062A ${opts.no || 1}${opts.diff ? " \xB7 " + opts.diff : ""}`, W3 / 2, H3 - 46);
-    const tex3 = new THREE.CanvasTexture(cv);
-    tex3.colorSpace = THREE.SRGBColorSpace;
-    tex3.anisotropy = 4;
-    return tex3;
+    const tex4 = new THREE.CanvasTexture(cv);
+    tex4.colorSpace = THREE.SRGBColorSpace;
+    tex4.anisotropy = 4;
+    return tex4;
   }
   function cardBackTex(THREE) {
     const W3 = 256, H3 = 360;
@@ -1656,9 +1658,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("\u{1F3B4}", W3 / 2, H3 / 2);
-    const tex3 = new THREE.CanvasTexture(cv);
-    tex3.colorSpace = THREE.SRGBColorSpace;
-    return tex3;
+    const tex4 = new THREE.CanvasTexture(cv);
+    tex4.colorSpace = THREE.SRGBColorSpace;
+    return tex4;
   }
   async function mountBakasa3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1741,9 +1743,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.color = o.color || "#c8892e";
       st.no = o.no || 1;
       st.diff = o.diff || "";
-      const tex3 = cardFaceTex(THREE, st);
+      const tex4 = cardFaceTex(THREE, st);
       faceMat.map.dispose();
-      faceMat.map = tex3;
+      faceMat.map = tex4;
       faceMat.needsUpdate = true;
       st.anim = 0;
     }
@@ -1868,10 +1870,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const lh = size * 1.4;
     const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
-    const tex3 = new THREE.CanvasTexture(cv);
-    tex3.colorSpace = THREE.SRGBColorSpace;
-    tex3.anisotropy = 4;
-    return tex3;
+    const tex4 = new THREE.CanvasTexture(cv);
+    tex4.colorSpace = THREE.SRGBColorSpace;
+    tex4.anisotropy = 4;
+    return tex4;
   }
   async function mountBuzzy3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1940,9 +1942,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
       const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
-      const tex3 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      const tex4 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
       t.userData.base.map.dispose();
-      t.userData.base.map = tex3;
+      t.userData.base.map = tex4;
       t.userData.base.needsUpdate = true;
     }
     function setState(o = {}) {
@@ -1953,9 +1955,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.correct = o.correct == null ? -1 : o.correct;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const tex3 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
+        const tex4 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
         scrMat.map.dispose();
-        scrMat.map = tex3;
+        scrMat.map = tex4;
         scrMat.needsUpdate = true;
       }
       for (let i = 0; i < 4; i++) {
@@ -2645,6 +2647,383 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   var init_trivia3d = __esm({
     "js/three/trivia3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+    }
+  });
+
+  // js/three/dedos3d.js
+  var dedos3d_exports = {};
+  __export(dedos3d_exports, {
+    mountDedos3D: () => mountDedos3D
+  });
+  function tex3(THREE, o) {
+    const W3 = o.w || 512, H3 = o.h || 256;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, o.bg1 || "#243154");
+    grad.addColorStop(1, o.bg2 || "#131c30");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    if (o.border) {
+      g.strokeStyle = o.border;
+      g.lineWidth = 8;
+      g.strokeRect(4, 4, W3 - 8, H3 - 8);
+    }
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = o.color || "#eaf2ff";
+    const maxW = W3 - 56;
+    let size = o.size || 44;
+    const wrap = (t, f) => {
+      g.font = f;
+      const words = String(t || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w2 of words) {
+        const test = cur ? cur + " " + w2 : w2;
+        if (g.measureText(test).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w2;
+        } else cur = test;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    const maxLines = o.maxLines || 2;
+    while (lines.length > maxLines && size > 16) {
+      size -= 3;
+      lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.35;
+    const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    const t2 = new THREE.CanvasTexture(cv);
+    t2.colorSpace = THREE.SRGBColorSpace;
+    t2.anisotropy = 4;
+    return t2;
+  }
+  async function mountDedos3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "dd3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.9);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.8, 12] });
+    cam.fov = 47;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.36, 2.28);
+    cam.lookAt(0, 0.34, -0.05);
+    const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#4a2f18"), roughness: 0.4, metalness: 0.03, clearcoat: 0.6, clearcoatRoughness: 0.26, envMap: ENV, envMapIntensity: 0.7 });
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.07, 44), tableMat);
+    table.position.y = -0.035;
+    table.receiveShadow = QL !== "low";
+    scene.add(table);
+    const feltMat = new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, QL === "low" ? 128 : 256, "#2f3a58"), roughness: 0.92, metalness: 0, sheen: 0.6, sheenRoughness: 0.8, envMap: ENV, envMapIntensity: 0.35 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.012, 44), feltMat);
+    felt.position.y = 5e-3;
+    scene.add(felt);
+    const warm = new THREE.PointLight(16769200, 1.6, 4.8, 2);
+    warm.position.set(0, 1.55, 0.9);
+    scene.add(warm);
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 768, h: 300, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 62, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.56, 0.045), scrMat);
+    screen.position.set(0, 0.92, -0.44);
+    screen.rotation.x = -0.2;
+    scene.add(screen);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.66, 0.03), new THREE.MeshStandardMaterial({ color: 659228, roughness: 0.45, metalness: 0.7, envMap: ENV, envMapIntensity: 0.7 }));
+    bezel.position.set(0, 0.92, -0.48);
+    bezel.rotation.x = -0.2;
+    scene.add(bezel);
+    const btnBase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.07, 34), new THREE.MeshPhysicalMaterial({ color: 1778752, roughness: 0.4, metalness: 0.5, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.7 }));
+    btnBase.position.set(0, 0.04, 0.3);
+    btnBase.receiveShadow = QL !== "low";
+    scene.add(btnBase);
+    const capMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 512, text: "\u062F\u0648\u0633", size: 96, border: "#ffffff", bg1: "#3ecf8e", bg2: "#1d7a52" }), roughness: 0.32, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.2, emissive: 866854, emissiveIntensity: 0.5, envMap: ENV, envMapIntensity: 0.8 });
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.14, 34), capMat);
+    cap.position.set(0, 0.15, 0.3);
+    cap.castShadow = QL !== "low";
+    cap.userData = { kind: "tap", glow: 0, down: 0 };
+    scene.add(cap);
+    const dialGroup = new THREE.Group();
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 40), new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 512, text: "\u0663 \u062B\u0648\u0627\u0646\u0649", size: 54, border: "#b9a6ff", bg1: "#1a2340", bg2: "#0c1224" }), roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.8 }));
+    dial.position.set(0, 0.02, 0.3);
+    dial.userData = { kind: "dial" };
+    dialGroup.add(dial);
+    const needle = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.035), new THREE.MeshPhysicalMaterial({ color: 15975003, emissive: 7031314, emissiveIntensity: 0.8, roughness: 0.35, metalness: 0.4, envMap: ENV, envMapIntensity: 0.7 }));
+    needle.geometry.translate(0.17, 0, 0);
+    needle.position.set(0, 0.055, 0.3);
+    dialGroup.add(needle);
+    dialGroup.visible = false;
+    scene.add(dialGroup);
+    const cellGeo = new THREE.BoxGeometry(0.26, 0.035, 0.26);
+    const cells = [];
+    for (let i = 0; i < 9; i++) {
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 256, h: 256, text: "", size: 96, maxLines: 1 }), roughness: 0.34, metalness: 0.25, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.8 });
+      const m = new THREE.Mesh(cellGeo, mat);
+      m.position.set((i % 3 - 1) * 0.31, 0.02, (Math.floor(i / 3) - 1) * 0.31 + 0.16);
+      m.userData = { kind: "cell", i, mat, glow: 0 };
+      m.castShadow = QL !== "low";
+      scene.add(m);
+      cells.push(m);
+    }
+    const gridGroup = new THREE.Group();
+    cells.forEach((c) => gridGroup.add(c));
+    scene.add(gridGroup);
+    const BALL_COLORS = [15686507, 4116366, 5941759, 15975003];
+    const balls = [];
+    for (let i = 0; i < 4; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 26, 20), new THREE.MeshPhysicalMaterial({ color: BALL_COLORS[i], roughness: 0.25, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.15, envMap: ENV, envMapIntensity: 1.1 }));
+      b.position.set(-0.63 + i * 0.42, 0.16, 0.24);
+      b.userData = { kind: "ball", i, glow: 0 };
+      b.castShadow = QL !== "low";
+      scene.add(b);
+      balls.push(b);
+    }
+    const ballGroup = new THREE.Group();
+    balls.forEach((b) => ballGroup.add(b));
+    scene.add(ballGroup);
+    const boxes = [];
+    for (let i = 0; i < 3; i++) {
+      const bx = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 256, h: 256, text: "\u{1F381}", size: 110, maxLines: 1, bg1: "#5a3d1e", bg2: "#2e1d0c", border: "#f3c25b" }), roughness: 0.45, metalness: 0.1, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.7 }));
+      bx.position.set(-0.46 + i * 0.46, 0.19, 0.2);
+      bx.userData = { kind: "box", i, glow: 0 };
+      bx.castShadow = QL !== "low";
+      scene.add(bx);
+      boxes.push(bx);
+    }
+    const boxGroup = new THREE.Group();
+    boxes.forEach((b) => boxGroup.add(b));
+    scene.add(boxGroup);
+    const targets = [];
+    for (let i = 0; i < 3; i++) {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.025, 28), new THREE.MeshPhysicalMaterial({ color: 15686507, emissive: 8003370, emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.9 }));
+      t.userData = { kind: "target", i, glow: 0 };
+      t.visible = false;
+      scene.add(t);
+      targets.push(t);
+    }
+    const st = { mode: "none", press: 0, needle: 0, fps: 0 };
+    const api = { handlers: {} };
+    function showOnly(which) {
+      st.mode = which;
+      cap.visible = which === "button";
+      btnBase.visible = which === "button" || which === "dial";
+      dialGroup.visible = which === "dial";
+      gridGroup.visible = which === "grid";
+      ballGroup.visible = which === "balls";
+      boxGroup.visible = which === "boxes";
+      if (which !== "targets") targets.forEach((t) => {
+        t.visible = false;
+      });
+    }
+    function setDisplay(text) {
+      const nt = tex3(THREE, { w: 768, h: 300, text: text || " ", size: 58, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
+      scrMat.map.dispose();
+      scrMat.map = nt;
+      scrMat.needsUpdate = true;
+    }
+    function setButton(label, tone) {
+      const bg = tone === "go" ? ["#3ecf8e", "#1d7a52"] : tone === "wait" ? ["#39405a", "#1b2033"] : ["#4a3aa0", "#241a4e"];
+      const nt = tex3(THREE, { w: 512, h: 512, text: label || "\u062F\u0648\u0633", size: 88, border: "#ffffff", bg1: bg[0], bg2: bg[1] });
+      capMat.map.dispose();
+      capMat.map = nt;
+      capMat.needsUpdate = true;
+    }
+    function setCells(labels, tone) {
+      for (let i = 0; i < 9; i++) {
+        const txt = labels && labels[i] != null ? String(labels[i]) : "";
+        const bg = tone === "on" ? ["#4a3aa0", "#241a4e"] : ["#243154", "#131c30"];
+        const nt = tex3(THREE, { w: 256, h: 256, text: txt, size: txt.length > 2 ? 62 : 96, maxLines: 2, bg1: bg[0], bg2: bg[1], border: txt ? "#6f5cd0" : "#2b3350" });
+        const m = cells[i].userData.mat;
+        m.map.dispose();
+        m.map = nt;
+        m.needsUpdate = true;
+      }
+    }
+    function lightCell(i, mode) {
+      const m = cells[i];
+      if (!m) return;
+      const bg = mode === "ok" ? ["#1d6b46", "#0f3a26"] : mode === "on" ? ["#4a3aa0", "#241a4e"] : ["#243154", "#131c30"];
+      const cur = m.userData.label == null ? "" : m.userData.label;
+      const nt = tex3(THREE, { w: 256, h: 256, text: cur, size: cur.length > 2 ? 62 : 96, maxLines: 2, bg1: bg[0], bg2: bg[1], border: mode === "ok" ? "#4dffa8" : mode === "on" ? "#b9a6ff" : "#6f5cd0" });
+      m.userData.mat.map.dispose();
+      m.userData.mat.map = nt;
+      m.userData.mat.needsUpdate = true;
+    }
+    function setCellLabels(labels) {
+      cells.forEach((c, i) => {
+        c.userData.label = labels && labels[i] != null ? String(labels[i]) : "";
+      });
+      setCells(labels);
+    }
+    function setBalls(labels) {
+      return labels;
+    }
+    function setBoxes(labels) {
+      boxes.forEach((b, i) => {
+        const txt = labels && labels[i] != null ? String(labels[i]) : "\u{1F381}";
+        const nt = tex3(THREE, { w: 256, h: 256, text: txt, size: 100, maxLines: 1, bg1: "#5a3d1e", bg2: "#2e1d0c", border: "#f3c25b" });
+        const m = b.material;
+        m.map.dispose();
+        m.map = nt;
+        m.needsUpdate = true;
+      });
+    }
+    function spawnTarget(idx2) {
+      const t = targets[idx2 % targets.length];
+      const a = Math.random() * Math.PI * 2;
+      const r = 0.35 + Math.random() * 0.62;
+      t.position.set(Math.cos(a) * r, 0.02, Math.sin(a) * r * 0.85 + 0.05);
+      t.visible = true;
+      t.scale.setScalar(0.6);
+      return idx2;
+    }
+    function hideTargets() {
+      targets.forEach((t) => {
+        t.visible = false;
+      });
+    }
+    api.showOnly = showOnly;
+    api.setDisplay = setDisplay;
+    api.setButton = setButton;
+    api.setCells = setCellLabels;
+    api.lightCell = lightCell;
+    api.setBoxes = setBoxes;
+    api.spawnTarget = spawnTarget;
+    api.hideTargets = hideTargets;
+    api.setNeedle = (sec) => {
+      st.needle = sec;
+    };
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    function pick(ev, list) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(list.filter((m) => m.visible), true)[0];
+      return hit ? hit.object : null;
+    }
+    const onDown = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      const H3 = api.handlers;
+      if (st.mode === "button") {
+        const o = pick(ev, [cap]);
+        if (o && H3.onDown) {
+          st.press = 1;
+          H3.onDown();
+        }
+        return;
+      }
+      if (st.mode === "dial") {
+        const o = pick(ev, [dial]);
+        if (o && H3.onTap) H3.onTap();
+        return;
+      }
+      if (st.mode === "grid") {
+        const o = pick(ev, cells);
+        if (o && o.userData && o.userData.kind === "cell" && H3.onCell) H3.onCell(o.userData.i);
+        return;
+      }
+      if (st.mode === "balls") {
+        const o = pick(ev, balls);
+        if (o && H3.onBall) H3.onBall(o.userData.i);
+        return;
+      }
+      if (st.mode === "boxes") {
+        const o = pick(ev, boxes);
+        if (o && H3.onBox) H3.onBox(o.userData.i);
+        return;
+      }
+      if (st.mode === "targets") {
+        const o = pick(ev, targets);
+        if (o && H3.onTarget) H3.onTarget(o.userData.i);
+      }
+    };
+    const onUp = () => {
+      const H3 = api.handlers;
+      st.press = 0;
+      if (H3.onUp) H3.onUp();
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      const k = Math.min(1, dt * 12);
+      st.press += ((st.press > 0 ? 1 : 0) - st.press) * 0;
+      const press = st.press ? 0.035 : 0;
+      cap.position.y += (0.15 - press - cap.position.y) * k;
+      needle.rotation.y = -st.needle;
+      for (const t of targets) if (t.visible) t.scale.setScalar(Math.min(1, t.scale.x + dt * 3));
+      for (const b of balls) b.rotation.y += dt * 0.8;
+      screen.rotation.y = Math.sin((now - t0) / 3400) * 0.016;
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    showOnly(opts.mode || "button");
+    setDisplay(opts.text || "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628");
+    attach(host);
+    return { attach, dispose, canvas, st, ...api };
+  }
+  var init_dedos3d = __esm({
+    "js/three/dedos3d.js"() {
       init_three_loader();
       init_kit();
       init_mats();
@@ -8413,55 +8792,64 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     st.best = ranked.length ? { uid: ranked[0][0], score: ranked[0][1] } : null;
     return st;
   }
-  var ENGINE = null;
-  function makeEngine(act, toast2) {
-    const wrap = document.createElement("div");
-    wrap.className = "dds";
+  var DD3 = null;
+  var noop = () => {
+  };
+  function makeEngine3D(api, act, toast2, headFn) {
     let idx2 = 0;
     let total = 0;
     let done = false;
-    let cleanups = [];
+    let timers = [];
     const clearTimers = () => {
-      cleanups.forEach((f) => {
+      timers.forEach((f) => {
         try {
           f();
         } catch (e) {
         }
       });
-      cleanups = [];
+      timers = [];
     };
     const after = (ms, fn) => {
       const t = setTimeout(fn, ms);
-      cleanups.push(() => clearTimeout(t));
+      timers.push(() => clearTimeout(t));
       return t;
+    };
+    const every = (ms, fn) => {
+      const t = setInterval(fn, ms);
+      timers.push(() => clearInterval(t));
+      return t;
+    };
+    const resetHandlers = () => {
+      api.handlers = { onDown: noop, onUp: noop, onTap: noop, onCell: noop, onBall: noop, onBox: noop, onTarget: noop };
     };
     const finish = () => {
       if (done) return;
       done = true;
       clearTimers();
+      resetHandlers();
+      api.showOnly("button");
+      api.setButton("\u062E\u0644\u0635\u062A", "wait");
       const score = Math.round(total);
-      wrap.innerHTML = `<div class="panel center"><div class="big">\u062E\u0644\u0635\u062A! \u0645\u062C\u0645\u0648\u0639\u0643 ${score}</div>
-      <div class="muted">${MINIS.length} \u0623\u0644\u0639\u0627\u0628 \u2014 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u0628\u0627\u0642\u064A</div></div>`;
+      api.setDisplay(`\u062E\u0644\u0635\u062A! \u0645\u062C\u0645\u0648\u0639\u0643 ${score}`);
       act("score", { score });
       toast2(`\u0633\u0643\u0648\u0631\u0643 ${score}`);
     };
     const nextMini = () => {
       clearTimers();
+      resetHandlers();
       if (idx2 >= MINIS.length) {
         finish();
         return;
       }
       const m = MINIS[idx2];
-      wrap.innerHTML = `<div class="ddhead"><span>${idx2 + 1} / ${MINIS.length}</span><b>${m.emoji} ${esc11(m.name)}</b></div>
-      <div class="muted center" id="dd-tip">${esc11(m.tip)}</div>
-      <div id="dd-stage" class="ddstage"></div>`;
-      const stage = wrap.querySelector("#dd-stage");
+      const h = headFn && headFn();
+      if (h) h.innerHTML = `<span>${idx2 + 1} / ${MINIS.length}</span><b>${m.emoji} ${esc11(m.name)}</b><span class="muted">${esc11(m.tip)}</span>`;
       const got = (score) => {
         total += Math.max(0, Math.min(100, score));
         idx2 += 1;
         nextMini();
       };
-      RUNNERS[m.id](stage, got, after);
+      RUN3[m.id](api, got, after, every);
     };
     const start = () => {
       idx2 = 0;
@@ -8469,36 +8857,37 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       done = false;
       nextMini();
     };
-    start();
-    return { wrap, stop: clearTimers };
+    const stop = () => {
+      clearTimers();
+      resetHandlers();
+    };
+    return { start, stop };
   }
-  var RUNNERS = {
-    // أسرع إصبع: عدد الدوسات في ٥ ثواني
-    tap(stage, got, after) {
-      let n = 0, left = 5;
-      stage.innerHTML = `<button class="primary wide ddbig" id="dd-btn">\u062F\u0648\u0633!</button><div class="muted center" id="dd-c">\u0665 \u062B\u0648\u0627\u0646\u064A</div>`;
-      const btn = stage.querySelector("#dd-btn");
-      const c = stage.querySelector("#dd-c");
-      btn.onclick = () => {
+  var RUN3 = {
+    // أسرع إصبع
+    tap(api, got, after, every) {
+      api.showOnly("button");
+      api.setButton("\u062F\u0648\u0633", "go");
+      api.setDisplay("\u062F\u0648\u0633 \u0628\u0623\u0633\u0631\u0639 \u0645\u0627 \u064A\u0645\u0643\u0646 \xB7 \u0665 \u062B\u0648\u0627\u0646\u064A");
+      let n = 0;
+      api.handlers.onDown = () => {
         n += 1;
-        btn.textContent = `\u062F\u0648\u0633! (${n})`;
+        api.setButton(String(n), "go");
       };
-      const tick = setInterval(() => {
+      let left = 5;
+      every(1e3, () => {
         left -= 1;
-        c.textContent = `${Math.max(0, left)} \u062B\u0648\u0627\u0646\u064A`;
-      }, 1e3);
-      after(5100, () => {
-        clearInterval(tick);
-        got(Math.min(100, n * 4));
+        if (left > 0) api.setDisplay(`\u0628\u0627\u0642\u0649 ${left} \u062B\u0648\u0627\u0646\u064A \xB7 \u062F\u0648\u0633\u0627\u062A\u0643 ${n}`);
       });
-      return () => clearInterval(tick);
+      after(5100, () => got(Math.min(100, n * 4)));
     },
     // رد الفعل
-    reaction(stage, got, after) {
-      stage.innerHTML = `<div class="ddbox" id="dd-box">\u0627\u0633\u062A\u0646\u0649\u2026</div>`;
-      const box = stage.querySelector("#dd-box");
+    reaction(api, got, after) {
+      api.showOnly("button");
+      api.setButton("\u0627\u0633\u062A\u0646\u0649", "wait");
+      api.setDisplay("\u0627\u0633\u062A\u0646\u0649 \u0644\u0645\u0627 \u064A\u0628\u0642\u0649 \u0623\u062E\u0636\u0631");
       let ready = false, t0 = 0;
-      box.onclick = () => {
+      api.handlers.onDown = () => {
         if (!ready) {
           got(0);
           return;
@@ -8509,40 +8898,36 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       after(900 + Math.random() * 2200, () => {
         ready = true;
         t0 = performance.now();
-        box.textContent = "\u062F\u0648\u0633!";
-        box.classList.add("go");
+        api.setButton("\u062F\u0648\u0633!", "go");
+        api.setDisplay("\u062F\u0648\u0633 \u062F\u0644\u0648\u0642\u062A\u0649!");
       });
     },
     // وقّف عند ٣
-    stop(stage, got, after) {
-      stage.innerHTML = `<div class="ddbox" id="dd-box">\u062F\u0648\u0633 \u062A\u0628\u062F\u0623</div>`;
-      const box = stage.querySelector("#dd-box");
-      let started2 = false, t0 = 0, raf = 0;
-      const loop = () => {
-        const s = (performance.now() - t0) / 1e3;
-        box.textContent = s.toFixed(2);
-        raf = requestAnimationFrame(loop);
-      };
-      box.onclick = () => {
+    stop(api, got, after, every) {
+      api.showOnly("dial");
+      api.setDisplay("\u062F\u0648\u0633 \u062A\u0628\u062F\u0623");
+      let started2 = false, t0 = 0;
+      api.setNeedle(0);
+      every(50, () => {
+        if (started2) api.setNeedle((performance.now() - t0) / 1e3 * 2.2);
+      });
+      api.handlers.onTap = () => {
         if (!started2) {
           started2 = true;
           t0 = performance.now();
-          loop();
+          api.setDisplay("\u0648\u0642\u0651\u0641 \u0639\u0646\u062F \u0663");
           return;
         }
-        cancelAnimationFrame(raf);
         const s = (performance.now() - t0) / 1e3;
         got(Math.max(0, Math.round(100 - Math.abs(s - 3) * 40)));
       };
       after(9e3, () => {
-        if (started2) {
-          cancelAnimationFrame(raf);
-          got(0);
-        }
+        if (started2) got(0);
       });
     },
     // اضغط بالترتيب
-    order(stage, got, after) {
+    order(api, got, after) {
+      api.showOnly("grid");
       const nums = Array.from({ length: 9 }, (_, i) => i + 1);
       for (let i = nums.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -8550,78 +8935,83 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         nums[i] = nums[j];
         nums[j] = t;
       }
-      stage.innerHTML = `<div class="ddgrid">${nums.map((n) => `<button class="ddcell" data-n="${n}">${n}</button>`).join("")}</div>`;
+      api.setCells(nums);
+      api.setDisplay("\u062F\u0648\u0633 \u0645\u0646 \u0661 \u0644\u0640\u0669 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628");
       let want = 1, t0 = performance.now();
-      stage.querySelectorAll("[data-n]").forEach((b) => {
-        b.onclick = () => {
-          const n = Number(b.getAttribute("data-n"));
-          if (n !== want) {
-            got(0);
-            return;
-          }
-          b.classList.add("on");
-          want += 1;
-          if (want > 9) {
-            const ms = performance.now() - t0;
-            got(Math.max(0, Math.min(100, Math.round(140 - ms / 90))));
-          }
-        };
-      });
+      api.handlers.onCell = (i) => {
+        const n = Number(nums[i]);
+        if (n !== want) {
+          got(0);
+          return;
+        }
+        api.lightCell(i, "ok");
+        want += 1;
+        if (want > 9) {
+          const ms = performance.now() - t0;
+          got(Math.max(0, Math.min(100, Math.round(140 - ms / 90))));
+        }
+      };
       after(12e3, () => got(0));
     },
     // الذاكرة
-    memory(stage, got) {
-      const seq = Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 9));
-      let shown = 0;
-      stage.innerHTML = `<div class="ddbox" id="dd-box">\u0627\u0633\u062A\u0646\u0649\u2026</div>`;
-      const box = stage.querySelector("#dd-box");
+    memory(api, got, after) {
+      api.showOnly("grid");
+      const seq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 9));
+      api.setCells(seq.map(() => ""));
+      api.setDisplay("\u0628\u0635 \u0639\u0644\u0649 \u0627\u0644\u0628\u0644\u0627\u0637\u0627\u062A\u2026");
+      let k = 0;
       const show = () => {
-        if (shown < seq.length) {
-          box.textContent = seq[shown];
-          shown += 1;
-          setTimeout(show, 700);
-        } else {
-          box.textContent = "\u0627\u0643\u062A\u0628 \u0627\u0644\u0623\u0631\u0642\u0627\u0645";
-          stage.innerHTML = `<div class="ddbox" id="dd-box">\u0627\u0643\u062A\u0628 \u0627\u0644\u0623\u0631\u0642\u0627\u0645</div>
-          <input class="wbin" id="dd-in" inputmode="numeric" maxlength="8" placeholder="\u0645\u062B\u0627\u0644: \u0663\u0664\u0665\u0666">
-          <button class="primary wide" id="dd-ok">\u062A\u0623\u0643\u064A\u062F</button>`;
-          const ok = () => {
-            const v = String(stage.querySelector("#dd-in").value || "").replace(/[^0-9٠-٩]/g, "");
-            const norm = v.replace(/[٠-٩]/g, (d) => String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)));
-            got(norm === seq.join("") ? 100 : 0);
+        if (k >= seq.length) {
+          api.setDisplay("\u062F\u0648\u0633 \u0646\u0641\u0633 \u0627\u0644\u0628\u0644\u0627\u0637\u0627\u062A \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628");
+          let at = 0, ok = true;
+          api.handlers.onCell = (i2) => {
+            if (i2 !== seq[at]) {
+              ok = false;
+              got(0);
+              return;
+            }
+            api.lightCell(i2, "ok");
+            at += 1;
+            if (at >= seq.length) got(ok ? 100 : 0);
           };
-          stage.querySelector("#dd-ok").onclick = ok;
+          return;
         }
+        const i = seq[k];
+        api.lightCell(i, "on");
+        setTimeout(() => {
+          api.lightCell(i, "off");
+          k += 1;
+          show();
+        }, 520);
       };
-      show();
+      after(600, show);
     },
     // اضرب الهدف
-    target(stage, got, after) {
-      let hits = 0, t0 = performance.now();
-      stage.innerHTML = `<div class="ddstage2" id="dd-arena"></div>`;
-      const arena = stage.querySelector("#dd-arena");
-      const spawn = () => {
+    target(api, got, after) {
+      api.showOnly("targets");
+      api.setDisplay("\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u062F\u0648\u0627\u064A\u0631");
+      let hits = 0, slot = 0;
+      const t0 = performance.now();
+      const next = () => {
         if (hits >= 6) return;
-        arena.innerHTML = "";
-        const b = document.createElement("button");
-        b.className = "dddot";
-        b.style.left = `${10 + Math.random() * 70}%`;
-        b.style.top = `${10 + Math.random() * 60}%`;
-        b.onclick = () => {
-          hits += 1;
-          spawn();
-        };
-        arena.appendChild(b);
+        api.spawnTarget(slot);
+        slot += 1;
       };
-      spawn();
+      next();
+      api.handlers.onTarget = (i) => {
+        hits += 1;
+        api.hideTargets();
+        if (hits < 6) setTimeout(next, 120);
+      };
       after(9e3, () => {
         const ms = performance.now() - t0;
         got(hits * 15 + Math.max(0, Math.round((9e3 - ms) / 200)));
       });
     },
-    // اللون الصح (سترووب)
-    color(stage, got, after) {
-      const names = [["\u0623\u062D\u0645\u0631", "#ef5b6b"], ["\u0623\u062E\u0636\u0631", "#3ecf8e"], ["\u0623\u0632\u0631\u0642", "#5aa9ff"], ["\u0623\u0635\u0641\u0631", "#f3c25b"]];
+    // اللون الصح
+    color(api, got, after) {
+      api.showOnly("balls");
+      const names = [["\u0623\u062D\u0645\u0631", 0], ["\u0623\u062E\u0636\u0631", 1], ["\u0623\u0632\u0631\u0642", 2], ["\u0623\u0635\u0641\u0631", 3]];
       let score = 0, round = 0;
       const draw = () => {
         if (round >= 5) {
@@ -8630,21 +9020,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         }
         round += 1;
         const word = names[Math.floor(Math.random() * names.length)];
-        const ink = names[Math.floor(Math.random() * names.length)];
-        stage.innerHTML = `<div class="ddword" style="color:${ink[1]}">${word[0]}</div>
-        <div class="ddgrid">${names.map((n) => `<button class="ddcell" data-c="${n[0]}">${n[0]}</button>`).join("")}</div>`;
-        stage.querySelectorAll("[data-c]").forEach((b) => {
-          b.onclick = () => {
-            if (b.getAttribute("data-c") === word[0]) score += 20;
-            draw();
-          };
-        });
+        api.setDisplay(`\u062F\u0648\u0633 \u0639\u0644\u0649: ${word[0]}`);
+        api.handlers.onBall = (i) => {
+          if (i === word[1]) score += 20;
+          draw();
+        };
       };
       draw();
       after(12e3, () => got(score));
     },
     // حساب سريع
-    math(stage, got, after) {
+    math(api, got, after) {
+      api.showOnly("grid");
       let score = 0, n = 0;
       const draw = () => {
         if (n >= 6) {
@@ -8656,55 +9043,56 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const op = Math.random() < 0.5 ? "+" : "\xD7";
         const ans = op === "+" ? a + b : a * b;
         const opts = [ans, ans + 1, Math.max(1, ans - 2), ans + 3].sort(() => Math.random() - 0.5);
-        stage.innerHTML = `<div class="ddword">${a} ${op} ${b}</div>
-        <div class="ddgrid">${opts.map((v) => `<button class="ddcell" data-v="${v}">${v}</button>`).join("")}</div>`;
-        stage.querySelectorAll("[data-v]").forEach((b2) => {
-          b2.onclick = () => {
-            if (Number(b2.getAttribute("data-v")) === ans) score += 17;
-            draw();
-          };
-        });
+        api.setCells([opts[0], opts[1], opts[2], opts[3], "", "", "", "", ""]);
+        api.setDisplay(`${a} ${op} ${b} = \u061F`);
+        api.handlers.onCell = (i) => {
+          if (i > 3) return;
+          if (Number(opts[i]) === ans) score += 17;
+          draw();
+        };
       };
       draw();
       after(14e3, () => got(score));
     },
     // امسك ٣ ثواني
-    hold(stage, got, after) {
-      stage.innerHTML = `<button class="primary wide ddbig" id="dd-hold">\u0627\u0645\u0633\u0643</button><div class="muted center" id="dd-h">\u2014</div>`;
-      const btn = stage.querySelector("#dd-hold");
-      const h = stage.querySelector("#dd-h");
-      let t0 = 0, timer = 0;
-      const start = () => {
-        t0 = performance.now();
-        timer = setInterval(() => {
-          h.textContent = ((performance.now() - t0) / 1e3).toFixed(1);
-        }, 100);
+    hold(api, got, after, every) {
+      api.showOnly("button");
+      api.setButton("\u0627\u0645\u0633\u0643", "normal");
+      api.setDisplay("\u0627\u0645\u0633\u0643 \u0627\u0644\u0632\u0631\u0627\u0631 \u0663 \u062B\u0648\u0627\u0646\u064A");
+      let t0 = 0;
+      api.handlers.onDown = () => {
+        if (!t0) {
+          t0 = performance.now();
+          api.setButton("\u0633\u064A\u0628\u0647 \u0639\u0646\u062F \u0663", "go");
+        }
       };
-      const end = () => {
+      api.handlers.onUp = () => {
         if (!t0) return;
-        clearInterval(timer);
         const s = (performance.now() - t0) / 1e3;
         t0 = 0;
         got(Math.max(0, Math.round(100 - Math.abs(s - 3) * 45)));
       };
-      btn.onpointerdown = start;
-      btn.onpointerup = end;
-      btn.onpointerleave = end;
+      every(100, () => {
+        if (t0) api.setDisplay(((performance.now() - t0) / 1e3).toFixed(1) + " \u062B\u0627\u0646\u064A\u0629");
+      });
       after(9e3, () => {
-        if (t0) end();
+        if (t0) {
+          const s = (performance.now() - t0) / 1e3;
+          t0 = 0;
+          got(Math.max(0, Math.round(100 - Math.abs(s - 3) * 45)));
+        }
       });
     },
     // الحظ
-    luck(stage, got) {
-      stage.innerHTML = `<div class="ddgrid3">${[1, 2, 3].map((i) => `<button class="ddbox" data-box="${i}">\u{1F381}</button>`).join("")}</div>`;
-      const win = 1 + Math.floor(Math.random() * 3);
-      stage.querySelectorAll("[data-box]").forEach((b) => {
-        b.onclick = () => {
-          const i = Number(b.getAttribute("data-box"));
-          b.textContent = i === win ? "\u{1F389}" : "\u{1F4A8}";
-          got(i === win ? 100 : 20);
-        };
-      });
+    luck(api, got, after) {
+      api.showOnly("boxes");
+      api.setDisplay("\u0627\u062E\u062A\u0627\u0631 \u0635\u0646\u062F\u0648\u0642");
+      const win = Math.floor(Math.random() * 3);
+      api.handlers.onBox = (i) => {
+        api.setBoxes([i === 0 ? win === 0 ? "\u{1F389}" : "\u{1F4A8}" : "\u{1F381}", i === 1 ? win === 1 ? "\u{1F389}" : "\u{1F4A8}" : "\u{1F381}", i === 2 ? win === 2 ? "\u{1F389}" : "\u{1F4A8}" : "\u{1F381}"]);
+        got(i === win ? 100 : 20);
+      };
+      after(8e3, () => got(0));
     }
   };
   function render10(el, ctx) {
@@ -8713,15 +9101,44 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i === 0 ? "\u{1F947}" : i + 1}</span><span>${esc11(nameOf(uid))}</span><b>${s}</b></div>`).join("");
     el.innerHTML = `
     <div class="turnbar"><div class="big">${game.total} \u0623\u0644\u0639\u0627\u0628 \u0635\u063A\u064A\u0631\u0629</div><div class="muted">${game.started ? "\u0627\u0644\u0639\u0628 \u0628\u0627\u0644\u0633\u0631\u0639\u0629 \u2014 \u0643\u0644 \u0644\u0639\u0628\u0629 \u062B\u0648\u0627\u0646\u064A" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026"}</div></div>
-    <div id="ddhost" class="ddhost"></div>
+    <div class="ddhead" id="dd-head"></div>
+    <div id="ddhost" class="dd3dhost"></div>
     <div class="panel"><div class="muted" style="margin-bottom:6px">\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u063A\u0631\u0641\u0629</div>${rows || '<div class="muted">\u0644\u0633\u0647 \u0645\u062D\u062F\u0634 \u0644\u0639\u0628</div>'}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="dd-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
   `;
     const host = el.querySelector("#ddhost");
-    if (host) {
-      if (!ENGINE) ENGINE = makeEngine(act, ctx.toast || (() => {
-      }));
-      host.appendChild(ENGINE.wrap);
+    if (!DD3) DD3 = { api: null, pending: false, failed: false, engine: null, el: null, ctx: null };
+    DD3.el = el;
+    DD3.ctx = ctx;
+    if (host && !DD3.failed) {
+      if (!DD3.api) {
+        if (!DD3.pending) {
+          DD3.pending = true;
+          Promise.resolve().then(() => (init_dedos3d(), dedos3d_exports)).then((m) => m.mountDedos3D(host, { mode: "button", text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628" })).then((api) => {
+            DD3.api = api;
+            DD3.pending = false;
+            if (DD3.el && DD3.ctx) render10(DD3.el, DD3.ctx);
+          }).catch((e) => {
+            DD3.failed = true;
+            DD3.pending = false;
+            try {
+              window.__dd3err = String(e && (e.stack || e.message) || e);
+            } catch (_) {
+            }
+          });
+        }
+      } else {
+        DD3.api.attach(host);
+        if (game.started && !DD3.engine) {
+          DD3.engine = makeEngine3D(DD3.api, act, ctx.toast || (() => {
+          }), () => el.querySelector("#dd-head"));
+          DD3.engine.start();
+        }
+        if (!game.started && DD3.engine) {
+          DD3.engine.stop();
+          DD3.engine = null;
+        }
+      }
     }
     const again = el.querySelector("#dd-again");
     if (again) again.onclick = () => ctx.onNewGame();

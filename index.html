@@ -5388,12 +5388,6 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return;
     }
     G3.api.attach(host);
-    if (game.phase === "ended" && !G3.api.st.dead) {
-      G3.api.st.dead = true;
-    }
-    if (game.phase === "play" && G3.api.st.dead && G3.api.st.score === 0) {
-      G3.api.reset();
-    }
   }
   function bot5(st, ctx) {
     if (!st.started) return null;

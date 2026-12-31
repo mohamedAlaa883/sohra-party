@@ -5352,12 +5352,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           G3.api = api;
           G3.pending = false;
           if (G3.el && G3.ctx) render5(G3.el, G3.ctx);
-        }).catch(() => {
+        }).catch((e) => {
           G3.failed = true;
           G3.pending = false;
           try {
+            window.__g3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
             render5(el, ctx);
-          } catch (e) {
+          } catch (e2) {
+            try {
+              window.__g3err += " | render:" + e2;
+            } catch (_) {
+            }
           }
         });
       }

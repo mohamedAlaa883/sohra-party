@@ -282,6 +282,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .q3dhost canvas{display:block;width:100%!important;height:auto!important}
 .q3sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
+.g3dhost{position:relative;margin:8px 0 4px;border-radius:16px;overflow:hidden;background:#0a1020}
+.g3dhost canvas{display:block;width:100%!important;height:auto!important}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -1277,6 +1280,268 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       N = 8;
       CELL2 = 0.128;
       HALF = N * CELL2 / 2;
+    }
+  });
+
+  // js/three/gravity3d.js
+  var gravity3d_exports = {};
+  __export(gravity3d_exports, {
+    mountGravity3D: () => mountGravity3D
+  });
+  async function mountGravity3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "g3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.62);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 659488, fog: [7, 20] });
+    cam.fov = 52;
+    cam.updateProjectionMatrix();
+    cam.position.set(2.15, 1.45, 3.35);
+    cam.lookAt(0, 0.02, -1.1);
+    const floorMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#3b4658"), roughness: 0.42, metalness: 0.75, envMap: ENV, envMapIntensity: 0.9 });
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 26), floorMat);
+    floor.position.set(0, -TUN - 0.05, -9);
+    floor.receiveShadow = QL !== "low";
+    scene.add(floor);
+    const ceil = floor.clone();
+    ceil.position.y = TUN + 0.05;
+    scene.add(ceil);
+    const stripMat = new THREE.MeshStandardMaterial({ color: 2806015, emissive: 2078463, emissiveIntensity: 1.5, roughness: 0.4, metalness: 0 });
+    const stripMat2 = new THREE.MeshStandardMaterial({ color: 16742973, emissive: 16738848, emissiveIntensity: 1.2, roughness: 0.4, metalness: 0 });
+    for (let i = 0; i < 14; i++) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.02, 0.05), i % 2 ? stripMat2 : stripMat);
+      s.position.set(0, -TUN + 0.02, -i * 1.8 + 1);
+      scene.add(s);
+    }
+    const ballMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#cfd8e6"), roughness: 0.18, metalness: 0.95, envMap: ENV, envMapIntensity: 1.5, clearcoat: 1, clearcoatRoughness: 0.1 });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(R, QL === "low" ? 16 : 28, QL === "low" ? 12 : 20), ballMat);
+    ball.castShadow = QL !== "low";
+    scene.add(ball);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(R * 0.55, 14, 10), new THREE.MeshBasicMaterial({ color: 10479871 }));
+    ball.add(core);
+    const halo = new THREE.PointLight(6740223, 1.4, 2.6, 2);
+    ball.add(halo);
+    const trailMat = new THREE.MeshBasicMaterial({ color: 6740223, transparent: true, opacity: 0.34 });
+    const trail = [];
+    for (let i = 0; i < 10; i++) {
+      const t = new THREE.Mesh(new THREE.SphereGeometry(R * (0.72 - i * 0.055), 10, 8), trailMat.clone());
+      t.visible = false;
+      scene.add(t);
+      trail.push(t);
+    }
+    const obsMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#8a6a3c"), roughness: 0.34, metalness: 0.7, envMap: ENV, envMapIntensity: 1, clearcoat: 0.4 });
+    const obsGlow = new THREE.MeshStandardMaterial({ color: 16756794, emissive: 16747024, emissiveIntensity: 1.1, roughness: 0.5 });
+    const obstacles = [];
+    function mkObstacle() {
+      const grp = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.BoxGeometry(PW, TUN * 2, PD), obsMat);
+      const bot17 = new THREE.Mesh(new THREE.BoxGeometry(PW, TUN * 2, PD), obsMat);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.03, PD + 0.02), obsGlow);
+      const edge2 = edge.clone();
+      for (const m of [top, bot17, edge, edge2]) {
+        m.castShadow = QL !== "low";
+        grp.add(m);
+      }
+      grp.userData = { top, bot: bot17, edge, edge2, gap: 0.66, gy: 0, passed: false };
+      scene.add(grp);
+      return grp;
+    }
+    for (let i = 0; i < 6; i++) {
+      const o = mkObstacle();
+      o.userData.z = SPAWN - i * 3.1;
+      obstacles.push(o);
+    }
+    function placeObstacle(o, z, gy, gap) {
+      const u = o.userData;
+      u.z = z;
+      u.gy = gy;
+      u.gap = gap;
+      u.passed = false;
+      o.position.set(0, 0, z);
+      const topH = TUN - (gy + gap / 2);
+      const botH = gy - gap / 2 + TUN;
+      u.top.scale.y = Math.max(0.02, topH) / (TUN * 2);
+      u.top.position.y = gy + gap / 2 + topH / 2;
+      u.bot.scale.y = Math.max(0.02, botH) / (TUN * 2);
+      u.bot.position.y = gy - gap / 2 - botH / 2;
+      u.edge.position.y = gy + gap / 2;
+      u.edge2.position.y = gy - gap / 2;
+    }
+    obstacles.forEach((o, i) => placeObstacle(o, SPAWN - i * 3.1, (Math.random() * 2 - 1) * 0.45, 0.66 + Math.random() * 0.16));
+    const st = { y: 0, vy: 0, g: 1, score: 0, dead: false, started: false, best: 0, speed: SPEED0, fps: 0 };
+    let flash = 0, shake = 0;
+    const rng = opts.rng || Math.random;
+    function reset() {
+      st.y = 0;
+      st.vy = 0;
+      st.g = 1;
+      st.score = 0;
+      st.dead = false;
+      st.started = false;
+      st.speed = SPEED0;
+      flash = 0;
+      shake = 0;
+      obstacles.forEach((o, i) => placeObstacle(o, SPAWN - i * 3.1, (rng() * 2 - 1) * 0.45, 0.66 + rng() * 0.16));
+      trail.forEach((t) => {
+        t.visible = false;
+      });
+      ball.position.set(0, 0, 0);
+      if (opts.onReset) opts.onReset();
+    }
+    function press() {
+      if (st.dead) {
+        reset();
+        return;
+      }
+      if (!st.started) {
+        st.started = true;
+        st.g = 1;
+        st.vy = 1.1;
+        flash = 0.5;
+        return;
+      }
+      st.g *= -1;
+      st.vy = st.g * 1.9;
+      flash = 0.42;
+    }
+    const onDown = (e) => {
+      if (e && e.cancelable) e.preventDefault();
+      press();
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    function step(dt) {
+      if (st.started && !st.dead) {
+        st.vy += 4.6 * st.g * dt;
+        st.y += st.vy * dt;
+        const lim = TUN - R;
+        if (st.y < -lim) {
+          st.y = -lim;
+          st.vy = 0;
+        }
+        if (st.y > lim) {
+          st.y = lim;
+          st.vy = 0;
+        }
+        st.speed = SPEED0 + Math.min(3.2, st.score * 0.055);
+        for (const o of obstacles) {
+          const u = o.userData;
+          u.z += st.speed * dt;
+          o.position.z = u.z;
+          if (!u.passed && u.z > R + PD / 2) {
+            const inGap = st.y + R > u.gy - u.gap / 2 && st.y - R < u.gy + u.gap / 2;
+            if (!inGap) {
+              st.dead = true;
+              shake = 0.5;
+              if (opts.onScore) opts.onScore(st.score);
+            } else {
+              u.passed = true;
+              st.score += 1;
+            }
+          }
+          if (u.z > 4.2) {
+            const far = Math.min(...obstacles.map((x) => x.userData.z));
+            placeObstacle(o, far - 3.1, (rng() * 2 - 1) * 0.5, 0.62 + rng() * 0.18);
+          }
+        }
+      }
+      ball.position.set(0, st.y, 0);
+      ball.rotation.x += dt * (st.started && !st.dead ? 6 : 1.4);
+      for (let i = trail.length - 1; i > 0; i--) {
+        const a = trail[i - 1], b = trail[i];
+        if (a.visible) {
+          b.visible = true;
+          b.position.copy(a.position);
+        }
+      }
+      if (st.started && !st.dead) {
+        trail[0].visible = true;
+        trail[0].position.set(0, st.y, 0.06);
+      }
+      if (flash > 0) flash = Math.max(0, flash - dt * 2.2);
+      if (shake > 0) shake = Math.max(0, shake - dt);
+      const k = shake * 0.12;
+      cam.position.set(2.15 + Math.sin(performance.now() / 60) * k, 1.45 + Math.cos(performance.now() / 45) * k, 3.35);
+      cam.lookAt(0, st.y * 0.35, -1.1);
+    }
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0;
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt);
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function setState(s) {
+      if (!s) return;
+      if (s.phase === "ended" && !st.dead) {
+        st.dead = true;
+      }
+      if (s.phase === "play" && st.dead && !s.keepDead) {
+      }
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    reset();
+    attach(host);
+    return { attach, setState, reset, dispose, canvas, st };
+  }
+  var TUN, R, PW, PD, SPEED0, SPAWN;
+  var init_gravity3d = __esm({
+    "js/three/gravity3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+      TUN = 1.05;
+      R = 0.15;
+      PW = 0.9;
+      PD = 0.34;
+      SPEED0 = 3;
+      SPAWN = -16;
     }
   });
 
@@ -4912,6 +5177,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   var esc5 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var RUNNER = null;
+  var G3 = { failed: false, api: null, pending: false, ctx: null, game: null, el: null };
   function makeRunner(act, toast2) {
     const cv = document.createElement("canvas");
     cv.width = 640;
@@ -5043,25 +5309,67 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
     const rows = (game.ranked || []).map(([uid, s], i) => `<div class="grrow ${uid === me2 ? "me" : ""}"><span>${i === 0 ? "\u{1F947}" : i + 1}</span><span>${esc5(nameOf(uid))}</span><b>${s}</b></div>`).join("");
+    const use3D = !G3.failed;
     el.innerHTML = `
     <div class="turnbar"><div class="big">\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u062A\u0642\u0644\u0628 \u0627\u0644\u062C\u0627\u0630\u0628\u064A\u0629</div><div class="muted">${game.started ? "\u0633\u0643\u0648\u0631\u0643 \u0628\u064A\u062A\u0631\u0641\u0639 \u0644\u0648\u062D\u062F\u0647" : "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026"}</div></div>
-    <div id="grhost" class="grhost"></div>
+    ${use3D ? '<div class="g3dhost"></div>' : '<div id="grhost" class="grhost"></div>'}
     <div class="panel"><div class="muted" style="margin-bottom:6px">\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u063A\u0631\u0641\u0629</div>${rows || '<div class="muted">\u0644\u0633\u0647 \u0645\u062D\u062F\u0634 \u0644\u0639\u0628</div>'}</div>
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="gr-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
   `;
-    const host = el.querySelector("#grhost");
-    if (host) {
-      if (!RUNNER) RUNNER = makeRunner(act, ctx.toast || (() => {
-      }));
-      if (game.phase === "ended" && !RUNNER.ended) {
-        RUNNER.ended = true;
-        RUNNER.reset();
-      }
-      if (game.phase === "play") RUNNER.ended = false;
-      host.appendChild(RUNNER.cv);
-    }
     const again = el.querySelector("#gr-again");
     if (again) again.onclick = () => ctx.onNewGame();
+    if (!use3D) {
+      const host2 = el.querySelector("#grhost");
+      if (host2) {
+        if (!RUNNER) RUNNER = makeRunner(act, ctx.toast || (() => {
+        }));
+        if (game.phase === "ended" && !RUNNER.ended) {
+          RUNNER.ended = true;
+          RUNNER.reset();
+        }
+        if (game.phase === "play") RUNNER.ended = false;
+        host2.appendChild(RUNNER.cv);
+      }
+      return;
+    }
+    G3.ctx = ctx;
+    G3.game = game;
+    G3.el = el;
+    const host = el.querySelector(".g3dhost");
+    if (!host) return;
+    if (!G3.api) {
+      if (!G3.pending) {
+        G3.pending = true;
+        Promise.resolve().then(() => (init_gravity3d(), gravity3d_exports)).then((m) => m.mountGravity3D(host, {
+          onScore: (score) => {
+            const g = G3.game;
+            if (!g || !G3.ctx) return;
+            if (g.phase !== "play") return;
+            if (score > 0) G3.ctx.act("score", { score });
+            if (G3.ctx.toast) G3.ctx.toast(`\u0633\u0643\u0648\u0631\u0643 ${score} \u2014 \u062F\u0648\u0633 \u062A\u0627\u0646\u064A \u062A\u0644\u0639\u0628 \u0645\u0646 \u062C\u062F\u064A\u062F`);
+          }
+        })).then((api) => {
+          G3.api = api;
+          G3.pending = false;
+          if (G3.el && G3.ctx) render5(G3.el, G3.ctx);
+        }).catch(() => {
+          G3.failed = true;
+          G3.pending = false;
+          try {
+            render5(el, ctx);
+          } catch (e) {
+          }
+        });
+      }
+      return;
+    }
+    G3.api.attach(host);
+    if (game.phase === "ended" && !G3.api.st.dead) {
+      G3.api.st.dead = true;
+    }
+    if (game.phase === "play" && G3.api.st.dead && G3.api.st.score === 0) {
+      G3.api.reset();
+    }
   }
   function bot5(st, ctx) {
     if (!st.started) return null;
@@ -10986,7 +11294,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var net = new Net(CFG);
   var me = { uid: null, name: LS.get("sohra.name") || "" };
   var P2 = "party";
-  var R = { code: null, data: null, secret: null, unsubs: [], ui: {}, voice: null, sent: /* @__PURE__ */ new Map(), conn: "online" };
+  var R2 = { code: null, data: null, secret: null, unsubs: [], ui: {}, voice: null, sent: /* @__PURE__ */ new Map(), conn: "online" };
   var esc19 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function toast(msg) {
     const t = document.getElementById("toast");
@@ -11005,16 +11313,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return s;
   }
   function playersList() {
-    const p = R.data && R.data.players || {};
+    const p = R2.data && R2.data.players || {};
     return Object.entries(p).map(([uid, v]) => ({ uid, name: v && v.name || "\u0644\u0627\u0639\u0628", joinedAt: v && v.joinedAt || 0 })).sort((a, b) => a.joinedAt - b.joinedAt || (a.uid < b.uid ? -1 : 1));
   }
   function currentGameId() {
-    const acts = listActs(R.data);
+    const acts = listActs(R2.data);
     for (let i = acts.length - 1; i >= 0; i--) if (acts[i].type === "deal" && acts[i].gameId) return acts[i].gameId;
-    return R.data && R.data.meta && R.data.meta.gameId || "";
+    return R2.data && R2.data.meta && R2.data.meta.gameId || "";
   }
   function started() {
-    return listActs(R.data).some((a) => a.type === "deal");
+    return listActs(R2.data).some((a) => a.type === "deal");
   }
   var HOME3D = null;
   function mountHome3d() {
@@ -11042,7 +11350,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       else if (online && room) act = `<button class="fjoin" data-join="${esc19(room)}">\u0627\u0646\u0636\u0645 \u0644\u063A\u0631\u0641\u062A\u0647</button>`;
       else if (online) act = '<span class="muted" style="font-size:12px">\u0645\u062A\u0635\u0644 \u2014 \u0645\u0646 \u063A\u064A\u0631 \u063A\u0631\u0641\u0629</span>';
       else act = `<span class="muted" style="font-size:12px">${esc19(lastSeen(f.uid) || "\u0623\u0648\u0641\u0644\u0627\u064A\u0646")}</span>`;
-      const canInv = !!(R.code && online && room !== R.code && !inv);
+      const canInv = !!(R2.code && online && room !== R2.code && !inv);
       const invBtn = canInv ? `<button class="finvite" data-inv="${esc19(f.uid)}" title="\u062F\u0639\u0648\u0629 \u0644\u063A\u0631\u0641\u062A\u0649">\u062F\u0639\u0648\u0629</button>` : "";
       return `<div class="frow"><span class="fdot ${online ? "on" : ""}"></span><b>${esc19(f.name)}</b>${act}${invBtn}<button class="fdel" data-del="${esc19(f.uid)}" title="\u0634\u064A\u0644\u0647" aria-label="\u0634\u064A\u0644 ${esc19(f.name)} \u0645\u0646 \u0627\u0644\u0623\u0635\u062F\u0642\u0627\u0621">\u2715</button></div>`;
     }).join("") : '<div class="muted" style="font-size:13px">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0635\u062F\u0642\u0627\u0621 \u2014 \u0623\u0649 \u062D\u062F \u062A\u0644\u0639\u0628 \u0645\u0639\u0627\u0647 \u0628\u064A\u062A\u0636\u0627\u0641 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647</div>';
@@ -11054,13 +11362,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   function wireInviteBox() {
     const box = document.getElementById("invlist");
     if (!box) return;
-    const inRoom = new Set(R.data && R.data.players ? Object.keys(R.data.players) : []);
-    const rows = listFriends().filter((f) => f.uid !== me.uid && isOnline(f.uid) && roomOf(f.uid) !== R.code && !inRoom.has(f.uid));
+    const inRoom = new Set(R2.data && R2.data.players ? Object.keys(R2.data.players) : []);
+    const rows = listFriends().filter((f) => f.uid !== me.uid && isOnline(f.uid) && roomOf(f.uid) !== R2.code && !inRoom.has(f.uid));
     box.innerHTML = rows.length ? rows.map((f) => `<div class="frow"><span class="fdot on"></span><b>${esc19(f.name)}</b><button class="finvite" data-inv="${esc19(f.uid)}">\u062F\u0639\u0648\u0629</button></div>`).join("") : '<div class="muted" style="font-size:12px">\u0645\u0641\u064A\u0634 \u0635\u0627\u062D\u0628 \u0623\u0648\u0646\u0644\u0627\u064A\u0646 \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u0623\u0648\u0644 \u0645\u0627 \u064A\u062F\u062E\u0644 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627</div>';
     box.querySelectorAll("[data-inv]").forEach((b) => {
       b.onclick = () => {
-        if (!R.code) return toast("\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0623\u0648\u0644");
-        inviteFriend(b.getAttribute("data-inv"), R.code);
+        if (!R2.code) return toast("\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0623\u0648\u0644");
+        inviteFriend(b.getAttribute("data-inv"), R2.code);
         b.textContent = "\u0627\u062A\u0628\u0639\u062A\u062A \u2713";
         b.disabled = true;
         toast("\u0628\u0639\u062A\u0646\u0627\u0644\u0647 \u062F\u0639\u0648\u0629 \u0644\u0644\u063A\u0631\u0641\u0629");
@@ -11090,8 +11398,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     box.querySelectorAll("[data-inv]").forEach((b) => {
       b.onclick = () => {
-        if (!R.code) return toast("\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643");
-        inviteFriend(b.getAttribute("data-inv"), R.code);
+        if (!R2.code) return toast("\u0627\u0641\u062A\u062D \u063A\u0631\u0641\u0629 \u0627\u0644\u0623\u0648\u0644 \u0648\u0628\u0639\u062F\u064A\u0646 \u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643");
+        inviteFriend(b.getAttribute("data-inv"), R2.code);
         b.textContent = "\u0627\u062A\u0628\u0639\u062A\u062A \u2713";
         b.disabled = true;
         toast("\u0628\u0639\u062A\u0646\u0627\u0644\u0647 \u062F\u0639\u0648\u0629 \u0644\u0644\u063A\u0631\u0641\u0629");
@@ -11224,15 +11532,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       SOLO.destroy();
       SOLO = null;
     }
-    R.unsubs.forEach((f) => f());
-    R.unsubs = [];
-    if (R.voice) {
-      R.voice.stop();
-      R.voice = null;
+    R2.unsubs.forEach((f) => f());
+    R2.unsubs = [];
+    if (R2.voice) {
+      R2.voice.stop();
+      R2.voice = null;
     }
-    R.code = null;
-    R.data = null;
-    R.secret = null;
+    R2.code = null;
+    R2.data = null;
+    R2.secret = null;
     try {
       presenceSetRoom("");
     } catch (e) {
@@ -11306,59 +11614,59 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   }
   function openRoom(code) {
-    R.code = code;
+    R2.code = code;
     try {
       presenceSetRoom(code);
     } catch (e) {
     }
-    R.unsubs.forEach((f) => f());
-    R.unsubs = [];
+    R2.unsubs.forEach((f) => f());
+    R2.unsubs = [];
     const offRoom = net.subscribe(`${P2}/rooms/${code}`, (data) => {
       if (!data) {
         toast("\u0627\u0644\u063A\u0631\u0641\u0629 \u0627\u062A\u0642\u0641\u0644\u062A");
         leave();
         return;
       }
-      R.data = data;
+      R2.data = data;
       renderRoom();
       tickAuto();
     }, (s) => {
-      R.conn = s;
+      R2.conn = s;
       paintConn();
     });
     const offSecret = net.subscribe(`${P2}/rooms/${code}/secret/${me.uid}`, (s) => {
-      R.secret = s;
+      R2.secret = s;
       renderRoom();
     }, () => {
     });
-    R.unsubs.push(offRoom, offSecret);
+    R2.unsubs.push(offRoom, offSecret);
     renderRoom();
   }
   function leave() {
-    R.unsubs.forEach((f) => f());
-    R.unsubs = [];
-    if (R.voice) {
-      R.voice.stop();
-      R.voice = null;
+    R2.unsubs.forEach((f) => f());
+    R2.unsubs = [];
+    if (R2.voice) {
+      R2.voice.stop();
+      R2.voice = null;
     }
-    if (R.code && R.data && R.data.meta && R.data.meta.status === "lobby") {
-      net.remove(`${P2}/rooms/${R.code}/players/${me.uid}`).catch(() => {
+    if (R2.code && R2.data && R2.data.meta && R2.data.meta.status === "lobby") {
+      net.remove(`${P2}/rooms/${R2.code}/players/${me.uid}`).catch(() => {
       });
     }
-    R.code = null;
-    R.data = null;
-    R.secret = null;
+    R2.code = null;
+    R2.data = null;
+    R2.secret = null;
     history.replaceState(null, "", location.pathname);
     renderHome();
   }
   function paintConn() {
     const el = document.getElementById("conn");
     if (!el) return;
-    el.style.display = R.conn === "offline" ? "block" : "none";
+    el.style.display = R2.conn === "offline" ? "block" : "none";
   }
   var _lastAct = {};
   async function sendAct(type, payload = {}) {
-    if (!R.code) return;
+    if (!R2.code) return;
     const now = Date.now();
     const akey = type + ":" + JSON.stringify(payload || {});
     if (_lastAct[akey] && now - _lastAct[akey] < 400) return;
@@ -11366,16 +11674,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const seq = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
     const body = Object.assign({ type, ts: { ".sv": "timestamp" } }, payload);
     try {
-      await net.put(`${P2}/rooms/${R.code}/acts/${me.uid}/${seq}`, body);
+      await net.put(`${P2}/rooms/${R2.code}/acts/${me.uid}/${seq}`, body);
     } catch (e) {
       toast(e.message === "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" ? "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D \u0628\u0627\u0644\u062D\u0631\u0643\u0629 \u062F\u064A" : e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u0639\u062A");
     }
   }
   function chatMessages() {
     const out = [];
-    const A2 = R.data && R.data.acts || {};
+    const A2 = R2.data && R2.data.acts || {};
     const names = {};
-    for (const [uid, p] of Object.entries(R.data && R.data.players || {})) names[uid] = p && p.name || "\u0644\u0627\u0639\u0628";
+    for (const [uid, p] of Object.entries(R2.data && R2.data.players || {})) names[uid] = p && p.name || "\u0644\u0627\u0639\u0628";
     for (const uid of Object.keys(A2)) {
       const m = A2[uid] || {};
       for (const seq of Object.keys(m)) {
@@ -11387,28 +11695,28 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return out.slice(-30);
   }
   function renderRoom() {
-    if (!R.code || !R.data) return;
+    if (!R2.code || !R2.data) return;
     try {
       HOME3D && HOME3D.pause && HOME3D.pause();
     } catch (e) {
     }
-    const code = R.code;
+    const code = R2.code;
     const players = playersList();
-    const isHost = R.data.meta.host === me.uid;
+    const isHost = R2.data.meta.host === me.uid;
     const gid = currentGameId();
     const mod = gid ? gameById(gid) : null;
     const inGame = started() && mod;
     if (inGame && mod.meta.dataKey && !get(mod.meta.dataKey)) {
       need([mod.meta.dataKey]).then(() => renderRoom()).catch((e) => toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u062D\u0645\u0651\u0644 \u0627\u0644\u0645\u062D\u062A\u0648\u0649"));
     }
-    const voiceBtn = R.voice && R.voice.active ? `<button id="mic" class="${R.voice.muted ? "" : "primary"}">${R.voice.muted ? "\u{1F507} \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644" : "\u{1F3A4} \u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644"}</button>` : `<button id="mic" class="ghost">\u{1F3A4} \u0646\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0646\u062A\u0643\u0644\u0645</button>`;
+    const voiceBtn = R2.voice && R2.voice.active ? `<button id="mic" class="${R2.voice.muted ? "" : "primary"}">${R2.voice.muted ? "\u{1F507} \u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0642\u0641\u0648\u0644" : "\u{1F3A4} \u0627\u0644\u0645\u0627\u064A\u0643 \u0634\u063A\u0627\u0644"}</button>` : `<button id="mic" class="ghost">\u{1F3A4} \u0646\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643 \u0648\u0646\u062A\u0643\u0644\u0645</button>`;
     try {
       for (const p of players) if (p.uid !== me.uid && p.name) addFriend(p.uid, p.name);
     } catch (e) {
     }
     const chips = players.map((p) => {
-      const speaking = R.voice && R.voice.speaking && R.voice.speaking.has(p.uid);
-      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? '<span class="cr">\u{1F50A}</span>' : ""}<span class="nm">${esc19(p.name)}</span>${p.uid === R.data.meta.host ? '<span class="cr">\u{1F451}</span>' : ""}</div>`;
+      const speaking = R2.voice && R2.voice.speaking && R2.voice.speaking.has(p.uid);
+      return `<div class="chip ${p.uid === me.uid ? "me" : ""}" ${speaking ? 'style="border-color:var(--green);color:var(--green)"' : ""}>${speaking ? '<span class="cr">\u{1F50A}</span>' : ""}<span class="nm">${esc19(p.name)}</span>${p.uid === R2.data.meta.host ? '<span class="cr">\u{1F451}</span>' : ""}</div>`;
     }).join("");
     const invBox = `<div class="panel invcard" style="margin-top:8px"><div class="sorow"><b>\u0627\u0639\u0632\u0645 \u0635\u0627\u062D\u0628\u0643</b><span class="muted">${esc19(code)}</span></div><div id="invlist"></div></div>`;
     app.innerHTML = `
@@ -11427,7 +11735,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="panel chatpanel">
       <div class="chatlist" id="chatlist">${chatMessages().map((m) => `<div class="chatmsg ${m.uid === me.uid ? "me" : ""}"><b>${esc19(m.name)}</b>${esc19(m.text)}</div>`).join("") || '<div class="muted">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645 \u2014 \u0627\u0628\u062F\u0623 \u0625\u0646\u062A</div>'}</div>
       <div class="chatrow">
-        <input id="chatin" maxlength="200" placeholder="\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u0629\u2026" value="${esc19(R.ui.chatDraft || "")}">
+        <input id="chatin" maxlength="200" placeholder="\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u0629\u2026" value="${esc19(R2.ui.chatDraft || "")}">
         <button id="chatsend">\u0625\u0631\u0633\u0627\u0644</button>
       </div>
     </div>
@@ -11465,7 +11773,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (chList) chList.scrollTop = chList.scrollHeight;
     if (chIn) {
       chIn.oninput = () => {
-        R.ui.chatDraft = chIn.value;
+        R2.ui.chatDraft = chIn.value;
       };
       chIn.onkeydown = (e) => {
         if (e.key === "Enter") {
@@ -11479,19 +11787,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         const t = chIn.value.trim();
         if (!t) return;
         chIn.value = "";
-        R.ui.chatDraft = "";
+        R2.ui.chatDraft = "";
         sendAct("chat", { text: t });
       };
     }
     const gameEl = document.getElementById("game");
     if (inGame) {
       mod.render(gameEl, {
-        game: mod.derive(R.data, R.secret, me.uid),
+        game: mod.derive(R2.data, R2.secret, me.uid),
         me: me.uid,
         players,
-        secret: R.secret,
+        secret: R2.secret,
         act: (t, p) => sendAct(t, p),
-        ui: R.ui,
+        ui: R2.ui,
         rerender: renderRoom,
         toast,
         onNewGame: () => newGame()
@@ -11501,7 +11809,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   }
   function renderLobby(el, isHost, players) {
-    const sel = R.data.meta.gameId || "";
+    const sel = R2.data.meta.gameId || "";
     const cards = GAMES.map((g) => {
       const ok = players.length >= g.meta.min && players.length <= g.meta.max;
       return `<div class="gcard ${sel === g.meta.id ? "sel" : ""}" data-pick="${g.meta.id}" ${isHost ? "" : 'style="cursor:default"'}>
@@ -11523,7 +11831,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     el.querySelectorAll("[data-pick]").forEach((n) => {
       n.onclick = () => {
         if (!isHost) return toast("\u0627\u0644\u0647\u0648\u0633\u062A \u0647\u0648 \u0627\u0644\u0644\u0649 \u0628\u064A\u062E\u062A\u0627\u0631 \u0627\u0644\u0644\u0639\u0628\u0629");
-        net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { gameId: n.getAttribute("data-pick") })).catch(() => {
+        net.put(`${P2}/rooms/${R2.code}/meta`, Object.assign({}, R2.data.meta, { gameId: n.getAttribute("data-pick") })).catch(() => {
         });
       };
     });
@@ -11549,14 +11857,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
     }
     try {
-      await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "dealing", gameId: gid }));
+      await net.put(`${P2}/rooms/${R2.code}/meta`, Object.assign({}, R2.data.meta, { status: "dealing", gameId: gid }));
       const { act, secrets, hostInfo } = mod.deal(players, me.uid);
       for (const [uid, s] of Object.entries(secrets)) {
-        await net.put(`${P2}/rooms/${R.code}/secret/${uid}`, Object.assign({ v: 1 }, s));
+        await net.put(`${P2}/rooms/${R2.code}/secret/${uid}`, Object.assign({ v: 1 }, s));
       }
       await sendAct(act.type || "deal", Object.assign({ gameId: gid }, act));
-      await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "playing", gameId: gid }));
-      if (hostInfo) LS.set(`sohra.host.${R.code}`, hostInfo);
+      await net.put(`${P2}/rooms/${R2.code}/meta`, Object.assign({}, R2.data.meta, { status: "playing", gameId: gid }));
+      if (hostInfo) LS.set(`sohra.host.${R2.code}`, hostInfo);
     } catch (e) {
       toast(e.message || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0628\u062F\u0623");
     }
@@ -11564,7 +11872,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   async function newGame() {
     await sendAct("newGame", {});
     try {
-      await net.put(`${P2}/rooms/${R.code}/meta`, Object.assign({}, R.data.meta, { status: "lobby", gameId: "" }));
+      await net.put(`${P2}/rooms/${R2.code}/meta`, Object.assign({}, R2.data.meta, { status: "lobby", gameId: "" }));
     } catch (e) {
     }
   }
@@ -11572,20 +11880,20 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const gid = currentGameId();
     const mod = gid ? gameById(gid) : null;
     if (!mod || !mod.auto || !started()) return;
-    const st = mod.derive(R.data, R.secret, me.uid);
-    const hostInfo = LS.get(`sohra.host.${R.code}`) || null;
-    const next = mod.auto(st, { me: me.uid, isHost: R.data.meta.host === me.uid, hostInfo, secret: R.secret });
+    const st = mod.derive(R2.data, R2.secret, me.uid);
+    const hostInfo = LS.get(`sohra.host.${R2.code}`) || null;
+    const next = mod.auto(st, { me: me.uid, isHost: R2.data.meta.host === me.uid, hostInfo, secret: R2.secret });
     if (!next) return;
-    const key = `${R.code}:${next.type}:${st.phase}`;
-    const last = R.sent.get(key) || 0;
+    const key = `${R2.code}:${next.type}:${st.phase}`;
+    const last = R2.sent.get(key) || 0;
     if (Date.now() - last < 2500) return;
-    R.sent.set(key, Date.now());
+    R2.sent.set(key, Date.now());
     sendAct(next.type, next.payload || {});
   }
   async function toggleMic() {
-    if (!R.voice) R.voice = new Voice({ net, code: R.code, me: me.uid, players: () => playersList(), onChange: () => renderRoom(), toast });
+    if (!R2.voice) R2.voice = new Voice({ net, code: R2.code, me: me.uid, players: () => playersList(), onChange: () => renderRoom(), toast });
     try {
-      await R.voice.toggle();
+      await R2.voice.toggle();
     } catch (e) {
       toast(e && e.name === "NotAllowedError" ? "\u0644\u0627\u0632\u0645 \u062A\u0633\u0645\u062D \u0628\u0627\u0644\u0645\u0627\u064A\u0643 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D" : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0641\u062A\u062D \u0627\u0644\u0645\u0627\u064A\u0643");
     }
@@ -11614,7 +11922,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
         } catch (e) {
         }
         try {
-          if (R.code) wireInviteBox();
+          if (R2.code) wireInviteBox();
         } catch (e) {
         }
       });
@@ -11625,7 +11933,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
             const sig = listFriends().map((f) => f.uid + ":" + inviteFrom(f.uid)).join("|");
             if (sig !== invSig) {
               invSig = sig;
-              if (R.code) wireInviteBox();
+              if (R2.code) wireInviteBox();
               else refreshFriends();
             }
           } catch (e) {

@@ -294,6 +294,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .bz3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#080d18}
 .bz3dhost canvas{display:block;width:100%!important;height:auto!important}
 
+.sp3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#0b1120}
+.sp3dhost canvas{display:block;width:100%!important;height:auto!important}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -1622,10 +1625,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.fillStyle = "rgba(26,34,51,.45)";
     g.font = "bold 26px system-ui, sans-serif";
     g.fillText(`\u0643\u0627\u0631\u062A ${opts.no || 1}${opts.diff ? " \xB7 " + opts.diff : ""}`, W3 / 2, H3 - 46);
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
+    const tex2 = new THREE.CanvasTexture(cv);
+    tex2.colorSpace = THREE.SRGBColorSpace;
+    tex2.anisotropy = 4;
+    return tex2;
   }
   function cardBackTex(THREE) {
     const W3 = 256, H3 = 360;
@@ -1653,9 +1656,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("\u{1F3B4}", W3 / 2, H3 / 2);
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+    const tex2 = new THREE.CanvasTexture(cv);
+    tex2.colorSpace = THREE.SRGBColorSpace;
+    return tex2;
   }
   async function mountBakasa3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1738,9 +1741,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.color = o.color || "#c8892e";
       st.no = o.no || 1;
       st.diff = o.diff || "";
-      const tex = cardFaceTex(THREE, st);
+      const tex2 = cardFaceTex(THREE, st);
       faceMat.map.dispose();
-      faceMat.map = tex;
+      faceMat.map = tex2;
       faceMat.needsUpdate = true;
       st.anim = 0;
     }
@@ -1865,10 +1868,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const lh = size * 1.4;
     const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
+    const tex2 = new THREE.CanvasTexture(cv);
+    tex2.colorSpace = THREE.SRGBColorSpace;
+    tex2.anisotropy = 4;
+    return tex2;
   }
   async function mountBuzzy3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1937,9 +1940,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
       const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
-      const tex = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      const tex2 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
       t.userData.base.map.dispose();
-      t.userData.base.map = tex;
+      t.userData.base.map = tex2;
       t.userData.base.needsUpdate = true;
     }
     function setState(o = {}) {
@@ -1950,9 +1953,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.correct = o.correct == null ? -1 : o.correct;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const tex = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
+        const tex2 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
         scrMat.map.dispose();
-        scrMat.map = tex;
+        scrMat.map = tex2;
         scrMat.needsUpdate = true;
       }
       for (let i = 0; i < 4; i++) {
@@ -2037,6 +2040,294 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   var init_buzzy3d = __esm({
     "js/three/buzzy3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+    }
+  });
+
+  // js/three/sporcle3d.js
+  var sporcle3d_exports = {};
+  __export(sporcle3d_exports, {
+    mountSporcle3D: () => mountSporcle3D
+  });
+  function tex(THREE, o) {
+    const W3 = o.w || 512, H3 = o.h || 256;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, o.bg1 || "#243154");
+    grad.addColorStop(1, o.bg2 || "#131c30");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    if (o.border) {
+      g.strokeStyle = o.border;
+      g.lineWidth = 8;
+      g.strokeRect(4, 4, W3 - 8, H3 - 8);
+    }
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = o.color || "#eaf2ff";
+    const maxW = W3 - 56;
+    let size = o.size || 44;
+    const wrap = (t, f) => {
+      g.font = f;
+      const words = String(t || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w2 of words) {
+        const test = cur ? cur + " " + w2 : w2;
+        if (g.measureText(test).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w2;
+        } else cur = test;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    const maxLines = o.maxLines || 3;
+    while (lines.length > maxLines && size > 18) {
+      size -= 3;
+      lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.4;
+    const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    const t2 = new THREE.CanvasTexture(cv);
+    t2.colorSpace = THREE.SRGBColorSpace;
+    t2.anisotropy = 4;
+    return t2;
+  }
+  function chipTex(THREE, n, hot) {
+    const S = 256;
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = S;
+    const g = cv.getContext("2d");
+    g.clearRect(0, 0, S, S);
+    g.fillStyle = hot ? "#f3c25b" : "#c8402f";
+    g.beginPath();
+    g.arc(S / 2, S / 2, S / 2 - 4, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#f7f1e3";
+    g.lineWidth = 10;
+    g.beginPath();
+    g.arc(S / 2, S / 2, S / 2 - 26, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "#fff";
+    g.font = "bold 96px system-ui";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(String(n), S / 2, S / 2 + 4);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  async function mountSporcle3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "sp3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.9);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.6, 12] });
+    cam.fov = 44;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.15, 1.95);
+    cam.lookAt(0, 0.18, -0.05);
+    const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#4a2f18"), roughness: 0.4, metalness: 0.03, clearcoat: 0.6, clearcoatRoughness: 0.26, envMap: ENV, envMapIntensity: 0.7 });
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.07, 44), tableMat);
+    table.position.y = -0.035;
+    table.receiveShadow = QL !== "low";
+    scene.add(table);
+    const feltMat = new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, QL === "low" ? 128 : 256, "#3a2a52"), roughness: 0.92, metalness: 0, sheen: 0.6, sheenRoughness: 0.8, envMap: ENV, envMapIntensity: 0.35 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.012, 44), feltMat);
+    felt.position.y = 5e-3;
+    scene.add(felt);
+    const warm = new THREE.PointLight(16769200, 1.5, 4.6, 2);
+    warm.position.set(0, 1.5, 0.85);
+    scene.add(warm);
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.5, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.6, 0.045), scrMat);
+    screen.position.set(0, 0.86, -0.42);
+    screen.rotation.x = -0.2;
+    scene.add(screen);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.7, 0.03), new THREE.MeshStandardMaterial({ color: 659228, roughness: 0.45, metalness: 0.7, envMap: ENV, envMapIntensity: 0.7 }));
+    bezel.position.set(0, 0.86, -0.46);
+    bezel.rotation.x = -0.2;
+    scene.add(bezel);
+    const tileGeo = new THREE.BoxGeometry(0.8, 0.32, 0.045);
+    const tiles = [];
+    const pos = [[-0.43, 0.44], [0.43, 0.44], [-0.43, 0.06], [0.43, 0.06]];
+    for (let i = 0; i < 4; i++) {
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
+      const m = new THREE.Mesh(tileGeo, mat);
+      m.position.set(pos[i][0], pos[i][1], 0.03);
+      m.rotation.x = -0.32;
+      m.userData = { i, mat, on: false, glow: 0 };
+      m.castShadow = QL !== "low";
+      scene.add(m);
+      tiles.push(m);
+    }
+    const chips = [];
+    const chipGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.026, 26);
+    const chipEdge = new THREE.MeshPhysicalMaterial({ color: 12072234, roughness: 0.4, metalness: 0.1, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.6 });
+    for (let n = 1; n <= 10; n++) {
+      const topMat = new THREE.MeshPhysicalMaterial({ map: chipTex(THREE, n, false), roughness: 0.35, metalness: 0.15, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.8 });
+      const c = new THREE.Mesh(chipGeo, [chipEdge, topMat, topMat]);
+      const col = (n - 1) % 5, row = Math.floor((n - 1) / 5);
+      c.position.set(-0.52 + col * 0.26, -0.4, 0.1 + row * 0.26);
+      c.userData = { n, topMat, on: false, appear: 0, glow: 0 };
+      c.castShadow = QL !== "low";
+      c.visible = false;
+      scene.add(c);
+      chips.push(c);
+    }
+    const potMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#c9a24a"), roughness: 0.3, metalness: 0.9, envMap: ENV, envMapIntensity: 1.2 });
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24), potMat);
+    pot.position.set(0, 0.03, -0.16);
+    pot.visible = false;
+    scene.add(pot);
+    const st = { mode: "answer", maxBet: 10, myBet: 0, fps: 0 };
+    function paintTile(i, txt, mode) {
+      const t = tiles[i];
+      const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
+      const border = mode === "correct" ? "#4dffa8" : "#6f5cd0";
+      const nt = tex(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : "#eaf2ff" });
+      t.userData.mat.map.dispose();
+      t.userData.mat.map = nt;
+      t.userData.mat.needsUpdate = true;
+    }
+    function setState(o = {}) {
+      const qChanged = (o.q || "") !== st.q;
+      st.q = o.q || "";
+      st.opts = o.opts || [];
+      st.answered = !!o.answered;
+      st.correct = o.correct == null ? -1 : o.correct;
+      st.needBet = !!o.needBet;
+      st.myBet = o.myBet || 0;
+      st.maxBet = o.maxBet || 10;
+      st.phase = o.phase || "wait";
+      if (qChanged) {
+        const nt = tex(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
+        scrMat.map.dispose();
+        scrMat.map = nt;
+        scrMat.needsUpdate = true;
+      }
+      for (let i = 0; i < 4; i++) {
+        const txt = st.opts[i] || "";
+        const mode = st.answered ? i === st.correct ? "correct" : "idle" : txt ? "normal" : "idle";
+        paintTile(i, txt, mode);
+        tiles[i].userData.on = !!(txt && !st.answered && st.phase === "play");
+        tiles[i].visible = !st.needBet;
+      }
+      for (const c of chips) {
+        c.visible = st.needBet && c.userData.n <= st.maxBet;
+        c.userData.on = c.visible;
+      }
+      pot.visible = st.myBet > 0 || st.needBet;
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    function pick(ev, list) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(list.filter((m) => m.visible), false)[0];
+      return hit ? hit.object : null;
+    }
+    const onDown = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      const o = pick(ev, chips);
+      if (o && o.userData.on && opts.onBet) {
+        opts.onBet(o.userData.n);
+        return;
+      }
+      const t = pick(ev, tiles);
+      if (t && t.userData.on && opts.onPick) opts.onPick(t.userData.i);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function step(dt, now) {
+      for (const t of tiles) {
+        const target = t.userData.on ? 1 : 0;
+        t.userData.glow += (target - t.userData.glow) * Math.min(1, dt * 6);
+        t.position.z = 0.03 + t.userData.glow * 0.022;
+      }
+      for (const c of chips) {
+        const target = c.visible ? 1 : 0;
+        c.userData.appear += (target - c.userData.appear) * Math.min(1, dt * 7);
+        const s = Math.max(1e-3, c.userData.appear);
+        c.scale.setScalar(s);
+        c.position.y = -0.4 + c.userData.appear * 0.42;
+        c.rotation.y = (now - t0) / 2400;
+        const hot = st.myBet === c.userData.n ? 1 : 0;
+        c.userData.glow += (hot - c.userData.glow) * Math.min(1, dt * 6);
+        c.position.y += c.userData.glow * 0.03;
+      }
+      screen.rotation.y = Math.sin((now - t0) / 3400) * 0.018;
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt, now);
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState(opts);
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var init_sporcle3d = __esm({
+    "js/three/sporcle3d.js"() {
       init_three_loader();
       init_kit();
       init_mats();
@@ -7132,6 +7423,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     return deck;
   };
+  var SP3 = { failed: false, api: null, pending: false, ctx: null, game: null, el: null };
   var meta8 = {
     id: "sporcle",
     name: "Sporcle Party",
@@ -7303,6 +7595,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="chips">${chips}</div>
     ${catChips}
     <div class="turnbar ${needBet || !answered ? "you" : ""}">${status}</div>
+    ${!SP3.failed ? '<div class="sp3dhost"></div>' : ""}
     ${q && game.phase !== "ended" ? `<div class="qcard"><div class="muted">${game.qno} / ${game.rounds}</div><div class="qtext">${esc9(q.q)}</div></div><div class="qopts">${opts}</div>` : ""}
     ${betBtns}
     ${betted ? `<div class="muted center">\u0631\u0647\u0627\u0646\u0643: ${game.myBet} \u0646\u0642\u0637\u0629</div>` : ""}
@@ -7321,6 +7614,59 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#sp-again");
     if (again) again.onclick = () => ctx.onNewGame();
+    SP3.ctx = ctx;
+    SP3.game = game;
+    SP3.el = el;
+    const host = el.querySelector(".sp3dhost");
+    if (SP3.failed || !host) return;
+    const view = {
+      q: q ? q.q : "",
+      opts: q ? q.a.slice() : [],
+      answered,
+      correct: game.last && q ? q.a.indexOf(game.last.answer) : -1,
+      needBet,
+      myBet: game.myBet || 0,
+      maxBet: game.maxBet || 10,
+      phase: game.phase
+    };
+    if (!SP3.api) {
+      if (!SP3.pending) {
+        SP3.pending = true;
+        Promise.resolve().then(() => (init_sporcle3d(), sporcle3d_exports)).then((m) => m.mountSporcle3D(host, {
+          ...view,
+          onPick: (i) => {
+            const g = SP3.game;
+            if (!g || !SP3.ctx) return;
+            if (g.phase !== "play" || g.myPick != null) return;
+            SP3.ctx.act("answer", { pick: i });
+          },
+          onBet: (n) => {
+            const g = SP3.game;
+            if (!g || !SP3.ctx) return;
+            if (g.phase !== "play" || g.myPick == null || g.myBet != null) return;
+            SP3.ctx.act("bet", { n });
+          }
+        })).then((api) => {
+          SP3.api = api;
+          SP3.pending = false;
+          if (SP3.el && SP3.ctx) render8(SP3.el, SP3.ctx);
+        }).catch((e) => {
+          SP3.failed = true;
+          SP3.pending = false;
+          try {
+            window.__sp3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
+            render8(el, ctx);
+          } catch (e2) {
+          }
+        });
+      }
+      return;
+    }
+    SP3.api.attach(host);
+    SP3.api.setState(view);
   }
   function bot8(st, ctx) {
     if (!st.started || st.phase !== "play") return null;

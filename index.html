@@ -2768,12 +2768,17 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     btnBase.position.set(0, 0.04, 0.3);
     btnBase.receiveShadow = QL !== "low";
     scene.add(btnBase);
-    const capMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 512, text: "\u062F\u0648\u0633", size: 96, border: "#ffffff", bg1: "#3ecf8e", bg2: "#1d7a52", round: true }), roughness: 0.32, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.2, emissive: 866854, emissiveIntensity: 0.5, envMap: ENV, envMapIntensity: 0.8 });
+    const capMat = new THREE.MeshPhysicalMaterial({ color: 4116366, roughness: 0.32, metalness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.2, emissive: 866854, emissiveIntensity: 0.5, envMap: ENV, envMapIntensity: 0.8 });
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.14, 34), capMat);
     cap.position.set(0, 0.15, 0.3);
     cap.castShadow = QL !== "low";
     cap.userData = { kind: "tap", glow: 0, down: 0 };
     scene.add(cap);
+    const lblMat = new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 220, text: "\u062F\u0648\u0633", size: 96, border: "#ffffff", maxLines: 1, bg1: "#2b2358", bg2: "#141029" }), roughness: 0.34, metalness: 0.15, emissive: 1183274, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
+    const lbl = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.32, 0.03), lblMat);
+    lbl.position.set(0, 0.5, 0.22);
+    lbl.rotation.x = -0.3;
+    scene.add(lbl);
     const dialGroup = new THREE.Group();
     const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 40), new THREE.MeshPhysicalMaterial({ map: tex3(THREE, { w: 512, h: 512, text: "\u0663 \u062B\u0648\u0627\u0646\u0649", size: 54, border: "#b9a6ff", bg1: "#1a2340", bg2: "#0c1224", round: true }), roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.8 }));
     dial.position.set(0, 0.05, 0.3);
@@ -2837,6 +2842,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     function showOnly(which) {
       st.mode = which;
       cap.visible = which === "button";
+      lbl.visible = which === "button";
       btnBase.visible = which === "button";
       dialGroup.visible = which === "dial";
       gridGroup.visible = which === "grid";
@@ -2853,11 +2859,14 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       scrMat.needsUpdate = true;
     }
     function setButton(label, tone) {
-      const bg = tone === "go" ? ["#3ecf8e", "#1d7a52"] : tone === "wait" ? ["#39405a", "#1b2033"] : ["#4a3aa0", "#241a4e"];
-      const nt = tex3(THREE, { w: 512, h: 512, text: label || "\u062F\u0648\u0633", size: 88, border: "#ffffff", bg1: bg[0], bg2: bg[1], round: true });
-      capMat.map.dispose();
-      capMat.map = nt;
-      capMat.needsUpdate = true;
+      const col = tone === "go" ? 4116366 : tone === "wait" ? 3752026 : 8019184;
+      const emi = tone === "go" ? 866854 : tone === "wait" ? 1317418 : 2760542;
+      capMat.color.setHex(col);
+      capMat.emissive.setHex(emi);
+      const nt = tex3(THREE, { w: 512, h: 220, text: label || "\u062F\u0648\u0633", size: label && label.length > 3 ? 62 : 96, border: "#ffffff", maxLines: 1, bg1: tone === "go" ? "#1d6b46" : tone === "wait" ? "#252c42" : "#2b2358", bg2: "#0f0c20" });
+      lblMat.map.dispose();
+      lblMat.map = nt;
+      lblMat.needsUpdate = true;
     }
     function setCells(labels, tone) {
       for (let i = 0; i < 9; i++) {

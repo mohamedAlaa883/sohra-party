@@ -1888,10 +1888,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 527640, fog: [4.2, 11] });
-    cam.fov = 46;
+    cam.fov = 44;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 0.95, 1.9);
-    cam.lookAt(0, 0.18, -0.1);
+    cam.position.set(0, 0.9, 1.62);
+    cam.lookAt(0, 0.2, -0.05);
     const floorMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#2a3446"), roughness: 0.34, metalness: 0.8, envMap: ENV, envMapIntensity: 1 });
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.08, 40), floorMat);
     floor.position.y = -0.04;
@@ -1920,8 +1920,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     frame.rotation.x = -0.16;
     scene.add(frame);
     const tiles = [];
-    const tileGeo = new THREE.BoxGeometry(0.66, 0.3, 0.05);
-    const pos = [[-0.36, 0.44], [0.36, 0.44], [-0.36, 0.06], [0.36, 0.06]];
+    const tileGeo = new THREE.BoxGeometry(0.78, 0.34, 0.05);
+    const pos = [[-0.42, 0.44], [0.42, 0.44], [-0.42, 0.05], [0.42, 0.05]];
     for (let i = 0; i < 4; i++) {
       const mat = new THREE.MeshPhysicalMaterial({ map: textTex(THREE, { w: 512, h: 232, text: "", size: 40, maxLines: 3, bg1: "#243154", bg2: "#16203a", border: "#4a6ea8" }), roughness: 0.34, metalness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25, envMap: ENV, envMapIntensity: 0.85 });
       const m = new THREE.Mesh(tileGeo, mat);
@@ -1937,7 +1937,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
       const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
-      const tex = textTex(THREE, { w: 512, h: 232, text: txt, size: 40, maxLines: 3, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      const tex = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
       t.userData.base.map.dispose();
       t.userData.base.map = tex;
       t.userData.base.needsUpdate = true;

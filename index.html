@@ -288,6 +288,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .g3hud{position:absolute;top:8px;inset-inline-start:10px;font:800 22px/1 system-ui;color:#eaf6ff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 .g3hud.dead{color:#ff8a94;font-size:15px}
 
+.bk3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#141a26}
+.bk3dhost canvas{display:block;width:100%!important;height:auto!important}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -1558,6 +1561,253 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       PD = 0.32;
       SPEED0 = 2.6;
       SPAWN = -19;
+    }
+  });
+
+  // js/three/bakasa3d.js
+  var bakasa3d_exports = {};
+  __export(bakasa3d_exports, {
+    mountBakasa3D: () => mountBakasa3D
+  });
+  function cardFaceTex(THREE, opts) {
+    const W3 = 512, H3 = 720;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#f7f3ea";
+    g.fillRect(0, 0, W3, H3);
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, "#efe7d6");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    g.fillStyle = opts.color || "#c8892e";
+    g.fillRect(0, 0, W3, 96);
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#fff";
+    g.font = "bold 40px system-ui, sans-serif";
+    g.fillText(opts.catName || "\u0628\u064F\u0643\u0627\u0633\u0629", W3 / 2, 50);
+    g.fillStyle = "#1a2233";
+    const maxW = W3 - 90;
+    let size = 46;
+    const wrap = (text, font) => {
+      g.font = font;
+      const words = String(text || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w of words) {
+        const t = cur ? cur + " " + w : w;
+        if (g.measureText(t).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w;
+        } else cur = t;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(opts.text || "\u2014", "bold " + size + "px system-ui, sans-serif");
+    while (lines.length > 7 && size > 26) {
+      size -= 4;
+      lines = wrap(opts.text || "\u2014", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.45;
+    const startY = H3 / 2 - (lines.length - 1) * lh / 2 + 10;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, startY + i * lh));
+    g.fillStyle = "rgba(26,34,51,.45)";
+    g.font = "bold 26px system-ui, sans-serif";
+    g.fillText(`\u0643\u0627\u0631\u062A ${opts.no || 1}${opts.diff ? " \xB7 " + opts.diff : ""}`, W3 / 2, H3 - 46);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function cardBackTex(THREE) {
+    const W3 = 256, H3 = 360;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#1d2b4a";
+    g.fillRect(0, 0, W3, H3);
+    g.strokeStyle = "#f3c25b";
+    g.lineWidth = 6;
+    g.strokeRect(14, 14, W3 - 28, H3 - 28);
+    g.globalAlpha = 0.28;
+    g.strokeStyle = "#f3c25b";
+    g.lineWidth = 2;
+    for (let i = -H3; i < W3; i += 18) {
+      g.beginPath();
+      g.moveTo(i, 0);
+      g.lineTo(i + H3, H3);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = "#f3c25b";
+    g.font = "bold 64px system-ui";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("\u{1F3B4}", W3 / 2, H3 / 2);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  async function mountBakasa3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "bk3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.74);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 1317414, fog: [3.4, 8] });
+    cam.fov = 40;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.28, 1.62);
+    cam.lookAt(0, 0.06, 0);
+    const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#5a3a1e"), roughness: 0.42, metalness: 0.02, clearcoat: 0.55, clearcoatRoughness: 0.28, envMap: ENV, envMapIntensity: 0.7 });
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.06, 44), tableMat);
+    top.position.y = -0.03;
+    top.receiveShadow = QL !== "low";
+    scene.add(top);
+    const feltMat = new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, QL === "low" ? 128 : 256, "#2e4a3c"), roughness: 0.92, metalness: 0, sheen: 0.6, sheenRoughness: 0.8, envMap: ENV, envMapIntensity: 0.35 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.012, 44), feltMat);
+    felt.position.y = 4e-3;
+    felt.receiveShadow = QL !== "low";
+    scene.add(felt);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.035, 10, 44), tableMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 5e-3;
+    scene.add(rim);
+    const warm = new THREE.PointLight(16770744, 1.5, 4.5, 2);
+    warm.position.set(0, 1.5, 0.9);
+    scene.add(warm);
+    const backTex = cardBackTex(THREE);
+    const backMat = new THREE.MeshPhysicalMaterial({ map: backTex, roughness: 0.5, metalness: 0.02, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.5 });
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 15920352, roughness: 0.85 });
+    const deck = new THREE.Group();
+    const DECKN = QL === "low" ? 8 : 14;
+    for (let i = 0; i < DECKN; i++) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, CT), [edgeMat, edgeMat, edgeMat, edgeMat, backMat, backMat]);
+      c.rotation.x = -Math.PI / 2;
+      c.position.set(0, 0.012 + i * (CT + 6e-4), 0);
+      c.castShadow = QL !== "low";
+      deck.add(c);
+    }
+    deck.position.set(-0.66, 0.02, 0.1);
+    deck.rotation.y = 0.16;
+    scene.add(deck);
+    let faceMat = new THREE.MeshPhysicalMaterial({ map: cardFaceTex(THREE, opts), roughness: 0.48, metalness: 0.02, clearcoat: 0.45, clearcoatRoughness: 0.3, envMap: ENV, envMapIntensity: 0.55 });
+    const card = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, CT), [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, backMat]);
+    card.castShadow = QL !== "low";
+    card.position.set(0.18, 0.2, 0.06);
+    card.rotation.set(-Math.PI / 2 + 0.16, 0, 0);
+    scene.add(card);
+    const shadowTex = (() => {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 128;
+      const g = cv.getContext("2d");
+      const rg = g.createRadialGradient(64, 64, 6, 64, 64, 62);
+      rg.addColorStop(0, "rgba(0,0,0,.42)");
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(cv);
+    })();
+    const soft = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.3), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.75 }));
+    soft.rotation.x = -Math.PI / 2;
+    soft.position.set(0.18, 0.012, 0.06);
+    scene.add(soft);
+    const st = { text: "", catName: "", color: "#c8892e", no: 1, diff: "", anim: 1, fps: 0 };
+    function setCard(o) {
+      st.text = o.text || "";
+      st.catName = o.catName || "";
+      st.color = o.color || "#c8892e";
+      st.no = o.no || 1;
+      st.diff = o.diff || "";
+      const tex = cardFaceTex(THREE, st);
+      faceMat.map.dispose();
+      faceMat.map = tex;
+      faceMat.needsUpdate = true;
+      st.anim = 0;
+    }
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function step(dt, now) {
+      if (st.anim < 1) {
+        st.anim = Math.min(1, st.anim + dt * 2.2);
+        const k = st.anim;
+        const e = 1 - Math.pow(1 - k, 3);
+        card.position.x = -0.66 + (0.18 + 0.66) * e;
+        card.position.y = 0.06 + Math.sin(Math.PI * k) * 0.34;
+        card.position.z = 0.1 + (0.06 - 0.1) * e;
+        card.rotation.y = (1 - e) * 0.5;
+      }
+      card.rotation.z = Math.sin((now - t0) / 1400) * 0.012;
+      soft.material.opacity = 0.45 + 0.3 * Math.min(1, st.anim);
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt, now);
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    attach(host);
+    return { attach, setCard, dispose, canvas, st };
+  }
+  var CW, CH, CT;
+  var init_bakasa3d = __esm({
+    "js/three/bakasa3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+      CW = 0.62;
+      CH = 0.88;
+      CT = 8e-3;
     }
   });
 
@@ -6062,6 +6312,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ]
   };
   var TARGET = 5;
+  var B3 = { failed: false, api: null, pending: false, ctx: null, game: null, el: null };
   var shuffledIdx = (list, rng) => {
     const idx2 = list.map((c) => allCards().indexOf(c)).filter((i) => i >= 0);
     for (let i = idx2.length - 1; i > 0; i--) {
@@ -6212,6 +6463,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="turnbar ${myTurn ? "you" : ""}">${status}</div>
     ${modeChips}
     ${catChips}
+    ${!B3.failed ? '<div class="bk3dhost"></div>' : ""}
     <div class="bkcard">
       <div class="muted">\u0643\u0627\u0631\u062A ${game.cardNo || 1}${game.cardCat ? ` \xB7 ${game.cardCat.emoji} ${esc7(game.cardCat.name)}` : ""} \xB7 ${DIFF[game.cardDiff] || ""}</div>
       <div class="bktxt">${esc7(game.card || "\u2014")}</div>
@@ -6229,6 +6481,47 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     modeOf(game.mode).bind(el, { me: me2, act });
     const b = (id) => el.querySelector(id);
     if (b("#bk-again")) b("#bk-again").onclick = () => ctx.onNewGame();
+    B3.ctx = ctx;
+    B3.game = game;
+    B3.el = el;
+    const host = el.querySelector(".bk3dhost");
+    if (B3.failed || !host) return;
+    const face = {
+      text: game.card || "",
+      catName: game.cardCat && game.cardCat.name || "",
+      color: game.cardCat && game.cardCat.color || "#c8892e",
+      no: game.cardNo || 1,
+      diff: typeof DIFF !== "undefined" && DIFF[game.cardDiff] || ""
+    };
+    if (!B3.api) {
+      if (!B3.pending) {
+        B3.pending = true;
+        Promise.resolve().then(() => (init_bakasa3d(), bakasa3d_exports)).then((m) => m.mountBakasa3D(host, face)).then((api) => {
+          B3.api = api;
+          B3.pending = false;
+          B3.lastKey = "";
+          if (B3.el && B3.ctx) render6(B3.el, B3.ctx);
+        }).catch((e) => {
+          B3.failed = true;
+          B3.pending = false;
+          try {
+            window.__b3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
+            render6(el, ctx);
+          } catch (e2) {
+          }
+        });
+      }
+      return;
+    }
+    B3.api.attach(host);
+    const key = face.text + "|" + face.no;
+    if (key !== B3.lastKey) {
+      B3.lastKey = key;
+      B3.api.setCard(face);
+    }
   }
   function bot6(st, ctx) {
     if (!st.started || st.phase !== "play") return null;

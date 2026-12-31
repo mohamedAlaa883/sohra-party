@@ -2340,7 +2340,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   // js/three/trivia3d.js
   var trivia3d_exports = {};
   __export(trivia3d_exports, {
-    mountSporcle3D: () => mountSporcle3D2
+    mountTrivia3D: () => mountTrivia3D
   });
   function tex2(THREE, o) {
     const W3 = o.w || 512, H3 = o.h || 256;
@@ -2417,7 +2417,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
-  async function mountSporcle3D2(host, opts = {}) {
+  async function mountTrivia3D(host, opts = {}) {
     const THREE = await loadThree();
     const canvas = document.createElement("canvas");
     canvas.className = "sp3d-canvas";

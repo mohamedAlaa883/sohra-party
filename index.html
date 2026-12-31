@@ -1627,10 +1627,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.fillStyle = "rgba(26,34,51,.45)";
     g.font = "bold 26px system-ui, sans-serif";
     g.fillText(`\u0643\u0627\u0631\u062A ${opts.no || 1}${opts.diff ? " \xB7 " + opts.diff : ""}`, W3 / 2, H3 - 46);
-    const tex4 = new THREE.CanvasTexture(cv);
-    tex4.colorSpace = THREE.SRGBColorSpace;
-    tex4.anisotropy = 4;
-    return tex4;
+    const tex5 = new THREE.CanvasTexture(cv);
+    tex5.colorSpace = THREE.SRGBColorSpace;
+    tex5.anisotropy = 4;
+    return tex5;
   }
   function cardBackTex(THREE) {
     const W3 = 256, H3 = 360;
@@ -1658,9 +1658,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("\u{1F3B4}", W3 / 2, H3 / 2);
-    const tex4 = new THREE.CanvasTexture(cv);
-    tex4.colorSpace = THREE.SRGBColorSpace;
-    return tex4;
+    const tex5 = new THREE.CanvasTexture(cv);
+    tex5.colorSpace = THREE.SRGBColorSpace;
+    return tex5;
   }
   async function mountBakasa3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1743,9 +1743,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.color = o.color || "#c8892e";
       st.no = o.no || 1;
       st.diff = o.diff || "";
-      const tex4 = cardFaceTex(THREE, st);
+      const tex5 = cardFaceTex(THREE, st);
       faceMat.map.dispose();
-      faceMat.map = tex4;
+      faceMat.map = tex5;
       faceMat.needsUpdate = true;
       st.anim = 0;
     }
@@ -1870,10 +1870,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const lh = size * 1.4;
     const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
-    const tex4 = new THREE.CanvasTexture(cv);
-    tex4.colorSpace = THREE.SRGBColorSpace;
-    tex4.anisotropy = 4;
-    return tex4;
+    const tex5 = new THREE.CanvasTexture(cv);
+    tex5.colorSpace = THREE.SRGBColorSpace;
+    tex5.anisotropy = 4;
+    return tex5;
   }
   async function mountBuzzy3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1942,9 +1942,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
       const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
-      const tex4 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      const tex5 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
       t.userData.base.map.dispose();
-      t.userData.base.map = tex4;
+      t.userData.base.map = tex5;
       t.userData.base.needsUpdate = true;
     }
     function setState(o = {}) {
@@ -1955,9 +1955,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.correct = o.correct == null ? -1 : o.correct;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const tex4 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
+        const tex5 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
         scrMat.map.dispose();
-        scrMat.map = tex4;
+        scrMat.map = tex5;
         scrMat.needsUpdate = true;
       }
       for (let i = 0; i < 4; i++) {
@@ -4709,6 +4709,264 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       G = 9.8;
       PZ = 1.43;
       AIZ = -1.43;
+    }
+  });
+
+  // js/three/buzzed3d.js
+  var buzzed3d_exports = {};
+  __export(buzzed3d_exports, {
+    mountBuzzed3D: () => mountBuzzed3D
+  });
+  function tex4(THREE, o) {
+    const W3 = o.w || 512, H3 = o.h || 256;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, o.bg1 || "#243154");
+    grad.addColorStop(1, o.bg2 || "#131c30");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    if (o.border) {
+      g.strokeStyle = o.border;
+      g.lineWidth = 8;
+      g.strokeRect(4, 4, W3 - 8, H3 - 8);
+    }
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = o.color || "#eaf2ff";
+    const maxW = W3 - 56;
+    let size = o.size || 44;
+    const wrap = (t, f) => {
+      g.font = f;
+      const words = String(t || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w2 of words) {
+        const test = cur ? cur + " " + w2 : w2;
+        if (g.measureText(test).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w2;
+        } else cur = test;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    const maxLines = o.maxLines || 3;
+    while (lines.length > maxLines && size > 18) {
+      size -= 3;
+      lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.4;
+    const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    const t2 = new THREE.CanvasTexture(cv);
+    t2.colorSpace = THREE.SRGBColorSpace;
+    t2.anisotropy = 4;
+    return t2;
+  }
+  async function mountBuzzed3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "wz3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.9);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.6, 12] });
+    cam.fov = 47;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.33, 2.26);
+    cam.lookAt(0, 0.33, -0.12);
+    const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#4a2f18"), roughness: 0.4, metalness: 0.03, clearcoat: 0.6, clearcoatRoughness: 0.26, envMap: ENV, envMapIntensity: 0.7 });
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.07, 44), tableMat);
+    table.position.y = -0.035;
+    table.receiveShadow = QL !== "low";
+    scene.add(table);
+    const feltMat = new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, QL === "low" ? 128 : 256, "#3a2a52"), roughness: 0.92, metalness: 0, sheen: 0.6, sheenRoughness: 0.8, envMap: ENV, envMapIntensity: 0.35 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.012, 44), feltMat);
+    felt.position.y = 5e-3;
+    scene.add(felt);
+    const warm = new THREE.PointLight(16769200, 1.55, 4.8, 2);
+    warm.position.set(0, 1.55, 0.9);
+    scene.add(warm);
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 768, h: 320, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.6, 0.045), scrMat);
+    screen.position.set(0, 0.92, -0.44);
+    screen.rotation.x = -0.2;
+    scene.add(screen);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.7, 0.03), new THREE.MeshStandardMaterial({ color: 659228, roughness: 0.45, metalness: 0.7, envMap: ENV, envMapIntensity: 0.7 }));
+    bezel.position.set(0, 0.92, -0.48);
+    bezel.rotation.x = -0.2;
+    scene.add(bezel);
+    const baseMat = new THREE.MeshPhysicalMaterial({ color: 1778752, roughness: 0.4, metalness: 0.55, clearcoat: 0.5, envMap: ENV, envMapIntensity: 0.7 });
+    const buzBase = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.07, 36), baseMat);
+    buzBase.position.set(0, 0.04, 0.28);
+    buzBase.receiveShadow = QL !== "low";
+    scene.add(buzBase);
+    const buzMat = new THREE.MeshPhysicalMaterial({ color: 14235695, roughness: 0.3, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15, emissive: 3804426, emissiveIntensity: 0.6, envMap: ENV, envMapIntensity: 0.9 });
+    const buz = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.16, 36), buzMat);
+    buz.position.set(0, 0.16, 0.28);
+    buz.castShadow = QL !== "low";
+    buz.userData = { kind: "buzz", glow: 0 };
+    scene.add(buz);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 10, 40), new THREE.MeshPhysicalMaterial({ color: 15975003, roughness: 0.3, metalness: 0.85, envMap: ENV, envMapIntensity: 1.1 }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, 0.24, 0.28);
+    scene.add(ring);
+    const lblMat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { w: 512, h: 200, text: "\u062F\u0648\u0633!", size: 92, border: "#ffffff", maxLines: 1, bg1: "#5a1d1d", bg2: "#240a0a" }), roughness: 0.34, metalness: 0.15, emissive: 2755339, emissiveIntensity: 0.5, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
+    const lbl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.28, 0.03), lblMat);
+    lbl.position.set(0, 0.52, 0.24);
+    lbl.rotation.x = -0.3;
+    scene.add(lbl);
+    const tileGeo = new THREE.BoxGeometry(0.8, 0.32, 0.045);
+    const tiles = [];
+    const pos = [[-0.43, 0.44], [0.43, 0.44], [-0.43, 0.06], [0.43, 0.06]];
+    for (let i = 0; i < 4; i++) {
+      const mat = new THREE.MeshPhysicalMaterial({ map: tex4(THREE, { text: "", size: 46, maxLines: 2 }), roughness: 0.34, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.85 });
+      const m = new THREE.Mesh(tileGeo, mat);
+      m.position.set(pos[i][0], pos[i][1], 0.03);
+      m.rotation.x = -0.32;
+      m.userData = { i, mat, on: false, glow: 0 };
+      m.castShadow = QL !== "low";
+      scene.add(m);
+      tiles.push(m);
+    }
+    const st = { mode: "buzz", canBuzz: false, fps: 0 };
+    function paintTile(i, txt, mode) {
+      const t = tiles[i];
+      const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "idle" ? ["#161d2e", "#0b101c"] : ["#2a2250", "#171029"];
+      const border = mode === "correct" ? "#4dffa8" : "#6f5cd0";
+      const nt = tex4(THREE, { text: txt, size: 46, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#6b7794" : "#eaf2ff" });
+      t.userData.mat.map.dispose();
+      t.userData.mat.map = nt;
+      t.userData.mat.needsUpdate = true;
+    }
+    function setState(o = {}) {
+      const qChanged = (o.q || "") !== st.q;
+      st.q = o.q || "";
+      st.opts = o.opts || [];
+      st.answered = !!o.answered;
+      st.correct = o.correct == null ? -1 : o.correct;
+      st.myPick = o.myPick == null ? -1 : o.myPick;
+      st.mode = o.mode || "buzz";
+      st.canBuzz = !!o.canBuzz;
+      st.phase = o.phase || "wait";
+      if (qChanged) {
+        const nt = tex4(THREE, { w: 768, h: 320, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#7b5cff", maxLines: 3, bg1: "#221b46", bg2: "#0d0a1e" });
+        scrMat.map.dispose();
+        scrMat.map = nt;
+        scrMat.needsUpdate = true;
+      }
+      const answerMode = st.mode === "answer";
+      buz.visible = !answerMode;
+      ring.visible = !answerMode;
+      buzBase.visible = !answerMode;
+      lbl.visible = !answerMode;
+      for (let i = 0; i < 4; i++) {
+        const txt = st.opts[i] || "";
+        const mode = st.answered ? i === st.correct ? "correct" : "idle" : txt ? "normal" : "idle";
+        paintTile(i, txt, mode);
+        tiles[i].userData.on = !!(answerMode && txt && !st.answered);
+        tiles[i].visible = answerMode;
+      }
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    function pick(ev, list) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(list.filter((m) => m.visible), false)[0];
+      return hit ? hit.object : null;
+    }
+    const onDown = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (buz.visible) {
+        const o = pick(ev, [buz, ring]);
+        if (o && st.canBuzz && opts.onBuzz) {
+          st.press = 1;
+          opts.onBuzz();
+          return;
+        }
+      }
+      const t = pick(ev, tiles);
+      if (t && t.userData.on && opts.onPick) opts.onPick(t.userData.i);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      const pulse = st.canBuzz ? 0.5 + 0.5 * Math.sin((now - t0) / 260) : 0;
+      buzMat.emissiveIntensity = 0.4 + pulse * 0.9;
+      buz.position.y = 0.16 + pulse * 0.012;
+      ring.position.y = 0.24 + pulse * 0.012;
+      for (const t of tiles) {
+        const target = t.userData.on ? 1 : 0;
+        t.userData.glow += (target - t.userData.glow) * Math.min(1, dt * 6);
+        t.position.z = 0.03 + t.userData.glow * 0.022;
+      }
+      screen.rotation.y = Math.sin((now - t0) / 3400) * 0.016;
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState(opts);
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var init_buzzed3d = __esm({
+    "js/three/buzzed3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
     }
   });
 
@@ -11977,6 +12235,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var allQ4 = () => normQs(D6().questions || []);
   var questionsOf3 = (catId) => !catId || catId === "all" ? allQ4() : allQ4().filter((q) => q.c === catId);
   var catOf2 = (id) => (D6().cats || []).find((c) => c.id === id) || null;
+  var WZ3 = { api: null, pending: false, failed: false, ctx: null, game: null, el: null };
   var meta15 = {
     id: "buzzed",
     name: "Who Buzzed",
@@ -12158,6 +12417,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ${qCard}
     ${buzzBtn}
     ${opts}
+    <div class="sp3dhost"></div>
     ${reveal}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="wz-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc17(l.x)}</div>`).join("")}</div>
@@ -12175,6 +12435,60 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#wz-again");
     if (again) again.onclick = () => ctx.onNewGame();
+    WZ3.ctx = ctx;
+    WZ3.game = game;
+    WZ3.el = el;
+    const host = el.querySelector(".sp3dhost");
+    if (WZ3.failed || !host) return;
+    const answerMode = game.phase === "answer" && game.iBuzzed;
+    const view = {
+      q: q ? q.q : "",
+      opts: q ? q.a.slice() : [],
+      answered: game.phase === "reveal" && !!game.last,
+      correct: game.last && q ? q.a.indexOf(game.last.answer) : -1,
+      myPick: game.myPick == null ? -1 : game.myPick,
+      mode: answerMode ? "answer" : "buzz",
+      canBuzz: game.phase === "open" && !game.iAmWrong,
+      phase: game.phase
+    };
+    if (!WZ3.api) {
+      if (!WZ3.pending) {
+        WZ3.pending = true;
+        Promise.resolve().then(() => (init_buzzed3d(), buzzed3d_exports)).then((m) => m.mountBuzzed3D(host, {
+          ...view,
+          onBuzz: () => {
+            const g = WZ3.game;
+            if (!g || !WZ3.ctx) return;
+            if (g.phase !== "open" || g.iAmWrong) return;
+            WZ3.ctx.act("buzz", {});
+          },
+          onPick: (i) => {
+            const g = WZ3.game;
+            if (!g || !WZ3.ctx) return;
+            if (g.phase !== "answer" || !g.iBuzzed) return;
+            WZ3.ctx.act("answer", { pick: i });
+          }
+        })).then((api) => {
+          WZ3.api = api;
+          WZ3.pending = false;
+          if (WZ3.el && WZ3.ctx) render15(WZ3.el, WZ3.ctx);
+        }).catch((e) => {
+          WZ3.failed = true;
+          WZ3.pending = false;
+          try {
+            window.__wz3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
+            render15(el, ctx);
+          } catch (e2) {
+          }
+        });
+      }
+      return;
+    }
+    WZ3.api.attach(host);
+    WZ3.api.setState(view);
   }
 
   // js/games/duo.js

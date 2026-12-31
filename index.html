@@ -1405,7 +1405,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.speed = SPEED0;
       flash = 0;
       shake = 0;
-      obstacles.forEach((o, i) => placeObstacle(o, SPAWN - i * 3.1, (rng() * 2 - 1) * 0.45, 0.66 + rng() * 0.16));
+      obstacles.forEach((o, i) => placeObstacle(o, SPAWN - i * 3.1, i === 0 ? 0 : (rng() * 2 - 1) * 0.45, i === 0 ? 1 : 0.86 + rng() * 0.16));
       trail.forEach((t) => {
         t.visible = false;
       });
@@ -1464,7 +1464,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
           }
           if (u.z > 4.2) {
             const far = Math.min(...obstacles.map((x) => x.userData.z));
-            placeObstacle(o, far - 3.1, (rng() * 2 - 1) * 0.5, 0.62 + rng() * 0.18);
+            placeObstacle(o, far - 3.1, (rng() * 2 - 1) * 0.45, 0.82 + rng() * 0.2);
           }
         }
       }
@@ -1556,7 +1556,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       R = 0.17;
       PW = 0.72;
       PD = 0.32;
-      SPEED0 = 3;
+      SPEED0 = 2.6;
       SPAWN = -19;
     }
   });

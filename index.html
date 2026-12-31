@@ -1627,10 +1627,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.fillStyle = "rgba(26,34,51,.45)";
     g.font = "bold 26px system-ui, sans-serif";
     g.fillText(`\u0643\u0627\u0631\u062A ${opts.no || 1}${opts.diff ? " \xB7 " + opts.diff : ""}`, W3 / 2, H3 - 46);
-    const tex5 = new THREE.CanvasTexture(cv);
-    tex5.colorSpace = THREE.SRGBColorSpace;
-    tex5.anisotropy = 4;
-    return tex5;
+    const tex6 = new THREE.CanvasTexture(cv);
+    tex6.colorSpace = THREE.SRGBColorSpace;
+    tex6.anisotropy = 4;
+    return tex6;
   }
   function cardBackTex(THREE) {
     const W3 = 256, H3 = 360;
@@ -1658,9 +1658,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("\u{1F3B4}", W3 / 2, H3 / 2);
-    const tex5 = new THREE.CanvasTexture(cv);
-    tex5.colorSpace = THREE.SRGBColorSpace;
-    return tex5;
+    const tex6 = new THREE.CanvasTexture(cv);
+    tex6.colorSpace = THREE.SRGBColorSpace;
+    return tex6;
   }
   async function mountBakasa3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1743,9 +1743,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.color = o.color || "#c8892e";
       st.no = o.no || 1;
       st.diff = o.diff || "";
-      const tex5 = cardFaceTex(THREE, st);
+      const tex6 = cardFaceTex(THREE, st);
       faceMat.map.dispose();
-      faceMat.map = tex5;
+      faceMat.map = tex6;
       faceMat.needsUpdate = true;
       st.anim = 0;
     }
@@ -1870,10 +1870,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const lh = size * 1.4;
     const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
     lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
-    const tex5 = new THREE.CanvasTexture(cv);
-    tex5.colorSpace = THREE.SRGBColorSpace;
-    tex5.anisotropy = 4;
-    return tex5;
+    const tex6 = new THREE.CanvasTexture(cv);
+    tex6.colorSpace = THREE.SRGBColorSpace;
+    tex6.anisotropy = 4;
+    return tex6;
   }
   async function mountBuzzy3D(host, opts = {}) {
     const THREE = await loadThree();
@@ -1942,9 +1942,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const t = tiles[i];
       const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
       const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
-      const tex5 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      const tex6 = textTex(THREE, { w: 512, h: 232, text: txt, size: 48, maxLines: 2, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
       t.userData.base.map.dispose();
-      t.userData.base.map = tex5;
+      t.userData.base.map = tex6;
       t.userData.base.needsUpdate = true;
     }
     function setState(o = {}) {
@@ -1955,9 +1955,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       st.correct = o.correct == null ? -1 : o.correct;
       st.phase = o.phase || "wait";
       if (qChanged) {
-        const tex5 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
+        const tex6 = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
         scrMat.map.dispose();
-        scrMat.map = tex5;
+        scrMat.map = tex6;
         scrMat.needsUpdate = true;
       }
       for (let i = 0; i < 4; i++) {
@@ -4964,6 +4964,273 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   }
   var init_buzzed3d = __esm({
     "js/three/buzzed3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+    }
+  });
+
+  // js/three/duo3d.js
+  var duo3d_exports = {};
+  __export(duo3d_exports, {
+    mountDuo3D: () => mountDuo3D
+  });
+  function tex5(THREE, o) {
+    const W3 = o.w || 512, H3 = o.h || 256;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, o.bg1 || "#243154");
+    grad.addColorStop(1, o.bg2 || "#131c30");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    if (o.border) {
+      g.strokeStyle = o.border;
+      g.lineWidth = 8;
+      g.strokeRect(4, 4, W3 - 8, H3 - 8);
+    }
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = o.color || "#eaf2ff";
+    const maxW = W3 - 56;
+    let size = o.size || 44;
+    const wrap = (t, f) => {
+      g.font = f;
+      const words = String(t || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w2 of words) {
+        const test = cur ? cur + " " + w2 : w2;
+        if (g.measureText(test).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w2;
+        } else cur = test;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    const maxLines = o.maxLines || 3;
+    while (lines.length > maxLines && size > 18) {
+      size -= 3;
+      lines = wrap(o.text || "", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.4;
+    const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    const t2 = new THREE.CanvasTexture(cv);
+    t2.colorSpace = THREE.SRGBColorSpace;
+    t2.anisotropy = 4;
+    return t2;
+  }
+  async function mountDuo3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "duo3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.9);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.6, 12] });
+    cam.fov = 47;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.33, 2.26);
+    cam.lookAt(0, 0.33, -0.12);
+    const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#4a2f18"), roughness: 0.4, metalness: 0.03, clearcoat: 0.6, clearcoatRoughness: 0.26, envMap: ENV, envMapIntensity: 0.7 });
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.07, 48), tableMat);
+    table.position.y = -0.035;
+    table.receiveShadow = QL !== "low";
+    scene.add(table);
+    const feltMat = new THREE.MeshPhysicalMaterial({ map: clothTex(THREE, QL === "low" ? 128 : 256, "#33304f"), roughness: 0.92, metalness: 0, sheen: 0.6, sheenRoughness: 0.8, envMap: ENV, envMapIntensity: 0.35 });
+    const felt = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, 0.012, 48), feltMat);
+    felt.position.y = 5e-3;
+    scene.add(felt);
+    const warm = new THREE.PointLight(16769200, 1.55, 4.8, 2);
+    warm.position.set(0, 1.55, 0.9);
+    scene.add(warm);
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { w: 768, h: 260, text: "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628", size: 54, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" }), roughness: 0.3, metalness: 0.1, emissive: 722976, emissiveIntensity: 0.55, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.46, 0.045), scrMat);
+    screen.position.set(0, 0.95, -0.48);
+    screen.rotation.x = -0.2;
+    scene.add(screen);
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.56, 0.03), new THREE.MeshStandardMaterial({ color: 659228, roughness: 0.45, metalness: 0.7, envMap: ENV, envMapIntensity: 0.7 }));
+    bezel.position.set(0, 0.95, -0.52);
+    bezel.rotation.x = -0.2;
+    scene.add(bezel);
+    const rockMat = new THREE.MeshPhysicalMaterial({ color: 9277334, roughness: 0.85, metalness: 0.05, flatShading: true, envMap: ENV, envMapIntensity: 0.5 });
+    const paperMat = new THREE.MeshPhysicalMaterial({ map: tex5(THREE, { w: 256, h: 256, text: "\u0648\u0631\u0642\u0629", size: 60, bg1: "#f4f1e6", bg2: "#d9d4c4", color: "#3a3222", border: "#b9b2a0" }), roughness: 0.6, metalness: 0.02, envMap: ENV, envMapIntensity: 0.4 });
+    const steelMat = new THREE.MeshPhysicalMaterial({ color: 13620962, roughness: 0.22, metalness: 0.95, envMap: ENV, envMapIntensity: 1.3 });
+    const handleMat = new THREE.MeshPhysicalMaterial({ color: 13123631, roughness: 0.4, metalness: 0.1, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
+    function makeRock(scale) {
+      const g = new THREE.Group();
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.19, 0), rockMat);
+      m.scale.set(1, 0.82, 1);
+      m.position.y = 0.16;
+      m.castShadow = QL !== "low";
+      g.add(m);
+      g.scale.setScalar(scale || 1);
+      return g;
+    }
+    function makePaper(scale) {
+      const g = new THREE.Group();
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.38), paperMat);
+      m.position.y = 0.03;
+      m.rotation.y = 0.2;
+      m.castShadow = QL !== "low";
+      g.add(m);
+      const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.38), paperMat);
+      m2.position.set(0.03, 0.055, 0.02);
+      m2.rotation.y = -0.14;
+      g.add(m2);
+      g.scale.setScalar(scale || 1);
+      return g;
+    }
+    function makeScissors(scale) {
+      const g = new THREE.Group();
+      for (const sgn of [1, -1]) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.028, 0.06), steelMat);
+        blade.position.set(sgn * 0.08, 0.1, 0);
+        blade.rotation.y = sgn * 0.34;
+        blade.castShadow = QL !== "low";
+        g.add(blade);
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 18), handleMat);
+        handle.position.set(sgn * -0.19, 0.1, sgn * 0.1);
+        handle.rotation.x = Math.PI / 2;
+        g.add(handle);
+      }
+      g.scale.setScalar(scale || 1);
+      return g;
+    }
+    const MAKERS = [makeRock, makePaper, makeScissors];
+    const mine = [], theirs = [];
+    const xs = [-0.52, 0, 0.52];
+    for (let i = 0; i < 3; i++) {
+      const m = MAKERS[i](1);
+      m.position.set(xs[i], 0.02, 0.5);
+      m.userData = { kind: "pick", i, glow: 0, baseY: 0.02, baseZ: 0.5 };
+      scene.add(m);
+      mine.push(m);
+      const t = MAKERS[i](0.85);
+      t.position.set(xs[i], 0.02, -0.34);
+      t.rotation.y = Math.PI;
+      t.visible = false;
+      scene.add(t);
+      theirs.push(t);
+    }
+    const st = { canPick: true, fps: 0, myPick: -1, oppPick: -1, revealed: false };
+    function setDisplay(text) {
+      const nt = tex5(THREE, { w: 768, h: 260, text: text || " ", size: 52, border: "#7b5cff", maxLines: 2, bg1: "#221b46", bg2: "#0d0a1e" });
+      scrMat.map.dispose();
+      scrMat.map = nt;
+      scrMat.needsUpdate = true;
+    }
+    function setState(o = {}) {
+      st.canPick = !!o.canPick;
+      st.myPick = o.myPick == null ? -1 : o.myPick;
+      st.oppPick = o.oppPick == null ? -1 : o.oppPick;
+      st.revealed = !!o.revealed;
+      if (o.text != null) setDisplay(o.text);
+      for (let i = 0; i < 3; i++) {
+        mine[i].visible = true;
+        mine[i].userData.on = st.canPick;
+        theirs[i].visible = st.revealed && st.oppPick === i;
+      }
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    function pickAt(ev) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(mine, true)[0];
+      if (!hit) return null;
+      let o = hit.object;
+      while (o && o.userData.kind !== "pick") o = o.parent;
+      return o;
+    }
+    const onDown = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      const o = pickAt(ev);
+      if (o && st.canPick && opts.onPick) opts.onPick(o.userData.i);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      for (let i = 0; i < 3; i++) {
+        const m = mine[i];
+        const chosen = st.myPick === i;
+        const target = chosen ? 1 : 0;
+        m.userData.glow += (target - m.userData.glow) * Math.min(1, dt * 6);
+        m.position.y = m.userData.baseY + m.userData.glow * 0.12;
+        m.rotation.y = chosen ? Math.sin((now - t0) / 420) * 0.25 : 0;
+        const hover = st.canPick ? 1 : 0;
+        if (!chosen) m.position.z = m.userData.baseZ;
+        else m.position.z = m.userData.baseZ - m.userData.glow * 0.06;
+      }
+      for (const t of theirs) {
+        if (!t.visible) continue;
+        t.position.y = 0.02 + Math.sin((now - t0) / 500) * 0.01 + 0.06;
+        t.rotation.y = Math.PI + Math.sin((now - t0) / 900) * 0.08;
+      }
+      screen.rotation.y = Math.sin((now - t0) / 3400) * 0.016;
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState(opts);
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var init_duo3d = __esm({
+    "js/three/duo3d.js"() {
       init_three_loader();
       init_kit();
       init_mats();
@@ -12500,6 +12767,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     meta: () => meta16,
     render: () => render16
   });
+  var DUO3 = { api: null, pending: false, failed: false, ctx: null, game: null, el: null };
   var meta16 = {
     id: "duo",
     name: "2 Player Games",
@@ -12679,6 +12947,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="chips">${chips}</div>
     <div class="turnbar ${game.phase === "play" && game.myPick == null ? "you" : ""}">${status}</div>
     ${controls}
+    <div class="sp3dhost"></div>
     ${levelBar}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="duo-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
@@ -12692,6 +12961,58 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#duo-again");
     if (again) again.onclick = () => ctx.onNewGame();
+    DUO3.ctx = ctx;
+    DUO3.game = game;
+    DUO3.el = el;
+    const host = el.querySelector(".sp3dhost");
+    if (DUO3.failed || !host) return;
+    const canPick = game.phase === "play" && game.myPick == null;
+    const lastR = game.last;
+    let line;
+    if (game.phase === "wait") line = "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629";
+    else if (game.phase === "ended") line = `${nameOf(game.winner)} \u0643\u0633\u0628 \u0627\u0644\u0645\u0627\u062A\u0634`;
+    else if (game.myPick != null) line = "\u0627\u062E\u062A\u064A\u0627\u0631\u0643 \u0627\u062A\u0633\u062C\u0644 \u2014 \u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u062E\u0635\u0645";
+    else if (lastR) line = (lastR.win === me2 ? "\u0643\u0633\u0628\u062A \u0627\u0644\u062C\u0648\u0644\u0629" : lastR.win ? "\u0627\u0644\u062E\u0635\u0645 \u0643\u0633\u0628 \u0627\u0644\u062C\u0648\u0644\u0629" : "\u062A\u0639\u0627\u062F\u0644") + ` \xB7 \u062F\u0648\u0631 ${game.roundNo}`;
+    else line = `\u062F\u0648\u0631 ${game.roundNo} \u2014 \u0627\u062E\u062A\u0627\u0631`;
+    const view = {
+      canPick,
+      myPick: game.myPick == null ? -1 : game.myPick,
+      oppPick: lastR && lastR.picks && lastR.picks[other2] != null ? lastR.picks[other2] : -1,
+      revealed: !!lastR,
+      text: line
+    };
+    if (!DUO3.api) {
+      if (!DUO3.pending) {
+        DUO3.pending = true;
+        Promise.resolve().then(() => (init_duo3d(), duo3d_exports)).then((m) => m.mountDuo3D(host, {
+          ...view,
+          onPick: (i) => {
+            const g = DUO3.game;
+            if (!g || !DUO3.ctx) return;
+            if (g.phase !== "play" || g.myPick != null) return;
+            DUO3.ctx.act("pick", { r: g.round, v: i });
+          }
+        })).then((api) => {
+          DUO3.api = api;
+          DUO3.pending = false;
+          if (DUO3.el && DUO3.ctx) render16(DUO3.el, DUO3.ctx);
+        }).catch((e) => {
+          DUO3.failed = true;
+          DUO3.pending = false;
+          try {
+            window.__duo3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
+            render16(el, ctx);
+          } catch (e2) {
+          }
+        });
+      }
+      return;
+    }
+    DUO3.api.attach(host);
+    DUO3.api.setState(view);
   }
 
   // js/games/index.js

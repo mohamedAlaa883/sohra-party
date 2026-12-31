@@ -1890,8 +1890,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 527640, fog: [4.2, 11] });
     cam.fov = 44;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 0.9, 1.62);
-    cam.lookAt(0, 0.2, -0.05);
+    cam.position.set(0, 0.98, 1.86);
+    cam.lookAt(0, 0.22, -0.05);
     const floorMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#2a3446"), roughness: 0.34, metalness: 0.8, envMap: ENV, envMapIntensity: 1 });
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.08, 40), floorMat);
     floor.position.y = -0.04;

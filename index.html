@@ -1140,7 +1140,7 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       }
       placards.length = 0;
       const n = players.length;
-      const R3 = 0.92;
+      const R3 = 1;
       players.forEach((p, i) => {
         const a = Math.PI * (0.16 + 0.68 * (n === 1 ? 0.5 : i / (n - 1)));
         const x = Math.cos(a) * R3 * -1 + 0;
@@ -1148,11 +1148,11 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
         const grp = new THREE.Group();
         const nameT = tex2(THREE, { w: 384, h: 160, text: p.name || "\u0644\u0627\u0639\u0628", size: 58, border: p.voted ? "#ff9a6b" : "#3f5f80", maxLines: 1, bg1: p.turn ? "#2a3d22" : "#1a2436", bg2: "#0b1220" });
         const mat = new THREE.MeshPhysicalMaterial({ map: nameT, roughness: 0.45, metalness: 0.1, clearcoat: 0.6, emissive: p.turn ? 2372623 : 659488, emissiveIntensity: p.turn ? 0.9 : 0.4, envMap: ENV, envMapIntensity: 0.6 });
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.15, 0.025), mat);
-        plate.position.y = 0.1;
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.21, 0.028), mat);
+        plate.position.y = 0.13;
         plate.userData = { kind: "vote", uid: p.uid, mat };
         grp.add(plate);
-        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.1), new THREE.MeshStandardMaterial({ color: 1778996, roughness: 0.6, metalness: 0.4, envMap: ENV, envMapIntensity: 0.4 }));
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 0.12), new THREE.MeshStandardMaterial({ color: 1778996, roughness: 0.6, metalness: 0.4, envMap: ENV, envMapIntensity: 0.4 }));
         stand.position.y = 0.01;
         grp.add(stand);
         grp.position.set(x, 0.02, z);
@@ -1163,16 +1163,16 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       });
     }
     const cardGroup = new THREE.Group();
-    cardGroup.position.set(0, 0.03, 0.5);
+    cardGroup.position.set(0, 0.03, 0.62);
     cardGroup.rotation.x = 0.92;
     scene.add(cardGroup);
     const backMat = new THREE.MeshPhysicalMaterial({ color: 8200752, roughness: 0.45, metalness: 0.1, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
     const frontMat = new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { w: 320, h: 440, text: "\u061F", size: 120, border: "#5ad1ff", maxLines: 3, bg1: "#10203a", bg2: "#050a14" }), roughness: 0.45, metalness: 0.08, clearcoat: 0.6, emissive: 529183, emissiveIntensity: 0.5, envMap: ENV, envMapIntensity: 0.6 });
-    const secretCard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.012, 0.46), [backMat, backMat, frontMat, backMat, backMat, backMat]);
+    const secretCard = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.012, 0.58), [backMat, backMat, frontMat, backMat, backMat, backMat]);
     secretCard.userData = { kind: "peek" };
     cardGroup.add(secretCard);
-    const cardLbl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.13, 0.02), new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { w: 384, h: 140, text: "\u0627\u0643\u0634\u0641 \u0643\u0627\u0631\u062A\u0643", size: 52, border: "#5ad1ff", maxLines: 1, bg1: "#12293a", bg2: "#060d16" }), roughness: 0.4, metalness: 0.1, emissive: 529183, emissiveIntensity: 0.6, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.6 }));
-    cardLbl.position.set(0, 0.34, 0.02);
+    const cardLbl = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.17, 0.02), new THREE.MeshPhysicalMaterial({ map: tex2(THREE, { w: 384, h: 140, text: "\u0627\u0643\u0634\u0641 \u0643\u0627\u0631\u062A\u0643", size: 52, border: "#5ad1ff", maxLines: 1, bg1: "#12293a", bg2: "#060d16" }), roughness: 0.4, metalness: 0.1, emissive: 529183, emissiveIntensity: 0.6, clearcoat: 0.6, envMap: ENV, envMapIntensity: 0.6 }));
+    cardLbl.position.set(0, 0.42, 0.02);
     cardGroup.add(cardLbl);
     const st = { canVote: false, canPeek: true, fps: 0, open: false };
     function setState(o = {}) {

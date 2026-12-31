@@ -1163,7 +1163,7 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       });
     }
     const cardGroup = new THREE.Group();
-    cardGroup.position.set(0, 0.03, 0.62);
+    cardGroup.position.set(0, 0.14, 0.6);
     cardGroup.rotation.x = 0.92;
     scene.add(cardGroup);
     const backMat = new THREE.MeshPhysicalMaterial({ color: 8200752, roughness: 0.45, metalness: 0.1, clearcoat: 0.7, envMap: ENV, envMapIntensity: 0.7 });
@@ -1230,7 +1230,7 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       lastT = now;
       const targetX = 0.92 + (st.open ? 0 : Math.PI);
       cardGroup.rotation.x += (targetX - cardGroup.rotation.x) * 0.14;
-      cardGroup.position.y = 0.03 + Math.sin((now - t0) / 900) * 4e-3;
+      cardGroup.position.y = 0.14 + Math.sin((now - t0) / 900) * 4e-3;
       screen.rotation.y = Math.sin((now - t0) / 3400) * 0.014;
       renderer.render(scene, cam);
       frames += 1;

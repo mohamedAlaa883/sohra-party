@@ -812,7 +812,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 725280, fog: [4.6, 12] });
     cam.fov = 47;
     cam.updateProjectionMatrix();
-    cam.position.set(0, 1.33, 2.26);
+    cam.position.set(0, 1.78, 2.34);
+    cam.lookAt(0, 0.02, 0.16);
     cam.lookAt(0, 0.33, -0.12);
     const tableMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#3f2a16"), roughness: 0.4, metalness: 0.03, clearcoat: 0.65, clearcoatRoughness: 0.24, envMap: ENV, envMapIntensity: 0.7 });
     const table = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.07, 48), tableMat);
@@ -851,9 +852,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const pileMat = new THREE.MeshPhysicalMaterial({ color: 15328470, roughness: 0.62, metalness: 0.02, envMap: ENV, envMapIntensity: 0.4 });
     const pileBack = new THREE.MeshPhysicalMaterial({ color: 9383738, roughness: 0.5, metalness: 0.05, envMap: ENV, envMapIntensity: 0.5 });
     const pile = new THREE.Group();
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       const c = new THREE.Mesh(pileGeo, [pileMat, pileMat, pileBack, pileMat, pileMat, pileMat]);
-      c.position.set((Math.random() - 0.5) * 0.02, 0.01 + i * 8e-3, (Math.random() - 0.5) * 0.02);
+      c.position.set((Math.random() - 0.5) * 0.02, 0.012 + i * 95e-4, (Math.random() - 0.5) * 0.02);
       c.rotation.y = (Math.random() - 0.5) * 0.12;
       c.castShadow = QL !== "low";
       pile.add(c);
@@ -898,10 +899,10 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
         const mat = new THREE.MeshPhysicalMaterial({ map: cardTex(id), roughness: 0.55, metalness: 0.02, clearcoat: 0.4, envMap: ENV, envMapIntensity: 0.4 });
         const m = new THREE.Mesh(cardGeo, mat);
         const isSel = sel.indexOf(id) >= 0;
-        m.position.set(startX + i * step, 0.04 + (isSel ? 0.09 : 0), 0.58 - (isSel ? 0.06 : 0));
-        m.rotation.x = -0.5;
+        m.position.set(startX + i * step, 0.06 + (isSel ? 0.13 : 0), 0.5 - (isSel ? 0.05 : 0));
+        m.rotation.x = -0.66;
         m.rotation.z = (i - (n - 1) / 2) * 0.04;
-        m.userData = { kind: "card", id, mat, baseY: 0.04, sel: isSel };
+        m.userData = { kind: "card", id, mat, baseY: 0.06, sel: isSel };
         m.castShadow = QL !== "low";
         handGroup.add(m);
         handCards.push(m);
@@ -974,7 +975,7 @@ ${SUITS2[suit]}`, size: 108, maxLines: 2, bg1: "#fbf8ef", bg2: "#e6e0cf", color:
       const dt = Math.min(0.033, (now - lastT) / 1e3);
       lastT = now;
       for (const c of handCards) {
-        const ty = c.userData.baseY + (c.userData.sel ? 0.09 : 0);
+        const ty = c.userData.baseY + (c.userData.sel ? 0.13 : 0);
         c.position.y += (ty - c.position.y) * Math.min(1, dt * 10);
       }
       const pulse = st.canChallenge ? 0.5 + 0.5 * Math.sin((now - t0) / 280) : 0;

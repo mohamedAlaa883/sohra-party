@@ -217,6 +217,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .l5cell.win{background:#2a3a22;border-color:#8bc34a;color:#c8e6a0}
 .l53dhost{position:relative;margin:8px 0 4px;border-radius:16px;overflow:hidden;background:#141a26}
 .l53dhost canvas{display:block;width:100%!important;height:auto!important}
+.xo3dhost{position:relative;margin:8px 0 4px;border-radius:16px;overflow:hidden;background:#141a26}
+.xo3dhost canvas{display:block;width:100%!important;height:auto!important}
+.xo3sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .c43dhost{position:relative;margin:8px 0 4px;border-radius:16px;overflow:hidden;background:#141a26}
 .c43dhost canvas{display:block;width:100%!important;height:auto!important}
 .c4sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -924,6 +927,257 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
   });
 
+  // js/three/xo3d.js
+  var xo3d_exports = {};
+  __export(xo3d_exports, {
+    mountXo3D: () => mountXo3D
+  });
+  async function mountXo3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "xo3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.86);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 1778227, fog: [4.6, 11] });
+    cam.fov = 42;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.18, 1);
+    cam.lookAt(0, 0, 0.02);
+    const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#6b4426"), roughness: 0.42, metalness: 0.02, clearcoat: 0.6, clearcoatRoughness: 0.25, envMap: ENV, envMapIntensity: 0.7 });
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.18, 0.08, HALF * 2 + 0.18), woodMat);
+    slab.position.y = -0.04;
+    slab.receiveShadow = QL !== "low";
+    scene.add(slab);
+    const gridCv = document.createElement("canvas");
+    gridCv.width = gridCv.height = 512;
+    const g = gridCv.getContext("2d");
+    g.fillStyle = "#5b3c21";
+    g.fillRect(0, 0, 512, 512);
+    const pad = 24, span = 512 - pad * 2, cstep = span / N;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = pad + c * cstep, y = pad + r * cstep;
+        const grd = g.createLinearGradient(x, y, x + cstep, y + cstep);
+        grd.addColorStop(0, "#2b1a0b");
+        grd.addColorStop(1, "#4a3018");
+        g.fillStyle = grd;
+        g.fillRect(x + 4, y + 4, cstep - 8, cstep - 8);
+        g.strokeStyle = "rgba(15,9,3,0.8)";
+        g.lineWidth = 5;
+        g.strokeRect(x + 4, y + 4, cstep - 8, cstep - 8);
+      }
+    }
+    const gridTex = new THREE.CanvasTexture(gridCv);
+    gridTex.colorSpace = THREE.SRGBColorSpace;
+    gridTex.anisotropy = 4;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshPhysicalMaterial({ map: gridTex, roughness: 0.55, metalness: 0.02, clearcoat: 0.35, envMap: ENV, envMapIntensity: 0.45 }));
+    top.rotation.x = -Math.PI / 2;
+    top.position.y = 16e-4;
+    top.receiveShadow = QL !== "low";
+    scene.add(top);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 2759181, roughness: 0.6, metalness: 0.1, envMap: ENV, envMapIntensity: 0.4 });
+    for (const s of [-1, 1]) {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.18, 0.06, 0.06), rimMat);
+      a.position.set(0, 0.03, s * (HALF + 0.06));
+      scene.add(a);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, HALF * 2 + 0.18), rimMat);
+      b.position.set(s * (HALF + 0.06), 0.03, 0);
+      scene.add(b);
+    }
+    const warm = new THREE.PointLight(16767392, 1, 5, 2);
+    warm.position.set(0, 1.2, 0.6);
+    scene.add(warm);
+    const xMat = new THREE.MeshPhysicalMaterial({ color: 16734023, emissive: 8002066, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.12, clearcoat: 0.85, clearcoatRoughness: 0.18, envMap: ENV, envMapIntensity: 1 });
+    const oMat = new THREE.MeshPhysicalMaterial({ color: 16175738, emissive: 4864528, emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.9, envMap: ENV, envMapIntensity: 1.35 });
+    const glow = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1, roughness: 0.35, metalness: 0.25 });
+    const mkX = (hot) => {
+      const grp = new THREE.Group();
+      const m = hot ? glow(16739163) : xMat;
+      for (const rot of [Math.PI / 4, -Math.PI / 4]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.055, 0.055), m);
+        bar.rotation.y = rot;
+        grp.add(bar);
+      }
+      return grp;
+    };
+    const mkO = (hot) => {
+      const grp = new THREE.Group();
+      const m = hot ? glow(16766073) : oMat;
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.045, 12, 26), m);
+      t.rotation.x = Math.PI / 2;
+      grp.add(t);
+      return grp;
+    };
+    function cx(i) {
+      const c = i % N;
+      return (c + 0.5) * CELL2 - HALF;
+    }
+    function cz(i) {
+      const r = Math.floor(i / N);
+      return (r + 0.5) * CELL2 - HALF;
+    }
+    const pieces = /* @__PURE__ */ new Map();
+    const st = { board: [], line: null, myTurn: false, phase: "wait", myMark: null, fps: 0 };
+    function addPiece(i, mark, animate) {
+      if (pieces.has(i)) return;
+      const hot = !!(st.line && st.line.includes(i));
+      const mesh = mark === "X" ? mkX(hot) : mkO(hot);
+      mesh.position.set(cx(i), animate ? 0.95 : 0.03, cz(i));
+      mesh.traverse((o) => {
+        o.castShadow = QL !== "low";
+      });
+      scene.add(mesh);
+      pieces.set(i, { mesh, vy: 0, y: mesh.position.y, settled: !animate, spin: animate ? (Math.random() - 0.5) * 2.2 : 0 });
+    }
+    function rebuild(board, line) {
+      if (!board) return;
+      st.board = board;
+      st.line = line || null;
+      for (const [i, p] of pieces) if (!st.board[i]) {
+        scene.remove(p.mesh);
+        pieces.delete(i);
+      }
+      for (let i = 0; i < st.board.length; i++) {
+        const v = st.board[i];
+        if (!v) continue;
+        const ex = pieces.get(i);
+        if (ex) {
+          const hot = !!(st.line && st.line.includes(i));
+          if (hot && !ex.mesh.userData.hot) {
+            ex.mesh.userData.hot = true;
+            ex.mesh.traverse((o) => {
+              if (o.isMesh) o.material = glow(v === "X" ? 16739163 : 16766073);
+            });
+          }
+          continue;
+        }
+        addPiece(i, v, true);
+      }
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    function pick(ev) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      if (!ray.ray.intersectPlane(plane, hit)) return -1;
+      const c = Math.floor((hit.x + HALF) / CELL2);
+      const r = Math.floor((hit.z + HALF) / CELL2);
+      if (r < 0 || r >= N || c < 0 || c >= N) return -1;
+      return r * N + c;
+    }
+    let downT = 0, downI = -1;
+    const onDown = (ev) => {
+      downT = performance.now();
+      downI = pick(ev);
+    };
+    const onUp = (ev) => {
+      if (!st.myTurn || st.phase !== "play") return;
+      const i = pick(ev);
+      if (i < 0 || i !== downI || performance.now() - downT > 700) return;
+      if (st.board[i]) return;
+      if (opts.onMove) opts.onMove(i);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0;
+    function step(dt) {
+      for (const [, p] of pieces) {
+        if (p.settled) continue;
+        p.vy -= 9.8 * dt;
+        p.y += p.vy * dt;
+        if (p.y <= 0.03) {
+          p.y = 0.03;
+          if (Math.abs(p.vy) > 0.9) p.vy = -p.vy * 0.3;
+          else {
+            p.vy = 0;
+            p.settled = true;
+            p.mesh.rotation.y = 0;
+          }
+        }
+        p.mesh.position.y = p.y;
+        if (!p.settled) p.mesh.rotation.y += p.spin * dt * 4;
+      }
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt);
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function setState(s) {
+      if (!s) return;
+      st.myTurn = !!s.myTurn;
+      st.phase = s.phase || "wait";
+      st.myMark = s.myMark || null;
+      if (s.board) rebuild(s.board, s.line);
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState(opts);
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var N, CELL2, HALF;
+  var init_xo3d = __esm({
+    "js/three/xo3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
+      N = 3;
+      CELL2 = 0.42;
+      HALF = N * CELL2 / 2;
+    }
+  });
+
   // js/three/line5_3d.js
   var line5_3d_exports = {};
   __export(line5_3d_exports, {
@@ -952,7 +1206,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     cam.position.set(0, 1.34, 1.02);
     cam.lookAt(0, 0, 0.02);
     const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex(THREE, QL === "low" ? 128 : 256, "#6b4426"), roughness: 0.42, metalness: 0.02, clearcoat: 0.6, clearcoatRoughness: 0.25, envMap: ENV, envMapIntensity: 0.7 });
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.14, 0.07, HALF * 2 + 0.14), woodMat);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(HALF2 * 2 + 0.14, 0.07, HALF2 * 2 + 0.14), woodMat);
     slab.position.y = -0.035;
     slab.receiveShadow = QL !== "low";
     scene.add(slab);
@@ -982,18 +1236,18 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const gridTex = new THREE.CanvasTexture(gridCv);
     gridTex.colorSpace = THREE.SRGBColorSpace;
     gridTex.anisotropy = 4;
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, HALF * 2), new THREE.MeshPhysicalMaterial({ map: gridTex, roughness: 0.55, metalness: 0.02, clearcoat: 0.35, envMap: ENV, envMapIntensity: 0.45 }));
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(HALF2 * 2, HALF2 * 2), new THREE.MeshPhysicalMaterial({ map: gridTex, roughness: 0.55, metalness: 0.02, clearcoat: 0.35, envMap: ENV, envMapIntensity: 0.45 }));
     top.rotation.x = -Math.PI / 2;
     top.position.y = 15e-4;
     top.receiveShadow = QL !== "low";
     scene.add(top);
     const rimMat = new THREE.MeshStandardMaterial({ color: 2759181, roughness: 0.6, metalness: 0.1, envMap: ENV, envMapIntensity: 0.4 });
     for (const s of [-1, 1]) {
-      const a = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 + 0.14, 0.05, 0.05), rimMat);
-      a.position.set(0, 0.025, s * (HALF + 0.045));
+      const a = new THREE.Mesh(new THREE.BoxGeometry(HALF2 * 2 + 0.14, 0.05, 0.05), rimMat);
+      a.position.set(0, 0.025, s * (HALF2 + 0.045));
       scene.add(a);
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, HALF * 2 + 0.14), rimMat);
-      b.position.set(s * (HALF + 0.045), 0.025, 0);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, HALF2 * 2 + 0.14), rimMat);
+      b.position.set(s * (HALF2 + 0.045), 0.025, 0);
       scene.add(b);
     }
     const warm = new THREE.PointLight(16767392, 0.9, 4.5, 2);
@@ -1022,7 +1276,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     };
     const cellPos = (i) => {
       const r = Math.floor(i / SIZE), c = i % SIZE;
-      return new THREE.Vector3((c + 0.5) * CELL2 - HALF, 0.012, (r + 0.5) * CELL2 - HALF);
+      return new THREE.Vector3((c + 0.5) * CELL3 - HALF2, 0.012, (r + 0.5) * CELL3 - HALF2);
     };
     const pieces = /* @__PURE__ */ new Map();
     const st = { board: [], line: null, myTurn: false, phase: "wait", myMark: null, fps: 0, drops: 0 };
@@ -1076,8 +1330,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       ndc.set(px * 2 - 1, -(py * 2 - 1));
       ray.setFromCamera(ndc, cam);
       if (!ray.ray.intersectPlane(plane, hit)) return -1;
-      const c = Math.floor((hit.x + HALF) / CELL2);
-      const r = Math.floor((hit.z + HALF) / CELL2);
+      const c = Math.floor((hit.x + HALF2) / CELL3);
+      const r = Math.floor((hit.z + HALF2) / CELL3);
       if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return -1;
       return r * SIZE + c;
     }
@@ -1171,15 +1425,15 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     attach(host);
     return { attach, setState, dispose, canvas, st };
   }
-  var SIZE, CELL2, HALF;
+  var SIZE, CELL3, HALF2;
   var init_line5_3d = __esm({
     "js/three/line5_3d.js"() {
       init_three_loader();
       init_kit();
       init_mats();
       SIZE = 10;
-      CELL2 = 0.108;
-      HALF = SIZE * CELL2 / 2;
+      CELL3 = 0.108;
+      HALF2 = SIZE * CELL3 / 2;
     }
   });
 
@@ -1572,11 +1826,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     const c = document.createElement("canvas");
     c.width = c.height = S;
     const g = c.getContext("2d");
-    const cell = S / N;
+    const cell = S / N2;
     for (let n = 1; n <= 100; n++) {
-      const i = n - 1, row = Math.floor(i / N), col = i % N;
-      const cc = row % 2 === 0 ? col : N - 1 - col;
-      const x = cc * cell, y = (N - 1 - row) * cell;
+      const i = n - 1, row = Math.floor(i / N2), col = i % N2;
+      const cc = row % 2 === 0 ? col : N2 - 1 - col;
+      const x = cc * cell, y = (N2 - 1 - row) * cell;
       const even = (row + col) % 2 === 0;
       g.fillStyle = even ? "#1f3b63" : "#244a78";
       g.fillRect(x, y, cell, cell);
@@ -1662,7 +1916,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       envMap: ENV,
       envMapIntensity: 0.6
     });
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(N * T + 0.16, 0.05, N * T + 0.16), frameMat);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(N2 * T + 0.16, 0.05, N2 * T + 0.16), frameMat);
     frame.position.y = -0.028;
     frame.receiveShadow = QL !== "low";
     scene.add(frame);
@@ -1672,7 +1926,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(floor);
     const { SNAKES: SNAKES2, LADDERS: LADDERS2 } = opts;
     const boardMat = new THREE.MeshStandardMaterial({ map: boardTex(THREE, SNAKES2 || {}, LADDERS2 || {}), roughness: 0.78, metalness: 0.04, envMap: ENV, envMapIntensity: 0.3 });
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(N * T, N * T), boardMat);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(N2 * T, N2 * T), boardMat);
     board.rotation.x = -Math.PI / 2;
     board.position.y = 1e-3;
     board.receiveShadow = QL !== "low";
@@ -1931,19 +2185,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     attach(host);
     return api;
   }
-  var T, N, tilePos;
+  var T, N2, tilePos;
   var init_snakes3d = __esm({
     "js/three/snakes3d.js"() {
       init_three_loader();
       init_kit();
       init_mats();
       T = 0.1;
-      N = 10;
+      N2 = 10;
       tilePos = (n) => {
         const i = Math.max(1, Math.min(100, n)) - 1;
-        const row = Math.floor(i / N);
-        const col = i % N;
-        const c = row % 2 === 0 ? col : N - 1 - col;
+        const row = Math.floor(i / N2);
+        const col = i % N2;
+        const c = row % 2 === 0 ? col : N2 - 1 - col;
         return { x: (c - 4.5) * T, z: (4.5 - row) * T };
       };
     }
@@ -6581,6 +6835,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     return { type: "move", payload: { i: empty[Math.floor(rng() * empty.length)] } };
   }
   var esc12 = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var XO3 = { api: null, pending: false, failed: false, ctx: null, game: null, el: null };
+  function syncXO3() {
+    const api = XO3.api, game = XO3.game;
+    if (!api || !game) return;
+    api.setState({ board: game.board, line: game.line, myTurn: game.myTurn, phase: game.phase, myMark: game.myMark });
+  }
   function render11(el, ctx) {
     const { game, me: me2, players, act } = ctx;
     const nameOf = (uid) => (players.find((p) => p.uid === uid) || {}).name || "\u0644\u0627\u0639\u0628";
@@ -6588,7 +6848,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     let status;
     if (game.phase === "wait") status = '<div class="big">\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u2026</div>';
     else if (game.phase === "ended") status = game.draw ? '<div class="big">\u062A\u0639\u0627\u062F\u0644</div>' : `<div class="big">${esc12(nameOf(game.winner))} \u0643\u0633\u0628 \u{1F389}</div>`;
-    else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643</div>' : `<div class="big">\u062F\u0648\u0631 ${esc12(nameOf(game.turn))}</div>`;
+    else status = game.myTurn ? '<div class="big">\u062F\u0648\u0631\u0643 \u2014 \u062F\u0648\u0633 \u0639\u0644\u0649 \u0645\u0631\u0628\u0639</div>' : `<div class="big">\u062F\u0648\u0631 ${esc12(nameOf(game.turn))}</div>`;
     const cells = game.board.map((v, i) => {
       const hot = game.line && game.line.includes(i);
       const playable = game.phase === "play" && game.myTurn && !v;
@@ -6596,10 +6856,11 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       const label = `\u0645\u0631\u0628\u0639 ${i + 1} \u2014 ${v ? mark : "\u0641\u0627\u0636\u064A"}${playable ? "\u060C \u062A\u0642\u062F\u0631 \u062A\u0644\u0639\u0628 \u0647\u0646\u0627" : ""}`;
       return `<button class="xocell ${v ? "on " + (v === "X" ? "x" : "o") : ""} ${hot ? "win" : ""}" aria-label="${label}" ${playable ? `data-cell="${i}"` : "disabled"}>${v ? v === "X" ? "\u2715" : "\u25EF" : ""}</button>`;
     }).join("");
+    const use3D = !XO3.failed;
     el.innerHTML = `
     <div class="chips">${chips}</div>
     <div class="turnbar ${game.myTurn ? "you" : ""}" role="status" aria-live="polite">${status}</div>
-    <div class="xoboard" role="grid" aria-label="\u0634\u0628\u0643\u0629 \u0625\u0643\u0633 \u0623\u0648 \u0663 \u0641\u064A \u0663">${cells}</div>
+    ${use3D ? '<div class="xo3dhost"></div><div class="xo3sr" role="grid" aria-label="\u0634\u0628\u0643\u0629 \u0625\u0643\u0633 \u0623\u0648 \u0663 \u0641\u064A \u0663">' + cells + "</div>" : '<div class="xoboard" role="grid" aria-label="\u0634\u0628\u0643\u0629 \u0625\u0643\u0633 \u0623\u0648 \u0663 \u0641\u064A \u0663">' + cells + "</div>"}
     <div class="muted center">${game.myMark ? `\u0625\u0646\u062A ${game.myMark === "X" ? "\u2715" : "\u25EF"} \xB7 \u062C\u0648\u0644\u0629 ${game.roundNo}` : ""}</div>
     ${game.phase === "ended" && game.isHost ? '<div class="actions"><button class="primary wide" id="xo-again">\u062C\u0648\u0644\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
     <div class="log">${(game.log || []).slice(0, 4).map((l) => `<div>${esc12(l.x)}</div>`).join("")}</div>
@@ -6609,6 +6870,38 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#xo-again");
     if (again) again.onclick = () => act("again", {});
+    XO3.ctx = ctx;
+    XO3.game = game;
+    XO3.el = el;
+    const host = el.querySelector(".xo3dhost");
+    if (XO3.failed || !host) return;
+    if (!XO3.api) {
+      if (!XO3.pending) {
+        XO3.pending = true;
+        Promise.resolve().then(() => (init_xo3d(), xo3d_exports)).then((m) => m.mountXo3D(host, {
+          onMove: (i) => {
+            const g = XO3.game;
+            if (!g || !XO3.ctx) return;
+            if (!(g.myTurn && g.phase === "play") || g.board[i]) return;
+            XO3.ctx.act("move", { i });
+          }
+        })).then((api) => {
+          XO3.api = api;
+          XO3.pending = false;
+          if (XO3.el && XO3.ctx) render11(XO3.el, XO3.ctx);
+        }).catch(() => {
+          XO3.failed = true;
+          XO3.pending = false;
+          try {
+            render11(el, ctx);
+          } catch (e) {
+          }
+        });
+      }
+      return;
+    }
+    XO3.api.attach(host);
+    syncXO3();
   }
 
   // js/games/line5.js
@@ -6853,7 +7146,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   var GOAL_W = 7.32;
   var GOAL_H = 2.44;
   var GOAL_Z = -8.6;
-  var HALF2 = GOAL_W / 2;
+  var HALF3 = GOAL_W / 2;
   var BALL_R = 0.135;
   var BALL_Z = 0;
   function normalTex(THREE, size, fn, rep) {
@@ -7038,10 +7331,10 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       m.receiveShadow = false;
       scene.add(m);
     };
-    strip(HALF2 * 2 + 6, 0.12, 0, GOAL_Z);
-    strip(HALF2 * 2 + 6, 0.12, 0, GOAL_Z + 4.6);
-    strip(0.12, 4.6, -(HALF2 + 1.6), GOAL_Z + 2.3);
-    strip(0.12, 4.6, HALF2 + 1.6, GOAL_Z + 2.3);
+    strip(HALF3 * 2 + 6, 0.12, 0, GOAL_Z);
+    strip(HALF3 * 2 + 6, 0.12, 0, GOAL_Z + 4.6);
+    strip(0.12, 4.6, -(HALF3 + 1.6), GOAL_Z + 2.3);
+    strip(0.12, 4.6, HALF3 + 1.6, GOAL_Z + 2.3);
     const spot = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), lineMat);
     spot.rotation.x = -Math.PI / 2;
     spot.position.set(0, 0.013, BALL_Z);
@@ -7061,8 +7354,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       scene.add(m);
       return m;
     };
-    post(-HALF2, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
-    post(HALF2, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
+    post(-HALF3, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
+    post(HALF3, GOAL_H / 2, GOAL_Z, 0.062, GOAL_H);
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, GOAL_W, 14), metalMat);
     bar.rotation.z = Math.PI / 2;
     bar.position.set(0, GOAL_H, GOAL_Z);
@@ -7070,7 +7363,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     scene.add(bar);
     for (const s of [-1, 1]) {
       const back = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.4, 10), metalMat);
-      back.position.set(s * HALF2, 0.9, GOAL_Z - 1.9);
+      back.position.set(s * HALF3, 0.9, GOAL_Z - 1.9);
       back.rotation.x = 0.62;
       scene.add(back);
     }
@@ -7097,7 +7390,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     for (const s of [-1, 1]) {
       const side = new THREE.Mesh(new THREE.PlaneGeometry(1.9, GOAL_H), netMat);
       side.rotation.y = Math.PI / 2;
-      side.position.set(s * HALF2, GOAL_H / 2, GOAL_Z - 0.95);
+      side.position.set(s * HALF3, GOAL_H / 2, GOAL_Z - 0.95);
       scene.add(side);
     }
     const BM = ballMaps(THREE, Math.min(256, TEX));
@@ -8535,8 +8828,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     ball.castShadow = QL !== "low";
     scene.add(ball);
     const lineMat = new THREE.LineDashedMaterial({ color: 16769400, dashSize: 0.035, gapSize: 0.03, transparent: true, opacity: 0.85 });
-    const N2 = 30;
-    const lineGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: N2 + 1 }, () => new THREE.Vector3()));
+    const N3 = 30;
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: N3 + 1 }, () => new THREE.Vector3()));
     const aimLine = new THREE.Line(lineGeo, lineMat);
     aimLine.visible = false;
     scene.add(aimLine);
@@ -8562,7 +8855,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       }
       const to = new THREE.Vector3(canonX2world(aim.x), BALL_R2 + 2e-3, canonZ2world(aim.z));
       const pts = [];
-      for (let i = 0; i <= N2; i++) pts.push(arcPoint(START2, to, i / N2, 0.42 + aim.power * 0.22));
+      for (let i = 0; i <= N3; i++) pts.push(arcPoint(START2, to, i / N3, 0.42 + aim.power * 0.22));
       lineGeo.setFromPoints(pts);
       aimLine.computeLineDistances();
       aimLine.visible = true;
@@ -8973,9 +9266,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       c.lineWidth = 2;
       c.setLineDash([6, 7]);
       c.beginPath();
-      const N2 = 26;
-      for (let i = 0; i <= N2; i++) {
-        const t = i / N2;
+      const N3 = 26;
+      for (let i = 0; i <= N3; i++) {
+        const t = i / N3;
         const p = { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t };
         const hgt = ARC_VY * (t * FLIGHT_T) - 0.5 * GRAV * Math.pow(t * FLIGHT_T, 2);
         const q = proj(p, Math.max(0, hgt));

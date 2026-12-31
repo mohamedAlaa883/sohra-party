@@ -2703,7 +2703,13 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     }
     const lh = size * 1.35;
     const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    if (o.round) {
+      g.save();
+      g.translate(W3, 0);
+      g.scale(-1, 1);
+    }
     lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    if (o.round) g.restore();
     const t2 = new THREE.CanvasTexture(cv);
     t2.colorSpace = THREE.SRGBColorSpace;
     t2.anisotropy = 4;

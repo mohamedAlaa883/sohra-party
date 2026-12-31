@@ -291,6 +291,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .bk3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#141a26}
 .bk3dhost canvas{display:block;width:100%!important;height:auto!important}
 
+.bz3dhost{position:relative;margin:6px 0 8px;border-radius:16px;overflow:hidden;background:#080d18}
+.bz3dhost canvas{display:block;width:100%!important;height:auto!important}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
 </head>
@@ -1808,6 +1811,235 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       CW = 0.7;
       CH = 1;
       CT = 8e-3;
+    }
+  });
+
+  // js/three/buzzy3d.js
+  var buzzy3d_exports = {};
+  __export(buzzy3d_exports, {
+    mountBuzzy3D: () => mountBuzzy3D
+  });
+  function textTex(THREE, opts) {
+    const W3 = opts.w || 512, H3 = opts.h || 256;
+    const cv = document.createElement("canvas");
+    cv.width = W3;
+    cv.height = H3;
+    const g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, H3);
+    grad.addColorStop(0, opts.bg1 || "#1b2440");
+    grad.addColorStop(1, opts.bg2 || "#0e1526");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W3, H3);
+    if (opts.border) {
+      g.strokeStyle = opts.border;
+      g.lineWidth = 8;
+      g.strokeRect(4, 4, W3 - 8, H3 - 8);
+    }
+    g.direction = "rtl";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = opts.color || "#eaf2ff";
+    const maxW = W3 - 60;
+    let size = opts.size || 44;
+    const wrap = (t, f) => {
+      g.font = f;
+      const words = String(t || "").split(/\s+/);
+      const lines2 = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (g.measureText(test).width > maxW && cur) {
+          lines2.push(cur);
+          cur = w;
+        } else cur = test;
+      }
+      if (cur) lines2.push(cur);
+      return lines2;
+    };
+    let lines = wrap(opts.text || "", "bold " + size + "px system-ui, sans-serif");
+    const maxLines = opts.maxLines || 3;
+    while (lines.length > maxLines && size > 18) {
+      size -= 3;
+      lines = wrap(opts.text || "", "bold " + size + "px system-ui, sans-serif");
+    }
+    const lh = size * 1.4;
+    const y0 = H3 / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, W3 / 2, y0 + i * lh));
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  async function mountBuzzy3D(host, opts = {}) {
+    const THREE = await loadThree();
+    const canvas = document.createElement("canvas");
+    canvas.className = "bz3d-canvas";
+    const w = Math.max(300, host.clientWidth || 340);
+    const h = Math.round(w * 0.86);
+    const QL = qualityLevel();
+    const renderer = makeRenderer(THREE, canvas);
+    renderer.setSize(w, h, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    renderer.shadowMap.enabled = QL !== "low";
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.touchAction = "none";
+    const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 527640, fog: [4.2, 11] });
+    cam.fov = 46;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 0.95, 1.9);
+    cam.lookAt(0, 0.18, -0.1);
+    const floorMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#2a3446"), roughness: 0.34, metalness: 0.8, envMap: ENV, envMapIntensity: 1 });
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.08, 40), floorMat);
+    floor.position.y = -0.04;
+    floor.receiveShadow = QL !== "low";
+    scene.add(floor);
+    const spotMat = new THREE.MeshBasicMaterial({ color: 1713216 });
+    for (const sx of [-1, 1]) {
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.42, 2.6, 18, 1, true), new THREE.MeshBasicMaterial({ color: 7317759, transparent: true, opacity: 0.1, side: THREE.DoubleSide }));
+      beam.position.set(sx * 0.85, 1.25, -0.9);
+      beam.rotation.z = sx * 0.22;
+      scene.add(beam);
+    }
+    const key = new THREE.PointLight(12572927, 2, 6, 2);
+    key.position.set(0, 1.7, 0.9);
+    scene.add(key);
+    const warm = new THREE.PointLight(16767392, 0.9, 4, 2);
+    warm.position.set(0, 0.5, 1.4);
+    scene.add(warm);
+    const scrMat = new THREE.MeshPhysicalMaterial({ map: textTex(THREE, { w: 768, h: 384, text: "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 52, border: "#3b6cff", maxLines: 4 }), roughness: 0.32, metalness: 0.1, emissive: 66e4, emissiveIntensity: 0.4, clearcoat: 0.8, envMap: ENV, envMapIntensity: 0.7 });
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.76, 0.05), [scrMat, scrMat, scrMat, scrMat, scrMat, scrMat]);
+    screen.position.set(0, 0.82, -0.34);
+    screen.rotation.x = -0.16;
+    scene.add(screen);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.88, 0.03), new THREE.MeshStandardMaterial({ color: 725536, roughness: 0.5, metalness: 0.6, envMap: ENV, envMapIntensity: 0.6 }));
+    frame.position.set(0, 0.82, -0.38);
+    frame.rotation.x = -0.16;
+    scene.add(frame);
+    const tiles = [];
+    const tileGeo = new THREE.BoxGeometry(0.66, 0.3, 0.05);
+    const pos = [[-0.36, 0.44], [0.36, 0.44], [-0.36, 0.06], [0.36, 0.06]];
+    for (let i = 0; i < 4; i++) {
+      const mat = new THREE.MeshPhysicalMaterial({ map: textTex(THREE, { w: 512, h: 232, text: "", size: 40, maxLines: 3, bg1: "#243154", bg2: "#16203a", border: "#4a6ea8" }), roughness: 0.34, metalness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25, envMap: ENV, envMapIntensity: 0.85 });
+      const m = new THREE.Mesh(tileGeo, mat);
+      m.position.set(pos[i][0], pos[i][1], 0.02);
+      m.rotation.x = -0.34;
+      m.castShadow = QL !== "low";
+      m.userData = { i, base: mat, hover: 0, on: false };
+      scene.add(m);
+      tiles.push(m);
+    }
+    const st = { q: "", opts: [], answered: false, correct: -1, phase: "wait", fps: 0 };
+    function paintTile(i, txt, mode) {
+      const t = tiles[i];
+      const bg = mode === "correct" ? ["#1d6b46", "#0f3a26"] : mode === "wrong" ? ["#6b2230", "#3a0f18"] : mode === "idle" ? ["#1a2440", "#0d1424"] : ["#243154", "#16203a"];
+      const border = mode === "correct" ? "#4dffa8" : mode === "wrong" ? "#ff7a8a" : "#4a6ea8";
+      const tex = textTex(THREE, { w: 512, h: 232, text: txt, size: 40, maxLines: 3, bg1: bg[0], bg2: bg[1], border, color: mode === "idle" ? "#7c8aa6" : "#eaf2ff" });
+      t.userData.base.map.dispose();
+      t.userData.base.map = tex;
+      t.userData.base.needsUpdate = true;
+    }
+    function setState(o = {}) {
+      const qChanged = (o.q || "") !== st.q;
+      st.q = o.q || "";
+      st.opts = o.opts || [];
+      st.answered = !!o.answered;
+      st.correct = o.correct == null ? -1 : o.correct;
+      st.phase = o.phase || "wait";
+      if (qChanged) {
+        const tex = textTex(THREE, { w: 768, h: 384, text: st.q || "\u0645\u0633\u062A\u0646\u064A\u064A\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u2026", size: 50, border: "#3b6cff", maxLines: 4 });
+        scrMat.map.dispose();
+        scrMat.map = tex;
+        scrMat.needsUpdate = true;
+      }
+      for (let i = 0; i < 4; i++) {
+        const txt = st.opts[i] || "";
+        const mode = !st.answered ? txt ? "normal" : "idle" : i === st.correct ? "correct" : "idle";
+        paintTile(i, txt, mode);
+        tiles[i].userData.on = !!(txt && !st.answered);
+      }
+    }
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    function pickTile(ev) {
+      const rect = canvas.getBoundingClientRect();
+      ndc.set((ev.clientX - rect.left) / rect.width * 2 - 1, -((ev.clientY - rect.top) / rect.height * 2 - 1));
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(tiles, false)[0];
+      return hit ? hit.object.userData.i : -1;
+    }
+    const onDown = (ev) => {
+      if (ev && ev.cancelable) ev.preventDefault();
+      const i = pickTile(ev);
+      if (i < 0) return;
+      if (!tiles[i].userData.on) return;
+      if (opts.onPick) opts.onPick(i);
+    };
+    canvas.addEventListener("pointerdown", onDown);
+    let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0, t0 = performance.now();
+    function step(dt, now) {
+      for (const t of tiles) {
+        const target = t.userData.on ? 1 : 0;
+        t.userData.hover += (target - t.userData.hover) * Math.min(1, dt * 6);
+        t.position.z = 0.02 + t.userData.hover * 0.02;
+        t.scale.setScalar(1 + t.userData.hover * 0.02);
+      }
+      screen.rotation.y = Math.sin((now - t0) / 3e3) * 0.02;
+    }
+    function loop(now) {
+      if (stopped) return;
+      if (!canvas.isConnected) {
+        if (!disT) disT = now;
+        else if (now - disT > 3e3) {
+          stop();
+          return;
+        }
+      } else disT = 0;
+      const dt = Math.min(0.033, (now - lastT) / 1e3);
+      lastT = now;
+      step(dt, now);
+      renderer.render(scene, cam);
+      frames += 1;
+      if (now - fpsT > 1200) {
+        st.fps = Math.round(frames * 1e3 / (now - fpsT));
+        frames = 0;
+        fpsT = now;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (raf) return;
+      stopped = false;
+      lastT = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() {
+      stopped = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    function attach(h2) {
+      if (canvas.parentNode !== h2) h2.appendChild(canvas);
+      start();
+    }
+    function dispose() {
+      stop();
+      canvas.removeEventListener("pointerdown", onDown);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      renderer.dispose();
+    }
+    setState(opts);
+    attach(host);
+    return { attach, setState, dispose, canvas, st };
+  }
+  var init_buzzy3d = __esm({
+    "js/three/buzzy3d.js"() {
+      init_three_loader();
+      init_kit();
+      init_mats();
     }
   });
 
@@ -6623,6 +6855,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   };
   var TARGET2 = 5;
   var SECS = 15;
+  var BZ3 = { failed: false, api: null, pending: false, ctx: null, game: null, el: null };
   var shuffledIdx2 = (list, rng) => {
     const idx2 = list.map((q) => allQ().indexOf(q)).filter((i) => i >= 0);
     for (let i = idx2.length - 1; i > 0; i--) {
@@ -6777,6 +7010,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <div class="chips">${chips}</div>
     <div class="turnbar ${!answered && game.phase === "play" ? "you" : ""}">${status}</div>
     ${catChips}
+    ${!BZ3.failed ? '<div class="bz3dhost"></div>' : ""}
     ${q && game.phase !== "ended" ? `<div class="qcard"><div class="muted">${esc8(q.c && (game.cats.find((c) => c.id === q.c) || {}).name || "")}</div><div class="qtext">${esc8(q.q)}</div></div><div class="qopts">${opts}</div>` : ""}
     ${last}
     ${game.phase === "ended" ? '<div class="actions"><button class="ghost wide" id="bz-again">\u0644\u0639\u0628\u0629 \u062C\u062F\u064A\u062F\u0629</button></div>' : ""}
@@ -6792,6 +7026,50 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     });
     const again = el.querySelector("#bz-again");
     if (again) again.onclick = () => ctx.onNewGame();
+    BZ3.ctx = ctx;
+    BZ3.game = game;
+    BZ3.el = el;
+    const host = el.querySelector(".bz3dhost");
+    if (BZ3.failed || !host) return;
+    const view = {
+      q: q ? q.q : "",
+      opts: q ? q.a.slice() : [],
+      answered,
+      correct: game.last && q ? q.a.indexOf(game.last.answer) : -1,
+      phase: game.phase
+    };
+    if (!BZ3.api) {
+      if (!BZ3.pending) {
+        BZ3.pending = true;
+        Promise.resolve().then(() => (init_buzzy3d(), buzzy3d_exports)).then((m) => m.mountBuzzy3D(host, {
+          ...view,
+          onPick: (i) => {
+            const g = BZ3.game;
+            if (!g || !BZ3.ctx) return;
+            if (g.phase !== "play" || g.myPick != null) return;
+            BZ3.ctx.act("answer", { pick: i });
+          }
+        })).then((api) => {
+          BZ3.api = api;
+          BZ3.pending = false;
+          if (BZ3.el && BZ3.ctx) render7(BZ3.el, BZ3.ctx);
+        }).catch((e) => {
+          BZ3.failed = true;
+          BZ3.pending = false;
+          try {
+            window.__bz3err = String(e && (e.stack || e.message) || e);
+          } catch (_) {
+          }
+          try {
+            render7(el, ctx);
+          } catch (e2) {
+          }
+        });
+      }
+      return;
+    }
+    BZ3.api.attach(host);
+    BZ3.api.setState(view);
     if (game.phase === "play" && game.isHost && game.answeredCount < game.order.length) {
       const key = `${game.round}:${game.deck.length}`;
       if (TIMER.key !== key) {

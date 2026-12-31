@@ -1306,22 +1306,28 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     canvas.style.height = h + "px";
     canvas.style.touchAction = "none";
     const { scene, cam, ENV } = base(THREE, renderer, { w, h, bg: 659488, fog: [7, 20] });
-    cam.fov = 52;
+    cam.fov = 62;
     cam.updateProjectionMatrix();
-    cam.position.set(2.15, 1.45, 3.35);
-    cam.lookAt(0, 0.02, -1.1);
+    cam.position.set(0.62, 0.52, 2.05);
+    cam.lookAt(-0.05, -0.05, -2.6);
     const floorMat = new THREE.MeshPhysicalMaterial({ map: metalTex(THREE, QL === "low" ? 128 : 256, "#3b4658"), roughness: 0.42, metalness: 0.75, envMap: ENV, envMapIntensity: 0.9 });
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 26), floorMat);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.1, 26), floorMat);
     floor.position.set(0, -TUN - 0.05, -9);
     floor.receiveShadow = QL !== "low";
     scene.add(floor);
     const ceil = floor.clone();
     ceil.position.y = TUN + 0.05;
     scene.add(ceil);
+    for (const sx of [-1, 1]) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.1, TUN * 2 + 0.2, 26), floorMat);
+      wall.position.set(sx * 1.2, 0, -9);
+      wall.receiveShadow = QL !== "low";
+      scene.add(wall);
+    }
     const stripMat = new THREE.MeshStandardMaterial({ color: 2806015, emissive: 2078463, emissiveIntensity: 1.5, roughness: 0.4, metalness: 0 });
     const stripMat2 = new THREE.MeshStandardMaterial({ color: 16742973, emissive: 16738848, emissiveIntensity: 1.2, roughness: 0.4, metalness: 0 });
     for (let i = 0; i < 14; i++) {
-      const s = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.02, 0.05), i % 2 ? stripMat2 : stripMat);
+      const s = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.03, 0.06), i % 2 ? stripMat2 : stripMat);
       s.position.set(0, -TUN + 0.02, -i * 1.8 + 1);
       scene.add(s);
     }
@@ -1472,8 +1478,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       if (flash > 0) flash = Math.max(0, flash - dt * 2.2);
       if (shake > 0) shake = Math.max(0, shake - dt);
       const k = shake * 0.12;
-      cam.position.set(2.15 + Math.sin(performance.now() / 60) * k, 1.45 + Math.cos(performance.now() / 45) * k, 3.35);
-      cam.lookAt(0, st.y * 0.35, -1.1);
+      cam.position.set(0.62 + Math.sin(performance.now() / 60) * k, 0.52 + Math.cos(performance.now() / 45) * k, 2.05);
+      cam.lookAt(-0.05, st.y * 0.22, -2.6);
     }
     let raf = 0, stopped = false, lastT = performance.now(), frames = 0, fpsT = lastT, disT = 0;
     function loop(now) {

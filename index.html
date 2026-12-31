@@ -2710,6 +2710,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     if (o.round) {
       t2.center.set(0.5, 0.5);
       t2.rotation = -Math.PI / 2;
+      t2.wrapS = THREE.RepeatWrapping;
+      t2.repeat.x = -1;
     }
     return t2;
   }
@@ -3024,7 +3026,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     showOnly(opts.mode || "button");
     setDisplay(opts.text || "\u064A\u0644\u0627 \u0646\u0644\u0639\u0628");
     attach(host);
-    return { attach, dispose, canvas, st, ...api };
+    Object.assign(api, { attach, dispose, canvas, st });
+    return api;
   }
   var init_dedos3d = __esm({
     "js/three/dedos3d.js"() {
@@ -8824,7 +8827,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       return t;
     };
     const resetHandlers = () => {
-      api.handlers = { onDown: noop, onUp: noop, onTap: noop, onCell: noop, onBall: noop, onBox: noop, onTarget: noop };
+      Object.assign(api.handlers, { onDown: noop, onUp: noop, onTap: noop, onCell: noop, onBall: noop, onBox: noop, onTarget: noop });
     };
     const finish = () => {
       if (done) return;
